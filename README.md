@@ -22,7 +22,7 @@ model can think for as long as it needs.
 | `world.py` | World map navigation: the places on the map with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
 | `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
 | `agent/PLAYER.md` | The player's brief. |
-| `agent/GUIDE.md` | Story hints from the start to Heckran Cave. Spoilers; the player only gets them with `--guide`. |
+| `agent/GUIDE.md` | Story hints from the start to the ending, by chapter. Spoilers; the player only gets them with `--guide`, a chapter at a time. |
 | `devpage/`, `bin/dev` | The local dev page (below). |
 | `bin/stats` | Totals as Markdown: sessions, time, tokens, tool use and errors, story milestones. The dev page shows them with `docs/PLAYTHROUGH.md` under "Report preview". |
 | `docs/PLAYTHROUGH.md` | Highlights and gotchas from the playthrough, kept as it goes; the final report is written from it. |

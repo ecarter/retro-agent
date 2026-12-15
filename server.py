@@ -249,9 +249,24 @@ def go_to_place(place: str, look: bool = True):
 
 if os.environ.get("RETRO_AGENT_GUIDE") == "1":
     @mcp.tool()
-    def guide() -> str:
-        """Story hints (spoilers): what to do next and where. Use when you are stuck, not before every step."""
-        return (Path(__file__).resolve().parent / "agent" / "GUIDE.md").read_text()
+    def guide(chapter: int | None = None, find: str | None = None) -> str:
+        """Story hints (spoilers), start to the ending: what to do next and where. Use when you are stuck,
+        not before every step. No arguments: the chapter list. chapter=N: that chapter and the next.
+        find="Magus": every chapter that mentions it."""
+        text = (Path(__file__).resolve().parent / "agent" / "GUIDE.md").read_text()
+        intro, *rest = text.split("\n## ")
+        parts = ["## " + p for p in rest]
+        chapters = [p for p in parts if p.startswith("## Chapter")]
+        if find:
+            hits = [p for p in chapters if find.lower() in p.lower()]
+            return "\n".join(hits) if hits else f"No chapter mentions {find!r}. Chapters:\n" + "\n".join(p.splitlines()[0] for p in chapters)
+        if chapter is not None:
+            i = next((k for k, p in enumerate(chapters) if p.startswith(f"## Chapter {chapter}:") or p.startswith(f"## Chapter {chapter} ")), None)
+            if i is None:
+                return "No such chapter. Chapters:\n" + "\n".join(p.splitlines()[0] for p in chapters)
+            return intro.strip() + "\n\n" + "\n".join(chapters[i:i + 2])
+        return (intro.strip() + "\n\nChapters (call guide(chapter=N) to read one; find=\"name\" to search):\n"
+                + "\n".join(p.splitlines()[0][3:] for p in chapters))
 
 
 @mcp.tool()

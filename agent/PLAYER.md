@@ -41,8 +41,10 @@ You are not speedrunning and you are not completing everything.
   low-stakes reads, never for decisions that can lose progress.
 
 ## When stuck
-If the `guide` tool is present and you have made no story progress for about 15 actions, read it
-and find the step that matches where you are. Without it, talk to everyone nearby.
+If the `guide` tool is present and you have made no story progress for about 15 actions, call
+`guide()` for the chapter list, then `guide(chapter=N)` for the chapter you are in (it also shows the
+next one), or `guide(find="Magus")` to look something up. Find the step that matches where you are.
+Without it, talk to everyone nearby.
 
 ## Safety
 - `state("checkpoint")` before a boss, a choice you can't undo, or anything risky; if it goes badly,
