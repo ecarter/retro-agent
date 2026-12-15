@@ -18,8 +18,9 @@ You are not speedrunning and you are not completing everything.
   face them with a short `press` and press `a`. Don't explore by bumping into walls.
 - If a route says "people stand in the way" and they don't move, talk to them: the story often
   closes a path until something else has happened.
-- On the world map there is no room grid: walk with `press`/`play` (about 16 frames per step) and
-  press `a` on a place to enter it.
+- On the world map, call `world_map`: it lists the places nearest first with a walking route to each.
+  `go_to_place("Guardia Forest")` walks there and enters. Houses and towns are separate places (a
+  town's shops are entered from the town, which is its own place, e.g. "Truce Market").
 - Dialogue: press `a` with `wait` about 20 to 40 frames and read each box. Don't skip text you have
   not read; it tells you where to go.
 - Naming screens: accept the shown name with `start`. `a` types a letter into the name.

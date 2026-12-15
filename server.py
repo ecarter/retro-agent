@@ -18,6 +18,7 @@ from PIL import Image as PILImage
 
 import ct
 import nav
+import world
 from retroarch import MAX_FRAMES, RetroArch
 
 mcp = FastMCP("retroarch")
@@ -139,11 +140,13 @@ def room_map(full: bool = False) -> str:
     route to each. '@' you, '.' floor, '#' wall, '/' stairs, '=' half wall, '$' chest,
     'P' a person blocks this tile, digits = exit tiles. x runs right, y runs down. Field rooms only.
     Shows 24 tiles either side of you and 14 above and below; full=True shows the whole room."""
+    loc = int.from_bytes(ra.read(ct.LOCATION, 2), "little") & 0x1FF
+    if world.is_world(loc):
+        return "This is the world map, which has no room grid: use world_map and go_to_place.\n\n" + world.summary(world.World(ra))
     if not nav.settle(ra, 60):
         return "No room map: the player does not have control right now (cutscene, dialogue, menu or room change)."
     room = nav.Room(ra)
-    if nav.WORLD_FIRST <= room.loc <= nav.WORLD_LAST:
-        return "This is the world map, which has no room grid. Walk onto a place and press a to enter it."
+
     marks = {t: str(i % 10) for i, e in enumerate(nav.exits(room.loc)) for t in e.tiles}
     name = ct._names("locations").get(room.loc, hex(room.loc))
     return "\n".join([f"{name} ({room.loc:#05x}), {room.w}x{room.h} tiles, you are at {room.tile}",
@@ -177,6 +180,25 @@ def go_to_exit(destination: str, look: bool = True):
     if not pick:
         return "No such exit here. Exits:\n" + "\n".join(_exit_lines(room))
     ok, log = nav.walk(ra, set(pick.tiles), push="auto")
+    return _with_frame(("arrived" if ok else "did not arrive") + "\n" + "\n".join(log), look)
+
+
+@mcp.tool()
+def world_map() -> str:
+    """On the world map: the places on it (towns, forests, buildings) nearest first, each with a walking
+    route from the game's own map data, in steps of 8 pixels. Places with no walkable route may need
+    another way (a bridge, a boat, the story)."""
+    loc = int.from_bytes(ra.read(ct.LOCATION, 2), "little") & 0x1FF
+    if not world.is_world(loc):
+        return "You are not on the world map; use room_map here."
+    return world.summary(world.World(ra), n=20)
+
+
+@mcp.tool()
+def go_to_place(place: str, look: bool = True):
+    """On the world map: walk to a place by name (e.g. "Guardia Forest", "Truce Market") and press a to
+    enter it. Stops early if a text box opens."""
+    ok, log = world.go_to_place(ra, place)
     return _with_frame(("arrived" if ok else "did not arrive") + "\n" + "\n".join(log), look)
 
 

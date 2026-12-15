@@ -131,7 +131,7 @@ def summary(s: dict) -> str:
     tb = s["textbox"]
     world = 0x1F0 <= s["location_id"] <= 0x1F7
     mode = ("battle" if s["in_battle"] else
-            "world map (no room grid; walk with press/play, press a on a place to enter)" if world and s["control"] else
+            "world map (no room grid; use world_map and go_to_place)" if world and s["control"] else
             "special screen (naming screen? accept a name with start, not a)" if s["special_screen"] else
             "menu" if s["menu_open"] else
             "dialogue" if tb else "field" if s["control"] else "cutscene")
