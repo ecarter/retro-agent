@@ -1,0 +1,130 @@
+"""Chrono Trigger (USA) game state from work RAM.
+
+Addresses are 0-based WRAM offsets ($7E0000 = 0, $7F0000 = 0x10000).
+VERIFIED = read live on 2026-12-15 and matched to the screen. Battle
+fields come from the disassembly and two independent tools but have not
+been matched live yet; summaries mark them with "?".
+"""
+from __future__ import annotations
+
+import csv
+from functools import cache
+from pathlib import Path
+
+from retroarch import RetroArch
+
+DATA = Path(__file__).resolve().parent / "data"
+CHARACTERS = ["Crono", "Marle", "Lucca", "Robo", "Frog", "Ayla", "Magus"]
+
+# VERIFIED
+PARTY = 0x2980          # 3 x u8 character id, 0x80 = empty
+CHAR_BLOCK = 0x2600     # + id * 0x50: +3 HP, +5 max HP, +7 MP, +9 max MP (u16), +0x12 level
+CHAR_STRIDE = 0x50
+LOCATION = 0x0100       # u16, low 9 bits
+LEADER_SLOT = 0x0197    # object slot of the party leader
+OBJ_X, OBJ_Y, OBJ_FACING = 0x1800, 0x1880, 0x1600  # + slot; x/y are 8.8, tile = high byte
+CONTROL = 0x011F        # nonzero when the player can move (stays 1 in the menu)
+TEXTBOX = 0x0129        # 0 none, 1-5 opening, 6 typing, 7 waiting for A, 8+ page turn / closing
+MENU = 0x0A00           # 01 06 while the field menu is open
+GOLD = 0x2C53           # u24
+STORY = 0x10000         # u8 story counter; reads 40 41 42 43 during time travel
+INV_IDS, INV_COUNTS = 0x2400, 0x2500
+BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none
+
+# from sources, not yet matched live
+CHOICE = 0x0162         # 0 none, 1 requested, 2 cursor live, 3 confirmed
+BATTLE_STATS = 0x5E00   # + slot * 0x80: +0x30 HP, +0x32 max HP, +0x34 MP; slots 0-2 party, 3-10 enemies
+ENEMY_IDS = 0xAF02      # + n, 0xFF = gone
+FACING = {0: "up", 1: "down", 2: "left", 3: "right"}
+
+
+@cache
+def _names(name: str) -> dict[int, str]:
+    with open(DATA / f"{name}.csv") as f:
+        return {int(r["id"], 16): r["name"] for r in csv.DictReader(f)}
+
+
+def _u16(b: bytes, i: int = 0) -> int:
+    return b[i] | b[i + 1] << 8
+
+
+def read_state(ra: RetroArch) -> dict:
+    lo = ra.read(LOCATION, 2)
+    flags = ra.read(0x0117, 0x13)              # 0x0117 .. 0x0129
+    slot = ra.read(LEADER_SLOT, 1)[0]
+    pos = ra.read(OBJ_X + slot, 2), ra.read(OBJ_Y + slot, 2), ra.read(OBJ_FACING + slot, 1)
+    party_ids = ra.read(PARTY, 3)
+    chars = ra.read(CHAR_BLOCK, CHAR_STRIDE * 7)
+    menu = ra.read(MENU, 2)
+    gold = ra.read(GOLD, 3)
+    story = ra.read(STORY, 4)
+    battle_menu = ra.read(BATTLE_MENU, 1)[0]
+    choice = ra.read(CHOICE, 1)[0]
+
+    loc = _u16(lo) & 0x1FF
+    in_battle = battle_menu != 0x80
+    party = []
+    for seat, cid in enumerate(party_ids):
+        if cid >= len(CHARACTERS):
+            continue
+        c = chars[cid * CHAR_STRIDE:(cid + 1) * CHAR_STRIDE]
+        party.append({"seat": seat, "name": CHARACTERS[cid], "level": c[0x12],
+                      "hp": _u16(c, 3), "max_hp": _u16(c, 5), "mp": _u16(c, 7), "max_mp": _u16(c, 9)})
+
+    state = {
+        "location_id": loc,
+        "location": _names("locations").get(loc, "?"),
+        "tile": (_u16(pos[0]) >> 8, _u16(pos[1]) >> 8),
+        "facing": FACING.get(pos[2][0], pos[2][0]),
+        "control": bool(flags[CONTROL - 0x0117]),
+        "textbox": flags[TEXTBOX - 0x0117],
+        "menu_open": menu == b"\x01\x06",
+        "choice_box": choice,
+        "in_battle": in_battle,
+        "party": party,
+        "gold": gold[0] | gold[1] << 8 | gold[2] << 16,
+        "story": None if story == b"\x40\x41\x42\x43" else story[0],
+    }
+    if in_battle:
+        stats = ra.read(BATTLE_STATS, 0x80 * 11)
+        enemy_ids = ra.read(ENEMY_IDS, 8)
+        for p in party:
+            s = stats[p["seat"] * 0x80:]
+            p["battle_hp"], p["battle_max_hp"], p["battle_mp"] = _u16(s, 0x30), _u16(s, 0x32), _u16(s, 0x34)
+        state["command_menu_seat"] = None if battle_menu == 0xFF else battle_menu
+        state["enemies"] = [
+            {"name": _names("enemies").get(eid, f"#{eid:02x}"), "hp": _u16(stats[(3 + n) * 0x80:], 0x30)}
+            for n, eid in enumerate(enemy_ids) if eid != 0xFF
+        ]
+    return state
+
+
+TEXTBOX_WORDS = {0: "none", 6: "typing", 7: "waiting for A"}
+
+
+def summary(s: dict) -> str:
+    """Compact text for the model."""
+    tb = s["textbox"]
+    mode = ("battle" if s["in_battle"] else "menu" if s["menu_open"] else
+            "dialogue" if tb else "field" if s["control"] else "cutscene")
+    lines = [
+        f"mode: {mode}",
+        f"location: {s['location']} (id {s['location_id']:#05x}), tile {s['tile'][0]},{s['tile'][1]}, facing {s['facing']}",
+        f"textbox: {TEXTBOX_WORDS.get(tb, 'opening' if tb < 6 else 'closing/turning page')} ({tb})"
+        + (f", choice box state {s['choice_box']}?" if s["choice_box"] else ""),
+        "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"]),
+        f"gold: {s['gold']}  story: {'time travel' if s['story'] is None else hex(s['story'])}",
+    ]
+    if s["in_battle"]:
+        lines.append("battle (unverified addresses):")
+        lines.append("  party HP: " + "; ".join(f"{p['name']} {p['battle_hp']}/{p['battle_max_hp']}" for p in s["party"]))
+        lines.append("  enemies: " + ("; ".join(f"{e['name']} HP {e['hp']}" for e in s["enemies"]) or "none listed"))
+        seat = s.get("command_menu_seat")
+        lines.append(f"  command menu open for: {s['party'][seat]['name'] if seat is not None and seat < len(s['party']) else 'nobody'}")
+    return "\n".join(lines)
+
+
+def inventory(ra: RetroArch) -> list[tuple[str, int]]:
+    ids, counts = ra.read(INV_IDS, 256), ra.read(INV_COUNTS, 256)
+    items = _names("items")
+    return [(items.get(i, f"#{i:02x}"), n) for i, n in zip(ids, counts) if i and n]

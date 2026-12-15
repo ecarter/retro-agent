@@ -14,6 +14,7 @@ import urllib.request
 from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
+import ct
 from retroarch import MAX_FRAMES, RetroArch
 
 mcp = FastMCP("retroarch")
@@ -43,14 +44,22 @@ def wram_offset(address: str) -> int:
     return v
 
 
+def _state_text() -> str:
+    try:
+        return ct.summary(ct.read_state(ra))
+    except Exception as e:  # a bad read must not hide the frame
+        return f"(game state unavailable: {e})"
+
+
 def _with_frame(text: str, look: bool, scale: int = 2):
+    text = f"{text}\n{_state_text()}"
     return [text, _frame(scale)] if look else text
 
 
 @mcp.tool()
 def look(scale: int = 2):
     """See the game screen now (a fresh frame, scaled up) and RetroArch's status. Does not advance time."""
-    return [ra.status(), _frame(scale)]
+    return [f"{ra.status()}\n{_state_text()}", _frame(scale)]
 
 
 @mcp.tool()
@@ -80,6 +89,19 @@ def play(script: str, look: bool = True):
     Example: "press 1 down 16; press 1 down 16; press 1 a 4; run 30".
     """
     return _with_frame(ra.steps(script), look)
+
+
+@mcp.tool()
+def game_state() -> str:
+    """Read the game's memory: mode (field, dialogue, menu, battle, cutscene), location, tile, party HP/MP/level,
+    gold, story counter, and in battle the enemies. Every press/wait/play reply already includes this."""
+    return _state_text()
+
+
+@mcp.tool()
+def inventory() -> str:
+    """The item bag: name x count."""
+    return "\n".join(f"{n} x{c}" for n, c in ct.inventory(ra)) or "empty"
 
 
 @mcp.tool()
