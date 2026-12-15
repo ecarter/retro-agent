@@ -18,8 +18,9 @@ model can think for as long as it needs.
 | `ct.py` | Turns Chrono Trigger's RAM into game state: mode, location, tile, party names, HP/MP/level, gold, story counter and battle data. |
 | `nav.py` | Room navigation. Exits come from the ROM's exit table; walls, stairs, chests and blocking people from the room's collision data in RAM. It finds routes and walks them. |
 | `battle.py` | Fights: reads the party (HP, MP, techs with MP cost), the enemies and the battle items, and takes a turn by name (attack, a tech, an item, with a target) through the game's own menus, checking each cursor move in RAM. |
+| `menu.py` | The field menu: heals the party with a healing tech (Frog's Slurp to start with) between fights, checking each cursor move in RAM. |
 | `world.py` | World map navigation: the places on the map with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
-| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
+| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
 | `agent/PLAYER.md` | The player's brief. |
 | `agent/GUIDE.md` | Story hints from the start to Heckran Cave. Spoilers; the player only gets them with `--guide`. |
 | `devpage/`, `bin/dev` | The local dev page (below). |

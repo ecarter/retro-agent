@@ -32,7 +32,11 @@ You are not speedrunning and you are not completing everything.
   `fight("tech", "Cyclone", target="1")`, `fight("item", "Tonic", target="Crono")`. It waits for the
   next command menu, picks through the game's menus by reading the cursors, and runs until the next
   turn. `battle_status` shows techs with MP costs and the enemies numbered for targeting. Heal anyone
-  under about a third of their HP before attacking. Don't press buttons by hand in fights.
+  under about half their HP before attacking, e.g. `fight("tech", "Slurp", target="Crono")`. Don't
+  press buttons by hand in fights.
+- Healing out of battle: call `heal` after every fight that cost HP, and always before a boss. It
+  casts a healing tech (Frog's Slurp: 1 MP, about 40 HP) through the menu on whoever is hurt, until
+  everyone is above 90% or the MP runs out. Never walk on with someone under half their HP.
 - `ask_local` asks a small local model about the frame. It is free but can misread; use it only for
   low-stakes reads, never for decisions that can lose progress.
 
