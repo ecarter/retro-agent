@@ -1,9 +1,14 @@
 #!/bin/zsh
 # Let Claude play in headless sessions. Each session reads runtime/notes.md, plays about
 # ACTIONS tool calls, updates the notes and ends; the next session starts fresh from them.
-# Usage: bin/agent [sessions=1] [actions=60] [model]
+# Usage: bin/agent [--guide] [sessions=1] [actions=60] [model]
+#   --guide  adds the story guide (spoilers) as a tool, for when the player is stuck
 set -eu
 root=${0:A:h:h}
+if [[ ${1:-} == --guide ]]; then
+  export RETRO_AGENT_GUIDE=1
+  shift
+fi
 sessions=${1:-1}
 actions=${2:-60}
 model=${3:-claude-sonnet-5-5}
@@ -19,7 +24,7 @@ mkdir -p runtime/sessions
 
 for i in $(seq 1 $sessions); do
   stamp=$(date +%Y%m%d-%H%M%S)
-  print "session $i of $sessions ($stamp, $model, ~$actions actions)"
+  print "session $i of $sessions ($stamp, $model, ~$actions actions${RETRO_AGENT_GUIDE:+, guide on})"
   claude -p "Read runtime/notes.md, then keep playing for about $actions actions. Update runtime/notes.md before you stop." \
     --model $model \
     --append-system-prompt "$(cat agent/PLAYER.md)" \

@@ -17,6 +17,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 import ct
+import nav
 from retroarch import MAX_FRAMES, RetroArch
 
 mcp = FastMCP("retroarch")
@@ -116,6 +117,73 @@ def game_state() -> str:
 def inventory() -> str:
     """The item bag: name x count."""
     return "\n".join(f"{n} x{c}" for n, c in ct.inventory(ra)) or "empty"
+
+
+def _exit_lines(room: nav.Room) -> list[str]:
+    lines = []
+    for i, e in enumerate(nav.exits(room.loc)):
+        span = f"({e.x},{e.y})" if e.length == 1 else f"({e.x},{e.y})-({e.tiles[-1][0]},{e.tiles[-1][1]})"
+        clear = room.route(set(e.tiles))
+        path = clear or room.route(set(e.tiles), avoid_people=False)
+        how = nav.describe(nav.legs(room.tile, path)) if path else "no walkable route from here"
+        if path and not clear:
+            how += " (people stand in the way)"
+        lines.append(f"exit {i}: to {e.dest_name} at {span}: {how}")
+    return lines
+
+
+@mcp.tool()
+def room_map(full: bool = False) -> str:
+    """The current room as a grid from the game's own collision data, with its exits and a walking
+    route to each. '@' you, '.' floor, '#' wall, '/' stairs, '=' half wall, '$' chest,
+    'P' a person blocks this tile, digits = exit tiles. x runs right, y runs down. Field rooms only.
+    Shows 24 tiles either side of you and 14 above and below; full=True shows the whole room."""
+    if not nav.settle(ra, 60):
+        return "No room map: the player does not have control right now (cutscene, dialogue, menu or room change)."
+    room = nav.Room(ra)
+    if nav.WORLD_FIRST <= room.loc <= nav.WORLD_LAST:
+        return "This is the world map, which has no room grid. Walk onto a place and press a to enter it."
+    marks = {t: str(i % 10) for i, e in enumerate(nav.exits(room.loc)) for t in e.tiles}
+    name = ct._names("locations").get(room.loc, hex(room.loc))
+    return "\n".join([f"{name} ({room.loc:#05x}), {room.w}x{room.h} tiles, you are at {room.tile}",
+                      *_exit_lines(room), nav.ascii_map(room, marks, None if full else (24, 14))])
+
+
+@mcp.tool()
+def walk_to(x: int, y: int, look: bool = True):
+    """Walk to tile (x, y) of the current room along a route found in the game's collision data,
+    going around walls and people. Stops early if a text box opens or the room changes."""
+    ok, log = nav.walk(ra, {(x, y)})
+    return _with_frame(("arrived" if ok else "did not arrive") + "\n" + "\n".join(log), look)
+
+
+@mcp.tool()
+def go_to_exit(destination: str, look: bool = True):
+    """Walk out of the current room through the exit to `destination` (a name from room_map, e.g.
+    "Telepod Exhibit", or the exit number), through the door and into the next room."""
+    if not nav.settle(ra, 60):
+        return "The player does not have control right now; try again after the cutscene or text."
+    room = nav.Room(ra)
+    ex = nav.exits(room.loc)
+    pick = None
+    if destination.strip().isdigit() and int(destination) < len(ex):
+        pick = ex[int(destination)]
+    else:
+        want = destination.lower().strip()
+        matches = [e for e in ex if want in e.dest_name.lower()]
+        if matches:
+            pick = min(matches, key=lambda e: len(room.route(set(e.tiles)) or range(999)))
+    if not pick:
+        return "No such exit here. Exits:\n" + "\n".join(_exit_lines(room))
+    ok, log = nav.walk(ra, set(pick.tiles), push="auto")
+    return _with_frame(("arrived" if ok else "did not arrive") + "\n" + "\n".join(log), look)
+
+
+if os.environ.get("RETRO_AGENT_GUIDE") == "1":
+    @mcp.tool()
+    def guide() -> str:
+        """Story hints (spoilers): what to do next and where. Use when you are stuck, not before every step."""
+        return (Path(__file__).resolve().parent / "agent" / "GUIDE.md").read_text()
 
 
 @mcp.tool()

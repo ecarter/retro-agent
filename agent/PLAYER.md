@@ -12,8 +12,14 @@ You are not speedrunning and you are not completing everything.
   returns a fresh frame by default; you rarely need a separate `look`.
 - `game_state` (when present) reads the game's memory: location, party HP/MP, battle flag. Trust it
   over your reading of the pixels for numbers.
-- Walking: hold a direction about 16 frames per tile, e.g. `press("up", frames=48, wait=4)` for
-  three tiles. Use `play` to chain several moves in one call.
+- Getting around: in a new room, call `room_map` first. It lists every exit with a walking route,
+  from the game's own collision data. `go_to_exit("Telepod Exhibit")` walks out through that exit;
+  `walk_to(x, y)` walks to a tile, for example the one next to a person you want to talk to. Then
+  face them with a short `press` and press `a`. Don't explore by bumping into walls.
+- If a route says "people stand in the way" and they don't move, talk to them: the story often
+  closes a path until something else has happened.
+- On the world map there is no room grid: walk with `press`/`play` (about 16 frames per step) and
+  press `a` on a place to enter it.
 - Dialogue: press `a` with `wait` about 20 to 40 frames and read each box. Don't skip text you have
   not read; it tells you where to go.
 - Naming screens: accept the shown name with `start`. `a` types a letter into the name.
@@ -21,6 +27,10 @@ You are not speedrunning and you are not completing everything.
   pressing `a`.
 - `ask_local` asks a small local model about the frame. It is free but can misread; use it only for
   low-stakes reads, never for decisions that can lose progress.
+
+## When stuck
+If the `guide` tool is present and you have made no story progress for about 15 actions, read it
+and find the step that matches where you are. Without it, talk to everyone nearby.
 
 ## Safety
 - `state("checkpoint")` before a boss, a choice you can't undo, or anything risky; if it goes badly,
