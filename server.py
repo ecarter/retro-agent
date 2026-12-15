@@ -17,6 +17,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
 
 import ct
+import battle
 import nav
 import world
 from retroarch import MAX_FRAMES, RetroArch
@@ -59,6 +60,11 @@ def _state_text() -> str:
     # logged with the next frame's number so battle fields can be checked against frames later
     with STATE_LOG.open("a") as f:
         f.write(json.dumps({"t": time.time(), "next_frame": _next_frame_number(), **st}) + "\n")
+    if st["in_battle"]:
+        try:
+            return ct.summary(st, battle_detail=False) + "\n" + battle.describe(battle.read(ra))
+        except Exception:
+            pass
     return ct.summary(st)
 
 
@@ -181,6 +187,23 @@ def go_to_exit(destination: str, look: bool = True):
         return "No such exit here. Exits:\n" + "\n".join(_exit_lines(room))
     ok, log = nav.walk(ra, set(pick.tiles), push="auto")
     return _with_frame(("arrived" if ok else "did not arrive") + "\n" + "\n".join(log), look)
+
+
+@mcp.tool()
+def battle_status() -> str:
+    """In a fight: whose turn it is, each member's HP, MP and techs (with MP cost), the enemies numbered
+    for targeting with their HP, and the battle's items."""
+    return battle.describe(battle.read(ra))
+
+
+@mcp.tool()
+def fight(action: str, choice: str | None = None, target: str | None = None, look: bool = True):
+    """Take the next party member's turn in a fight, through the game's own menus, then run until the
+    next turn or the end of the fight. action: "attack", "tech" or "item". choice: the tech or item
+    name (e.g. "Cyclone", "Tonic"). target: an enemy number from battle_status, a party member's
+    name (for healing), or leave it empty for the game's default. Waits for a command menu first."""
+    ok, log = battle.take_turn(ra, action, choice, target)
+    return _with_frame(("done" if ok else "not done") + ": " + "; ".join(log), look)
 
 
 @mcp.tool()

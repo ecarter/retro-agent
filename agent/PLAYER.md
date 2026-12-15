@@ -26,6 +26,11 @@ You are not speedrunning and you are not completing everything.
 - Naming screens: accept the shown name with `start`. `a` types a letter into the name.
 - Menus: `x` opens the field menu, `b` backs out. Check the cursor in the returned frame before
   pressing `a`.
+- Fights: use `fight` for every turn, e.g. `fight("attack", target="0")`,
+  `fight("tech", "Cyclone", target="1")`, `fight("item", "Tonic", target="Crono")`. It waits for the
+  next command menu, picks through the game's menus by reading the cursors, and runs until the next
+  turn. `battle_status` shows techs with MP costs and the enemies numbered for targeting. Heal anyone
+  under about a third of their HP before attacking. Don't press buttons by hand in fights.
 - `ask_local` asks a small local model about the frame. It is free but can misread; use it only for
   low-stakes reads, never for decisions that can lose progress.
 

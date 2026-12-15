@@ -1,0 +1,240 @@
+"""Chrono Trigger battles: read the fight, and take one turn by name through the game's own menus.
+
+Every menu move is checked against the game's cursor bytes, never counted blind. Addresses from
+open-game-access's documentation (GPL-3.0) and the ct_disassembly RAM labels, checked live in the
+Cathedral fight (600 AD):
+  $95D5 seat whose command menu is open (FF none, 80 out of battle)
+  $95DC its cursor row: 0 Attack, 1 Tech, 2 Item       $95DB list open: 1 techs, 2 items
+  $9EE3 the highlighted tech's id (FF empty)            $9609 1 while choosing a target
+  $A62D the target under the hand: 0-2 a party seat, 3-10 an enemy slot + 3
+  $AEFF seats (character ids)    $5E2D + seat*0x80: +3 HP, +5 max HP, +7 MP, +9 max MP
+  $AF02 + slot enemy ids (FF gone)    $5FAD + slot*0x80: +3 HP, +5 max HP
+  $1580 battle item list, 5-byte records (+0 id, +3 count); cursor row $95E5 + scroll $95E6
+  $2837 + character id: single techs learned, one bit each, bit 7 = the first
+ROM tables: techs $CC:15C4, items $CC:0B5E, enemies $CC:6500 (11-byte names), tech MP $CC:253B.
+"""
+from __future__ import annotations
+
+from functools import cache
+
+import ct
+import nav
+from retroarch import RetroArch
+
+TURN, ROW, LIST, TECH_PICK, TARGETING, TARGET = 0x95D5, 0x95DC, 0x95DB, 0x9EE3, 0x9609, 0xA62D
+SEATS, MEMBER, ENEMY_IDS, ENEMY = 0xAEFF, 0x5E2D, 0xAF02, 0x5FAD
+ITEMS, ITEM_ROW, ITEM_SCROLL = 0x1580, 0x95E5, 0x95E6
+TECHS_LEARNED = 0x2837
+ROM_TECHS, ROM_ITEMS, ROM_ENEMIES, ROM_TECH_MP = 0x0C15C4, 0x0C0B5E, 0x0C6500, 0x0C253B
+ROWS = {"attack": 0, "tech": 1, "item": 2}
+
+
+def _decode(b: bytes) -> str:
+    out = []
+    for x in b:
+        if 0xA0 <= x < 0xBA:
+            out.append(chr(65 + x - 0xA0))
+        elif 0xBA <= x < 0xD4:
+            out.append(chr(97 + x - 0xBA))
+        elif 0xD4 <= x < 0xDE:
+            out.append(chr(48 + x - 0xD4))
+        elif x in (0xEF, 0xFF):
+            out.append(" ")
+        elif x == 0xE8:
+            out.append(".")
+        elif x == 0xE3:
+            out.append("-")
+        # 0x20-0x2F are icons (sword, magic): skipped
+    return " ".join("".join(out).split())
+
+
+@cache
+def tech_name(i: int) -> str:
+    return _decode(nav.rom()[ROM_TECHS + i * 11:ROM_TECHS + i * 11 + 11])
+
+
+@cache
+def item_name(i: int) -> str:
+    return _decode(nav.rom()[ROM_ITEMS + i * 11:ROM_ITEMS + i * 11 + 11])
+
+
+@cache
+def enemy_name(i: int) -> str:
+    return _decode(nav.rom()[ROM_ENEMIES + i * 11:ROM_ENEMIES + i * 11 + 11])
+
+
+def tech_mp(i: int) -> int:
+    return nav.rom()[ROM_TECH_MP + i]
+
+
+def _u16(b: bytes, i: int) -> int:
+    return b[i] | b[i + 1] << 8
+
+
+def read(ra: RetroArch) -> dict:
+    turn = ra.read(TURN, 1)[0]
+    if turn == 0x80:  # out of battle: the battle tables hold leftovers
+        return {"in_battle": False, "turn_seat": None, "party": [], "enemies": [], "items": []}
+    seats = ra.read(SEATS, 3)
+    members = ra.read(MEMBER, 0x80 * 3)
+    ids = ra.read(ENEMY_IDS, 8)
+    enemies = ra.read(ENEMY, 0x80 * 8)
+    learned = ra.read(TECHS_LEARNED, 7)
+    party = []
+    for seat, cid in enumerate(seats):
+        if cid >= 7:
+            continue
+        m = members[seat * 0x80:]
+        techs = [cid * 8 + k + 1 for k in range(8) if learned[cid] & (0x80 >> k)]
+        party.append({"seat": seat, "name": ct.CHARACTERS[cid], "hp": _u16(m, 3), "max_hp": _u16(m, 5),
+                      "mp": _u16(m, 7), "max_mp": _u16(m, 9),
+                      "techs": [{"id": t, "name": tech_name(t), "mp": tech_mp(t)} for t in techs]})
+    foes = []
+    for slot, eid in enumerate(ids):
+        if eid == 0xFF:
+            continue
+        e = enemies[slot * 0x80:]
+        foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5)})
+    raw = ra.read(ITEMS, 5 * 64)
+    items = []
+    for k in range(64):
+        iid, count = raw[k * 5], raw[k * 5 + 3]
+        if iid == 0:
+            break
+        if count == 0:
+            continue  # used up this fight
+        items.append({"index": k, "id": iid, "name": item_name(iid), "count": count})
+    return {"in_battle": turn != 0x80, "turn_seat": turn if turn < 3 else None, "party": party,
+            "enemies": foes, "items": items}
+
+
+def describe(b: dict) -> str:
+    if not b["in_battle"]:
+        return "Not in battle."
+    who = next((p["name"] for p in b["party"] if p["seat"] == b["turn_seat"]), None)
+    lines = [f"Battle. {'Turn: ' + who if who else 'No command menu open (the fight is running).'}"]
+    for p in b["party"]:
+        techs = ", ".join(f"{t['name']} ({t['mp']} MP)" for t in p["techs"]) or "none"
+        lines.append(f"- {p['name']}: HP {p['hp']}/{p['max_hp']}, MP {p['mp']}/{p['max_mp']}; techs: {techs}")
+    lines.append("Enemies (target by number): " + "; ".join(
+        f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}" for e in b["enemies"]))
+    lines.append("Items: " + (", ".join(f"{i['name']} x{i['count']}" for i in b["items"]) or "none"))
+    return "\n".join(lines)
+
+
+def _byte(ra: RetroArch, a: int) -> int:
+    return ra.read(a, 1)[0]
+
+
+def _tap(ra: RetroArch, button: str, after: int = 8) -> None:
+    ra.steps(f"press 1 {button} 2; run {after}")
+
+
+def wait_for_turn(ra: RetroArch, max_seconds: int = 30) -> int | None:
+    """Run until a command menu opens (returns the seat) or the battle ends (None)."""
+    for _ in range(max(1, max_seconds * 60 // 540)):
+        t = _byte(ra, TURN)
+        if t < 3:
+            return t
+        if t == 0x80:
+            return None
+        ra.steps(f"run 540; stop {TURN:x} < 3; stop {TURN:x} == 0x80")
+    t = _byte(ra, TURN)
+    return t if t < 3 else None
+
+
+def _cycle_to(ra: RetroArch, read_value, want, moves=("down", "right", "up", "left"), limit: int = 12) -> bool:
+    """Press moves until read_value() == want; a direction is dropped once its values repeat."""
+    if read_value() == want:
+        return True
+    for d in moves:
+        seen = {read_value()}
+        for _ in range(limit):
+            _tap(ra, d)
+            v = read_value()
+            if v == want:
+                return True
+            if v in seen:
+                break
+            seen.add(v)
+    return read_value() == want
+
+
+def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str | int | None = None) -> tuple[bool, list[str]]:
+    """One turn: action attack|tech|item; choice a tech or item name; target an enemy number (its slot,
+    as describe() lists them), a party member's name, or None for the game's default."""
+    log: list[str] = []
+    action = action.lower().strip()
+    if action not in ROWS:
+        return False, ["action is attack, tech or item"]
+    seat = wait_for_turn(ra)
+    if seat is None:
+        return False, ["the battle is over" if _byte(ra, TURN) == 0x80 else "no command menu opened within 30 seconds"]
+    b = read(ra)
+    me = next(p for p in b["party"] if p["seat"] == seat)
+    log.append(f"{me['name']}'s turn")
+
+    # 1. the command row
+    if not _cycle_to(ra, lambda: _byte(ra, ROW), ROWS[action], moves=("down", "up"), limit=4):
+        return False, log + [f"could not move the command cursor to {action}"]
+
+    # 2. the tech or item
+    if action == "tech":
+        want = next((t for t in me["techs"] if choice and t["name"].lower() == choice.lower()), None)
+        if not want:
+            return False, log + [f"{me['name']} knows no tech {choice!r}; known: " + (", ".join(t["name"] for t in me["techs"]) or "none")]
+        if me["mp"] < want["mp"]:
+            return False, log + [f"{want['name']} needs {want['mp']} MP; {me['name']} has {me['mp']}"]
+        _tap(ra, "a", 12)
+        if _byte(ra, LIST) != 1:
+            return False, log + ["the tech list did not open"]
+        if not _cycle_to(ra, lambda: (ra.run(4), _byte(ra, TECH_PICK))[1], want["id"]):
+            _tap(ra, "b")
+            return False, log + [f"could not find {want['name']} in the tech list"]
+        log.append(f"tech {want['name']}")
+    elif action == "item":
+        want = next((i for i in b["items"] if choice and i["name"].lower() == choice.lower()), None)
+        if not want:
+            return False, log + [f"no item {choice!r}; items: " + (", ".join(i["name"] for i in b["items"]) or "none")]
+        _tap(ra, "a", 12)
+        if _byte(ra, LIST) != 2:
+            return False, log + ["the item list did not open"]
+        if not _cycle_to(ra, lambda: _byte(ra, ITEM_ROW) + _byte(ra, ITEM_SCROLL), want["index"], moves=("down", "up", "right", "left"), limit=40):
+            _tap(ra, "b")
+            return False, log + [f"could not find {want['name']} in the item list"]
+        log.append(f"item {want['name']}")
+
+    # 3. into targeting (some techs hit everyone or the user, and skip it)
+    _tap(ra, "a", 12)
+    if _byte(ra, TARGETING) == 1 and target is not None:
+        if isinstance(target, str) and not target.strip().isdigit():
+            ally = next((p for p in b["party"] if p["name"].lower() == target.strip().lower()), None)
+            if not ally:
+                _tap(ra, "b")
+                return False, log + [f"no party member {target!r}"]
+            want_t = ally["seat"]
+        else:
+            slot = int(target)
+            if not any(e["slot"] == slot for e in b["enemies"]):
+                _tap(ra, "b")
+                return False, log + [f"no enemy {slot}; enemies: " + ", ".join(f"{e['slot']} {e['name']}" for e in b["enemies"])]
+            want_t = slot + 3
+        if not _cycle_to(ra, lambda: _byte(ra, TARGET), want_t):
+            _tap(ra, "b")
+            return False, log + ["could not put the hand on that target"]
+        tv = _byte(ra, TARGET)
+        log.append("target " + (next(p["name"] for p in b["party"] if p["seat"] == tv) if tv < 3
+                                else next(f"{e['slot']} {e['name']}" for e in b["enemies"] if e["slot"] == tv - 3)))
+    if _byte(ra, TARGETING) == 1:
+        _tap(ra, "a", 4)   # confirm the target
+
+    # 4. let the action play out, then run to the next command menu or the end. Another member's menu
+    # can open while this action is still on screen (seen live: Lucca's hit landed after Crono's menu
+    # opened), so the action gets a minimum time before its result is read.
+    ra.steps(f"run 120; stop {TURN:x} == 0xff; stop {TURN:x} == 0x80")
+    ra.steps(f"run {180 if action == 'tech' else 120}; stop {TURN:x} == 0x80")
+    nxt = wait_for_turn(ra)
+    after = read(ra)
+    if nxt is None and not after["in_battle"]:
+        log.append("the battle is over")
+    return True, log

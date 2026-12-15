@@ -126,7 +126,7 @@ def read_state(ra: RetroArch) -> dict:
 TEXTBOX_WORDS = {0: "none", 6: "typing", 7: "waiting for A"}
 
 
-def summary(s: dict) -> str:
+def summary(s: dict, battle_detail: bool = True) -> str:
     """Compact text for the model."""
     tb = s["textbox"]
     world = 0x1F0 <= s["location_id"] <= 0x1F7
@@ -144,7 +144,7 @@ def summary(s: dict) -> str:
         "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"]),
         f"gold: {s['gold']}  story: {'time travel' if s['story'] is None else hex(s['story'])}",
     ]
-    if s["in_battle"]:
+    if s["in_battle"] and battle_detail:
         lines.append("battle:")
         lines.append("  party HP: " + "; ".join(f"{p['name']} {p['battle_hp']}/{p['battle_max_hp']}" for p in s["party"]))
         lines.append("  enemies: " + ("; ".join(f"{e['name']} HP {e['hp']}" for e in s["enemies"]) or "none listed"))
