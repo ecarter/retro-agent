@@ -69,6 +69,8 @@ written from this file once the game is beaten. The dev page shows both under "R
 - **Climbing walls defeat the walker (session 23).** On the Prison Exterior's outer wall the walker
   found no route to either exit: the wall is climbable tiles (shape 0x1E) and both exits sit on
   half-wall ledges. It even planned "1 down" for a target four tiles up. The player climbed it by
-  hand in 26 `press` calls, testing directions at each ledge, and got back into the cells.
+  hand in 26 `press` calls, testing directions at each ledge, and got back into the cells. Fixed
+  after session 23: ledges are standing room in their upper half, and `go_to_exit` now climbs the
+  wall either way in one call (about 19 s).
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
