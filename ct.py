@@ -27,6 +27,7 @@ CONTROL = 0x011F        # nonzero when the player can move (stays 1 in the menu)
 TEXTBOX = 0x0129        # 0 none, 1-5 opening, 6 typing, 7 waiting for A, 8+ page turn / closing
 MENU = 0x0A00           # 01 06 while the field menu is open
 GOLD = 0x2C53           # u24
+NAMES = 0x2C23          # 6 bytes per character id, game font: A-Z 0xA0.., a-z 0xBA.., 0 ends
 STORY = 0x10000         # u8 story counter; reads 40 41 42 43 during time travel
 INV_IDS, INV_COUNTS = 0x2400, 0x2500
 BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none.
@@ -46,6 +47,15 @@ def _names(name: str) -> dict[int, str]:
         return {int(r["id"], 16): r["name"] for r in csv.DictReader(f)}
 
 
+def decode_name(b: bytes) -> str:
+    out = []
+    for x in b:
+        if x == 0:
+            break
+        out.append(chr(65 + x - 0xA0) if 0xA0 <= x < 0xBA else chr(97 + x - 0xBA) if 0xBA <= x < 0xD4 else "?")
+    return "".join(out)
+
+
 def _u16(b: bytes, i: int = 0) -> int:
     return b[i] | b[i + 1] << 8
 
@@ -57,6 +67,7 @@ def read_state(ra: RetroArch) -> dict:
     pos = ra.read(OBJ_X + slot, 2), ra.read(OBJ_Y + slot, 2), ra.read(OBJ_FACING + slot, 1)
     party_ids = ra.read(PARTY, 3)
     chars = ra.read(CHAR_BLOCK, CHAR_STRIDE * 7)
+    names = ra.read(NAMES, 6 * 7)
     menu = ra.read(MENU, 2)
     gold = ra.read(GOLD, 3)
     story = ra.read(STORY, 4)
@@ -71,7 +82,9 @@ def read_state(ra: RetroArch) -> dict:
         if cid >= len(CHARACTERS):
             continue
         c = chars[cid * CHAR_STRIDE:(cid + 1) * CHAR_STRIDE]
-        party.append({"seat": seat, "name": CHARACTERS[cid], "level": c[0x12],
+        given = decode_name(names[cid * 6:cid * 6 + 6])
+        name = CHARACTERS[cid] if given == CHARACTERS[cid] else f"{CHARACTERS[cid]} (named {given!r})"
+        party.append({"seat": seat, "name": name, "level": c[0x12],
                       "hp": _u16(c, 3), "max_hp": _u16(c, 5), "mp": _u16(c, 7), "max_mp": _u16(c, 9)})
 
     state = {
