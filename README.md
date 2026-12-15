@@ -17,16 +17,18 @@ model can think for as long as it needs.
 | `retroarch.py` | UDP client for the command interface: `PRESS`, `STEPS`, `RUN_FRAMES`, `RUN_UNTIL`, memory reads, savestates and screenshots. |
 | `ct.py` | Turns Chrono Trigger's RAM into game state: mode, location, tile, party names, HP/MP/level, gold, story counter and battle data. |
 | `nav.py` | Room navigation. Exits come from the ROM's exit table; walls, stairs, chests and blocking people from the room's collision data in RAM. It finds routes and walks them. |
-| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
+| `world.py` | World map navigation: the places on the map with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
+| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
 | `agent/PLAYER.md` | The player's brief. |
 | `agent/GUIDE.md` | Story hints from the start to Heckran Cave. Spoilers; the player only gets them with `--guide`. |
 | `devpage/`, `bin/dev` | The local dev page (below). |
 | `bin/agent` | Runs Claude in headless sessions. Each session reads `runtime/notes.md`, plays, writes the notes and stops. |
 | `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
 
-The navigation facts (exit table, collision planes, height gate, the person check) are documented by
+The navigation facts (exit table, collision planes, height gate, the person check, the world map's
+places and walkable cells) are documented by
 [open-game-access](https://github.com/devinprater/open-game-access)'s Chrono Trigger adapter.
-`nav.py` reimplements them from that documentation and checks them against the live game.
+`nav.py` and `world.py` reimplement them from that documentation and checks them against the live game.
 
 ## Setup
 
