@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Start the nightly RetroArch with this project's config and a game, in the background.
+# Usage: bin/play [rom] [core-name]   (defaults: Chrono Trigger on snes9x)
+set -eu
+root=${0:A:h:h}
+app="$HOME/Applications/RetroArch Nightly.app"
+cores="$HOME/Library/Application Support/RetroArch/cores"
+rom=${1:-"$HOME/Games/Roms/Super Nintendo Entertainment System (SFC)/Chrono Trigger (USA).zip"}
+core=${2:-snes9x}
+
+[[ -d $app ]] || { print -u2 "missing $app"; exit 1; }
+[[ -f $rom ]] || { print -u2 "missing rom: $rom"; exit 1; }
+[[ -f $cores/${core}_libretro.dylib ]] || { print -u2 "missing core: $core"; exit 1; }
+if pgrep -f "RetroArch Nightly.app/Contents/MacOS/RetroArch" >/dev/null; then
+  print -u2 "the nightly is already running"; exit 1
+fi
+
+# -g: do not bring it to the front; -n: a new instance even if 1.22.2 is open.
+open -g -n -a "$app" --args -c "$root/runtime/retroarch.cfg" -L "$cores/${core}_libretro.dylib" "$rom"
