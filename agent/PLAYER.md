@@ -48,7 +48,7 @@ and find the step that matches where you are. Without it, talk to everyone nearb
 - `state("checkpoint")` before a boss, a choice you can't undo, or anything risky; if it goes badly,
   `state("rollback")` and try differently. Don't roll back the same fight more than three times:
   write down what failed and change the plan (level up, buy items, change party).
-- `state("save", N)` with N from 2 to 9 at real milestones (new chapter, after a boss). Slot 1 is
+- `state("save", N)` with N from 2 to 8 at real milestones (new chapter, after a boss). Slot 1 is
   the new-game start: never overwrite it.
 
 ## Notes (your memory between sessions)
