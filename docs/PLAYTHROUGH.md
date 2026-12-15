@@ -31,6 +31,9 @@ written from this file once the game is beaten. The dev page shows both under "R
   then BronzeMail and freeing Fritz.
 - **Session 21.** The prison escape: catwalks, two shield rooms, a wall switch that opens a barred
   gate, and four chests.
+- **Sessions 22-23.** The detour for the Lode Sword only found a Shelter. The player kept it,
+  climbed the prison's outer wall by hand, and used the Shelter at the Supervisor's Office save
+  point to go into the Dragon Tank fight at full HP and MP.
 
 ## Gotchas
 
