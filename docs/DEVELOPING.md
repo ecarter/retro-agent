@@ -42,10 +42,21 @@ Findings that cost time:
 - In battle, another member's menu can open while an action is still landing, so each action gets a
   minimum time before its result is read.
 - `$7E95D5` also leaves 0x80 on naming screens. A battle needs `$7E0117` bit 0 as well.
+- `$7E95D5` reads 62 on naming screens, in the field menu and for about 20 frames after the menu
+  closes, so it can't tell a naming screen from the menu. `play`'s guard stops on it changing, and
+  stays off when the script presses `x` itself.
+- The battle command cursor is per seat (`$95DC` + seat). Every early test had Crono in seat 0, so
+  Frog's Tech command failed until session 13's party showed it.
+- Doorways on the line between two tiles: slide to the line, then walk straight. Holding the
+  diagonal carried the walker into the next tile and the walk stalled.
+- A 2-frame `x` press doesn't open the field menu; 4 frames does. An `x` right after the menu closes
+  is ignored about one time in three, so `menu.close` waits half a second.
 
 ## Open issues (2026-12-15)
 
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - Battles have not been tested on a boss, or with double and triple techs.
+- `heal` uses single-target healing techs only. Group heals (Heal, Heal Beam) skip the target
+  picker and have not been tried; items from the field menu aren't supported yet.
 - The local model (`ask_local`) is barely used. Nobody has measured how accurate it is.
