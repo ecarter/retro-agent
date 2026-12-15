@@ -1,0 +1,64 @@
+# Playthrough journal
+
+Highlights and gotchas from Claude's Chrono Trigger run, written as they happen. Session numbers
+follow the order of `runtime/sessions/`. The totals come from `bin/stats`, and the final report is
+written from this file once the game is beaten. The dev page shows both under "Report preview".
+
+## Highlights
+
+- **Sessions 1-11 (2026-12-15 morning).** Before the room and world-map tools existed, the player
+  lost whole sessions walking into walls (sessions 8 and 9 never left the Truce area). The tools
+  added that day: room exits and collision from the game's data, world-map routing, and a battle
+  tool.
+- **Session 12.** Frog joined after the Naga-ette fight. The player worked out the organ trick and
+  opened the secret door into the Cathedral.
+- **Session 14.** The new `heal` tool took the party from half health to full with four Slurps
+  before the first fight.
+- **Session 15.** The player found the skull switch and played the organ, which opened the way to
+  the Royal Guard Hall.
+- **Session 16.** When `heal` said Frog had no MP, the player used the Ether on Frog by itself, then
+  healed before the boss.
+- **Session 16.** Yakra beaten (920 HP), the first boss fought entirely through the `fight` tool.
+  Yakra reached 9 HP with Crono on 31 and Lucca on 41.
+- **Session 17.** Queen rescued and Marle back. That closes the 600 AD chapter.
+- **Session 18.** With no healer left, the player walked back to the castle maid for a free rest.
+  Then a full world-map trip went through on the first try: castle, forest, Truce Canyon, the gate,
+  and back to 1000 AD.
+- **Session 18.** One `go_to_exit` call walked 16 legs across all of Guardia Forest (Present).
+- **Session 19.** The trial. The player answered "No" to "her fortune DID tempt you?", and the
+  jury voted not guilty. Crono went to prison anyway, as the story requires.
+- **Session 20.** The player slept in the cell bed to let the days pass. Lucca's rescue followed,
+  then BronzeMail and freeing Fritz.
+- **Session 21.** The prison escape: catwalks, two shield rooms, a wall switch that opens a barred
+  gate, and four chests.
+
+## Gotchas
+
+- **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
+  presses. The naming screen opened partway through one, and the remaining presses typed letters.
+  Fix: `play` now stops when a naming screen, shop, menu or battle opens, and the name was
+  rewritten in memory.
+- **Doorways stalled `go_to_exit`.** A door on the line between two tiles needs the walker on that
+  line. Holding the diagonal overshot into the next tile, so the walker slid back and forth until it
+  gave up. Fix: slide to the line, then walk straight.
+- **Frog couldn't use techs.** The battle command cursor is per seat (`$95DC` + seat). Every
+  earlier test had Crono in seat 0.
+- **One byte, three screens.** `$95D5` reads 62 on naming screens, in the field menu, and for
+  about 20 frames after the menu closes, so it can't tell them apart.
+- **Wrong beliefs stick.** The player wrote "Slurp does not heal" in its notes and walked around
+  at half health for a whole session. A correction at the top of the notes fixed it.
+- **A nun offering a rest is an ambush.** Accepting it in the Shrine Antechamber starts a fight
+  with three Gnashers.
+- **Boss intros read as garbage.** During Yakra's intro the battle reader listed eight "Nu" with
+  4112 HP. The real enemy list appears once the fight starts.
+- **The story counter lags the boss.** It stayed at 0x15 through the Yakra fight and only moved
+  (to 0x1b) in the throne-room scene afterwards.
+- **Each memory read waits on RetroArch's paused loop.** A 54-step walk took 68 s, mostly from
+  re-reading the room's collision data twice per leg. Keeping it for the walk cut that to 30 s.
+- **An ambush can open a menu before the battle lists its seats.** `fight` crashed once with
+  StopIteration. It now waits up to a second and reports instead.
+- **Equipment.** The player tried the Iron Sword and the BronzeEdge on Crono. Both are Frog's.
+- **Save slots.** The player saved into slot 9, the developers' scratch slot, because its brief
+  and the developer notes disagreed. Testing now uses slot 99.
+- **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
+  10-12 `fight` calls.

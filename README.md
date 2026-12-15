@@ -24,6 +24,8 @@ model can think for as long as it needs.
 | `agent/PLAYER.md` | The player's brief. |
 | `agent/GUIDE.md` | Story hints from the start to Heckran Cave. Spoilers; the player only gets them with `--guide`. |
 | `devpage/`, `bin/dev` | The local dev page (below). |
+| `bin/stats` | Totals as Markdown: sessions, time, tokens, tool use and errors, story milestones. The dev page shows them with `docs/PLAYTHROUGH.md` under "Report preview". |
+| `docs/PLAYTHROUGH.md` | Highlights and gotchas from the playthrough, kept as it goes; the final report is written from it. |
 | `bin/agent` | Runs Claude in headless sessions. Each session reads `runtime/notes.md`, plays, writes the notes and stops. |
 | `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
 
