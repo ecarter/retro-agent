@@ -172,7 +172,21 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
     if seat is None:
         return False, ["the battle is over" if _byte(ra, TURN) == 0x80 else "no command menu opened within 30 seconds"]
     b = read(ra)
-    me = next(p for p in b["party"] if p["seat"] == seat)
+    me = next((p for p in b["party"] if p["seat"] == seat), None)
+    for _ in range(6):
+        # seen once (prison guard ambush, session 21): a turn for a seat the seat table did not
+        # list yet, which crashed the tool. Give the table up to a second to fill in.
+        if me:
+            break
+        ra.run(10)
+        seat = wait_for_turn(ra)
+        if seat is None:
+            return False, ["the battle is over" if _byte(ra, TURN) == 0x80 else "no command menu opened within 30 seconds"]
+        b = read(ra)
+        me = next((p for p in b["party"] if p["seat"] == seat), None)
+    if not me:
+        return False, [f"the command menu is open for seat {seat}, but the battle lists no party member"
+                       f" there (seats: {', '.join(p['name'] + ' ' + str(p['seat']) for p in b['party'])}); try again"]
     log.append(f"{me['name']}'s turn")
 
     # 1. the command row
@@ -224,8 +238,8 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
             _tap(ra, "b")
             return False, log + ["could not put the hand on that target"]
         tv = _byte(ra, TARGET)
-        log.append("target " + (next(p["name"] for p in b["party"] if p["seat"] == tv) if tv < 3
-                                else next(f"{e['slot']} {e['name']}" for e in b["enemies"] if e["slot"] == tv - 3)))
+        log.append("target " + (next((p["name"] for p in b["party"] if p["seat"] == tv), f"seat {tv}") if tv < 3
+                                else next((f"{e['slot']} {e['name']}" for e in b["enemies"] if e["slot"] == tv - 3), f"slot {tv - 3}")))
     if _byte(ra, TARGETING) == 1:
         _tap(ra, "a", 4)   # confirm the target
 
