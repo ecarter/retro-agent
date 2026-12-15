@@ -9,6 +9,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -110,8 +111,19 @@ def play(script: str, look: bool = True):
     "run <frames>", "press 1 <buttons> <frames>", "until <addr> <op> <value>" (op: == != < > <= >=,
     addr is a hex WRAM offset), "checkpoint", and up to four "stop <condition>" that end it early.
     Example: "press 1 down 16; press 1 down 16; press 1 a 4; run 30".
+    Unless the script presses x itself, it also stops when a naming screen, shop, menu or battle opens,
+    so that queued `a` presses don't type letters into a name, buy things or pick battle commands.
     """
-    return _with_frame(ra.steps(script), look)
+    stops = [s for s in script.split(";") if s.strip().startswith("stop")]
+    opens_menu = any(re.match(r"press\s+\d+\s+(\S*\+)?x(\+|\s)", s.strip()) for s in script.split(";"))
+    guard = len(stops) < 4 and not opens_menu and ra.read(ct.BATTLE_MENU, 1)[0] == 0x80
+    if guard:
+        script = f"{script.rstrip().rstrip(';')}; stop becomes {ct.BATTLE_MENU:x} != 128"
+    reply = ra.steps(script)
+    if guard and reply.startswith("STOPPED") and f"STOP {len(stops) + 1} " in reply + " ":
+        reply += ("\nStopped early: a naming screen, shop, menu or battle opened, and the rest of the script was"
+                  " skipped. On a naming screen press start to accept the name; in a battle use fight.")
+    return _with_frame(reply, look)
 
 
 @mcp.tool()

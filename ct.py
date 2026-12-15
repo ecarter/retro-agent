@@ -34,7 +34,8 @@ NAMES = 0x2C23          # 6 bytes per character id, game font: A-Z 0xA0.., a-z 0
 STORY = 0x10000         # u8 story counter; reads 40 41 42 43 during time travel
 INV_IDS, INV_COUNTS = 0x2400, 0x2500
 BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none.
-                        # Also not 0x80 on naming screens (seen 2026-12-15), so not a battle flag alone.
+                        # Also not 0x80 (62) on naming screens and in the field menu (seen 2026-12-15),
+                        # so not a battle flag alone.
 
 IN_BATTLE = 0x0117      # bit 0 set for the whole fight
 BATTLE_STATS = 0x5E00   # + slot * 0x80: +0x30 HP, +0x32 max HP, +0x34 MP; slots 0-2 party, 3-10 enemies
@@ -80,7 +81,8 @@ def read_state(ra: RetroArch) -> dict:
 
     loc = _u16(lo) & 0x1FF
     in_battle = battle_menu != 0x80 and bool(flags[IN_BATTLE - 0x0117] & 1)
-    special = battle_menu != 0x80 and not in_battle
+    # $95D5 also reads 62 in the field menu and for ~20 frames after it closes (seen 2026-12-15)
+    special = battle_menu != 0x80 and not in_battle and menu != b"\x01\x06"
     party = []
     for seat, cid in enumerate(party_ids):
         if cid >= len(CHARACTERS):
@@ -132,7 +134,7 @@ def summary(s: dict, battle_detail: bool = True) -> str:
     world = 0x1F0 <= s["location_id"] <= 0x1F7
     mode = ("battle" if s["in_battle"] else
             "world map (no room grid; use world_map and go_to_place)" if world and s["control"] else
-            "special screen (naming screen? accept a name with start, not a)" if s["special_screen"] else
+            "special screen (a naming screen, shop or menu closing? on a naming screen accept the name with start, not a)" if s["special_screen"] else
             "menu" if s["menu_open"] else
             "dialogue" if tb else "field" if s["control"] else "cutscene")
     lines = [

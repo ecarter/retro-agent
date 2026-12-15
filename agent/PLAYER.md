@@ -23,7 +23,9 @@ You are not speedrunning and you are not completing everything.
   town's shops are entered from the town, which is its own place, e.g. "Truce Market").
 - Dialogue: press `a` with `wait` about 20 to 40 frames and read each box. Don't skip text you have
   not read; it tells you where to go.
-- Naming screens: accept the shown name with `start`. `a` types a letter into the name.
+- Naming screens: accept the shown name with `start`. `a` types a letter into the name. A `play`
+  script stops by itself when a naming screen, shop, menu or battle opens: read the frame before
+  pressing anything else.
 - Menus: `x` opens the field menu, `b` backs out. Check the cursor in the returned frame before
   pressing `a`.
 - Fights: use `fight` for every turn, e.g. `fight("attack", target="0")`,
