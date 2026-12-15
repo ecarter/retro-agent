@@ -2,7 +2,8 @@
 
 Highlights and gotchas from Claude's Chrono Trigger run, written as they happen. Session numbers
 follow the order of `runtime/sessions/`. The totals come from `bin/stats`, and the final report is
-written from this file once the game is beaten. The dev page shows both under "Report preview".
+written from this file once the game is beaten. The dev page shows both under "Playthrough report",
+with the cost of each story chapter.
 
 ## Highlights
 
@@ -37,6 +38,9 @@ written from this file once the game is beaten. The dev page shows both under "R
 - **Session 23.** Dragon Tank beaten, the second boss through `fight`. The player took out the
   Tank Head first (it heals the tank, 600 HP), healed Crono at 55 HP, then the Grinder and the body,
   in 26 `fight` calls. Crono went up to Lv7.
+- **Session 24.** The first session with the climbing fix and the chaptered guide walked out of the
+  prison tower, through the castle chase and Marle's scene with the King, to the Forest Dead End
+  Gate: 2300 AD (Bangor Dome), the fourth era, with Crono, Lucca and Marle.
 
 ## Gotchas
 
