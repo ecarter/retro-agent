@@ -29,9 +29,11 @@ MENU = 0x0A00           # 01 06 while the field menu is open
 GOLD = 0x2C53           # u24
 STORY = 0x10000         # u8 story counter; reads 40 41 42 43 during time travel
 INV_IDS, INV_COUNTS = 0x2400, 0x2500
-BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none
+BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none.
+                        # Also not 0x80 on naming screens (seen 2026-12-15), so not a battle flag alone.
 
 # from sources, not yet matched live
+IN_BATTLE = 0x0117      # bit 0 set for the whole fight (one source)
 CHOICE = 0x0162         # 0 none, 1 requested, 2 cursor live, 3 confirmed
 BATTLE_STATS = 0x5E00   # + slot * 0x80: +0x30 HP, +0x32 max HP, +0x34 MP; slots 0-2 party, 3-10 enemies
 ENEMY_IDS = 0xAF02      # + n, 0xFF = gone
@@ -62,7 +64,8 @@ def read_state(ra: RetroArch) -> dict:
     choice = ra.read(CHOICE, 1)[0]
 
     loc = _u16(lo) & 0x1FF
-    in_battle = battle_menu != 0x80
+    in_battle = battle_menu != 0x80 and bool(flags[IN_BATTLE - 0x0117] & 1)
+    special = battle_menu != 0x80 and not in_battle
     party = []
     for seat, cid in enumerate(party_ids):
         if cid >= len(CHARACTERS):
@@ -81,6 +84,8 @@ def read_state(ra: RetroArch) -> dict:
         "menu_open": menu == b"\x01\x06",
         "choice_box": choice,
         "in_battle": in_battle,
+        "special_screen": special,
+        "raw": {"0117": flags[0], "95d5": battle_menu},
         "party": party,
         "gold": gold[0] | gold[1] << 8 | gold[2] << 16,
         "story": None if story == b"\x40\x41\x42\x43" else story[0],
@@ -105,7 +110,9 @@ TEXTBOX_WORDS = {0: "none", 6: "typing", 7: "waiting for A"}
 def summary(s: dict) -> str:
     """Compact text for the model."""
     tb = s["textbox"]
-    mode = ("battle" if s["in_battle"] else "menu" if s["menu_open"] else
+    mode = ("battle" if s["in_battle"] else
+            "special screen (naming screen? accept a name with start, not a)" if s["special_screen"] else
+            "menu" if s["menu_open"] else
             "dialogue" if tb else "field" if s["control"] else "cutscene")
     lines = [
         f"mode: {mode}",

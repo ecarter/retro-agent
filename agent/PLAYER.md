@@ -16,6 +16,7 @@ You are not speedrunning and you are not completing everything.
   three tiles. Use `play` to chain several moves in one call.
 - Dialogue: press `a` with `wait` about 20 to 40 frames and read each box. Don't skip text you have
   not read; it tells you where to go.
+- Naming screens: accept the shown name with `start`. `a` types a letter into the name.
 - Menus: `x` opens the field menu, `b` backs out. Check the cursor in the returned frame before
   pressing `a`.
 - `ask_local` asks a small local model about the frame. It is free but can misread; use it only for

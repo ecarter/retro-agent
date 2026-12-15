@@ -9,7 +9,9 @@ import base64
 import io
 import json
 import os
+import time
 import urllib.request
+from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as PILImage
@@ -44,11 +46,23 @@ def wram_offset(address: str) -> int:
     return v
 
 
+STATE_LOG = Path(__file__).resolve().parent / "runtime" / "state_log.jsonl"
+
+
 def _state_text() -> str:
     try:
-        return ct.summary(ct.read_state(ra))
+        st = ct.read_state(ra)
     except Exception as e:  # a bad read must not hide the frame
         return f"(game state unavailable: {e})"
+    # logged with the next frame's number so battle fields can be checked against frames later
+    with STATE_LOG.open("a") as f:
+        f.write(json.dumps({"t": time.time(), "next_frame": _next_frame_number(), **st}) + "\n")
+    return ct.summary(st)
+
+
+def _next_frame_number() -> int:
+    from retroarch import FRAMES
+    return 1 + max((int(p.stem) for p in FRAMES.glob("[0-9]*.png")), default=0)
 
 
 def _with_frame(text: str, look: bool, scale: int = 2):
