@@ -60,5 +60,9 @@ written from this file once the game is beaten. The dev page shows both under "R
 - **Equipment.** The player tried the Iron Sword and the BronzeEdge on Crono. Both are Frog's.
 - **Save slots.** The player saved into slot 9, the developers' scratch slot, because its brief
   and the developer notes disagreed. Testing now uses slot 99.
+- **Climbing walls defeat the walker (session 23).** On the Prison Exterior's outer wall the walker
+  found no route to either exit: the wall is climbable tiles (shape 0x1E) and both exits sit on
+  half-wall ledges. It even planned "1 down" for a target four tiles up. The player climbed it by
+  hand in 26 `press` calls, testing directions at each ledge, and got back into the cells.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
