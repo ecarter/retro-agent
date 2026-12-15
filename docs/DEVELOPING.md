@@ -18,11 +18,11 @@ this folder, so a `CLAUDE.md` here would load into the player's context.
 
 ## Rules when testing against the live game
 
-- The game is shared with the player's history. Save to slot 9 (scratch) before a test that moves
-  Crono, and restore it afterwards. If you leave Crono somewhere new, add a dated "tooling update"
+- The game is shared with the player's history. Save to slot 99 (scratch; slots above 9 work and
+  the player never uses them) before a test that moves Crono, and restore it afterwards. If you leave Crono somewhere new, add a dated "tooling update"
   status at the top of `runtime/notes.md` saying where he is and why.
-- Slot 1 is the new-game start: never overwrite it. Slots 2-8 belong to the player, as its notes
-  say.
+- Slot 1 is the new-game start: never overwrite it. Slots 2-9 belong to the player, as its notes
+  say (the brief asks for 2-8, but it saved in 9 before that rule).
 - Don't take screenshots while a player session runs. Both sides use RetroArch's single screenshot
   folder, so the files can swap. The dev page only captures when no session is running.
 - Running frames (`run`, `steps`, `nav.settle`) changes the game. Reading memory doesn't.
@@ -49,6 +49,10 @@ Findings that cost time:
   Frog's Tech command failed until session 13's party showed it.
 - Doorways on the line between two tiles: slide to the line, then walk straight. Holding the
   diagonal carried the walker into the next tile and the walk stalled.
+- Each memory read is a UDP round trip that waits for RetroArch's paused loop: 15-50 ms, about
+  80-125 ms during a walk. A Room in a 64-row room was ~60 reads, two per leg, so a 54-step walk took
+  68 s. walk() now keeps the collision planes for the whole call and checks the position in two
+  reads: 30 s, of which 19 s is the game's own walking (fast-forward doesn't speed up STEPS frames).
 - A 2-frame `x` press doesn't open the field menu; 4 frames does. An `x` right after the menu closes
   is ignored about one time in three, so `menu.close` waits half a second.
 

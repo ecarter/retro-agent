@@ -49,7 +49,7 @@ and find the step that matches where you are. Without it, talk to everyone nearb
   `state("rollback")` and try differently. Don't roll back the same fight more than three times:
   write down what failed and change the plan (level up, buy items, change party).
 - `state("save", N)` with N from 2 to 8 at real milestones (new chapter, after a boss). Slot 1 is
-  the new-game start: never overwrite it.
+  the new-game start: never overwrite it. Slots above 9 are for tool testing.
 
 ## Notes (your memory between sessions)
 `runtime/notes.md` is the only thing the next session will know. Keep it short and current:
