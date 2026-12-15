@@ -119,38 +119,56 @@ def height_gate(z: int, ignore_z: bool, plane: int) -> int:
 
 
 class Room:
-    """A snapshot of the current field room's collision planes and people."""
+    """A snapshot of the current field room's collision planes and people.
 
-    def __init__(self, ra: RetroArch):
+    Every read is a UDP round trip that waits for RetroArch's paused loop (15-50 ms, more during a
+    walk), and the three planes are 48 reads in a 64-row room. Pass `planes` from an earlier Room
+    to reuse them while the player stays in the same room: walk() does this between legs."""
+
+    def __init__(self, ra: RetroArch, planes: dict | None = None):
         self.ra = ra
         self.loc = int.from_bytes(ra.read(ct.LOCATION, 2), "little") & 0x1FF
-        self.w = ra.read(ROOM_W_MASK, 1)[0] + 1
-        self.h = ra.read(ROOM_H_MASK, 1)[0] + 1
-        n = 0x100 * min(self.h, 64)
-        self.shape, self.height, self.treasure = ra.read(SHAPE, n), ra.read(HEIGHT, n), ra.read(TREASURE, n)
+        masks = ra.read(ROOM_W_MASK, 2)
+        self.w, self.h = masks[0] + 1, masks[1] + 1
+        if planes and planes["key"] == (self.loc, self.w, self.h):
+            self.shape, self.height, self.treasure = planes["shape"], planes["height"], planes["treasure"]
+            self.chest_rows = planes["chest_rows"]
+        else:
+            n = 0x100 * min(self.h, 64)
+            self.shape, self.height, self.treasure = ra.read(SHAPE, n), ra.read(HEIGHT, n), ra.read(TREASURE, n)
+            # The chest plane is only filled where the map uses it: in Guardia Forest (600 AD) whole
+            # rows held unrelated data (00s, repeating patterns) and Crono walked straight through
+            # them. A row counts only if most of its bytes in the room are the "no chest" value 0x80.
+            w = min(self.w, 64)
+            self.chest_rows = {y for y in range(min(self.h, 64))
+                               if sum(1 for b in self.treasure[y << 8:(y << 8) + w] if b == 0x80) * 2 >= w}
         self.plane = ra.read(PLAYER_PLANE, 1)[0] & 3
-        self.slot = ra.read(ct.LEADER_SLOT, 1)[0]
-        self.pos = (self._u16(ct.OBJ_X + self.slot), self._u16(ct.OBJ_Y + self.slot))
+        slots = ra.read(ct.LEADER_SLOT, 5)          # $0197, $0199, $019B: the party's object slots
+        self.slot = slots[0]
+        self.party_slots = {slots[0], slots[2], slots[4]}
+        self.xy = ra.read(ct.OBJ_X, 0x100)          # x table $1800, then y table $1880
+        # the slot byte reads garbage (0x80 and up) during a room change: read the position directly
+        self.pos = ((self._xy(self.slot), self._xy(0x80 + self.slot)) if self.slot < 0x7F
+                    else leader_pos(ra))
         self.tile = (self.pos[0] >> 8, self.pos[1] >> 8)
         self.people = self._people()
         self._steps: dict = {}
-        # The chest plane is only filled where the map uses it: in Guardia Forest (600 AD) whole rows
-        # held unrelated data (00s, repeating patterns) and Crono walked straight through them. A row
-        # counts only if most of its bytes in the room are the "no chest" value 0x80.
-        w = min(self.w, 64)
-        self.chest_rows = {y for y in range(min(self.h, 64))
-                           if sum(1 for b in self.treasure[y << 8:(y << 8) + w] if b == 0x80) * 2 >= w}
 
-    def _u16(self, a: int) -> int:
-        return int.from_bytes(self.ra.read(a, 2), "little")
+    @property
+    def planes(self) -> dict:
+        return {"key": (self.loc, self.w, self.h), "shape": self.shape, "height": self.height,
+                "treasure": self.treasure, "chest_rows": self.chest_rows}
+
+    def _xy(self, i: int) -> int:
+        return self.xy[i] | self.xy[i + 1] << 8
 
     def _people(self) -> set[tuple[int, int]]:
         count = self.ra.read(ACTOR_COUNT, 1)[0]
-        party = {self.ra.read(a, 1)[0] for a in PARTY_SLOTS}
+        party = self.party_slots
         on = self.ra.read(ACTOR_ON_SCREEN, 0x80)
         flags = self.ra.read(ACTOR_FLAGS, 0x80)
         solid = self.ra.read(ACTOR_SOLID, 0x80)
-        xs, ys = self.ra.read(ct.OBJ_X, 0x80), self.ra.read(ct.OBJ_Y, 0x80)
+        xs, ys = self.xy[:0x80], self.xy[0x80:]
         self.people_pos = []
         for s in range(min(count * 2, 0x7E), 0, -2):
             if s in party or not on[s] or flags[s] & 0x80 or not solid[s] & 1:
@@ -312,6 +330,13 @@ def settle(ra: RetroArch, max_frames: int = 180) -> bool:
     return False
 
 
+def leader_pos(ra: RetroArch) -> tuple[int, int]:
+    """The leader's 8.8 position in two reads (a full Room takes about sixty in a big room)."""
+    slot = ra.read(ct.LEADER_SLOT, 1)[0]
+    b = ra.read(ct.OBJ_X + slot, 0x82)
+    return b[0] | b[1] << 8, b[0x80] | b[0x81] << 8
+
+
 FEET = 0xF0  # vertical legs stop with the walker's feet near the bottom of the tile, as the probes assume
 
 
@@ -362,12 +387,14 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
     log: list[str] = []
     if not settle(ra):
         return False, ["the player does not have control (cutscene, menu or room change); try again after it"]
+    planes = None
     start_loc = Room(ra).loc
     stalls = 0
     best = 1 << 30   # shortest remaining route seen; a leg that does not beat it is a stall
     last_dir = None
     for _ in range(40):  # legs, including replans
-        room = Room(ra)
+        room = Room(ra, planes)
+        planes = room.planes
         if room.loc != start_loc:
             log.append(f"entered {ct._names('locations').get(room.loc, hex(room.loc))}")
             return True, log
@@ -389,6 +416,11 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
             return False, log
         clear = room.route(goal)
         path = clear or room.route(goal, avoid_people=False)
+        if not path and planes:
+            # the kept planes may be stale (an event can open a door): read them once more
+            room, planes = Room(ra), None
+            clear = room.route(goal)
+            path = clear or room.route(goal, avoid_people=False)
         if not path:
             log.append(f"no walkable route from {room.tile}")
             return False, log
@@ -409,10 +441,11 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
         before = room.tile
         reply = _walk_leg(ra, room, first[0], target, first[2])
         last_dir = first[0]
-        now = Room(ra).tile
+        x, y = leader_pos(ra)
+        now = (x >> 8, y >> 8)
         log.append(f"{describe([first])}: {before} -> {now} ({' '.join(reply.split())})")
         if now == before:
-            log.append(unstick(ra, Room(ra)))
+            log.append(unstick(ra, Room(ra, planes)))
     log.append("gave up after 40 legs")
     return False, log
 
@@ -430,7 +463,7 @@ def unstick(ra: RetroArch, room: Room) -> str:
         order.insert(0, away)
     for d in order:
         ra.steps(f"press 1 {d} 8; run 2")
-        if Room(ra).pos != room.pos:
+        if leader_pos(ra) != room.pos:
             return f"nudged {d} to get clear"
     ra.run(30)
     return "could not nudge free; waited half a second"
