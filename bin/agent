@@ -25,7 +25,8 @@ mkdir -p runtime/sessions
 for i in $(seq 1 $sessions); do
   stamp=$(date +%Y%m%d-%H%M%S)
   print "session $i of $sessions ($stamp, $model, ~$actions actions${RETRO_AGENT_GUIDE:+, guide on})"
-  claude -p "Read runtime/notes.md, then keep playing for about $actions actions. Update runtime/notes.md before you stop." \
+  # Clear API credentials so the session runs on the claude.ai subscription login, never paid API usage.
+  env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN claude -p "Read runtime/notes.md, then keep playing for about $actions actions. Update runtime/notes.md before you stop." \
     --model $model \
     --append-system-prompt "$(cat agent/PLAYER.md)" \
     --mcp-config .mcp.json --strict-mcp-config \
@@ -33,5 +34,18 @@ for i in $(seq 1 $sessions); do
     --disallowedTools "Bash" "WebFetch" "WebSearch" "Agent" \
     --output-format stream-json --verbose \
     > runtime/sessions/$stamp.jsonl
-  tail -1 runtime/sessions/$stamp.jsonl | python3 -I -c 'import json,sys; r=json.load(sys.stdin); print(r.get("result","")[-600:]); print("turns:", r.get("num_turns"), "cost_usd:", r.get("total_cost_usd"))' || true
+  python3 -I - runtime/sessions/$stamp.jsonl <<'PY' || true
+import json, sys
+src, last = None, None
+for line in open(sys.argv[1]):
+    m = json.loads(line)
+    if m.get("type") == "system" and m.get("subtype") == "init":
+        src = m.get("apiKeySource")
+    if m.get("type") == "result":
+        last = m
+if last:
+    print(last.get("result", "")[-600:])
+    print("turns:", last.get("num_turns"), "cost_usd (estimate at API rates):", last.get("total_cost_usd"))
+print("login:", "subscription" if src == "none" else f"API KEY ({src}): this session was billed to the API")
+PY
 done
