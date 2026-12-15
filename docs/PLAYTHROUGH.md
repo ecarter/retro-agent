@@ -34,6 +34,9 @@ written from this file once the game is beaten. The dev page shows both under "R
 - **Sessions 22-23.** The detour for the Lode Sword only found a Shelter. The player kept it,
   climbed the prison's outer wall by hand, and used the Shelter at the Supervisor's Office save
   point to go into the Dragon Tank fight at full HP and MP.
+- **Session 23.** Dragon Tank beaten, the second boss through `fight`. The player took out the
+  Tank Head first (it heals the tank, 600 HP), healed Crono at 55 HP, then the Grinder and the body,
+  in 26 `fight` calls. Crono went up to Lv7.
 
 ## Gotchas
 
