@@ -134,6 +134,12 @@ class Room:
         self.tile = (self.pos[0] >> 8, self.pos[1] >> 8)
         self.people = self._people()
         self._steps: dict = {}
+        # The chest plane is only filled where the map uses it: in Guardia Forest (600 AD) whole rows
+        # held unrelated data (00s, repeating patterns) and Crono walked straight through them. A row
+        # counts only if most of its bytes in the room are the "no chest" value 0x80.
+        w = min(self.w, 64)
+        self.chest_rows = {y for y in range(min(self.h, 64))
+                           if sum(1 for b in self.treasure[y << 8:(y << 8) + w] if b == 0x80) * 2 >= w}
 
     def _u16(self, a: int) -> int:
         return int.from_bytes(self.ra.read(a, 2), "little")
@@ -173,7 +179,7 @@ class Room:
         if not self.in_room(x, y):
             return -1
         i = (y << 8) | x
-        if not self.treasure[i] & 0x80:
+        if y in self.chest_rows and not self.treasure[i] & 0x80:
             return -1  # a chest
         s, h = self.shape[i] >> 2, self.height[i]
         walk = height_gate(h & 3, bool(h & 4), plane)
@@ -189,7 +195,7 @@ class Room:
         if not self.in_room(x, y):
             return -1
         i = (y << 8) | x
-        if not self.treasure[i] & 0x80:
+        if y in self.chest_rows and not self.treasure[i] & 0x80:
             return -1
         h = self.height[i]
         if region_walk(self.shape[i] >> 2, sx, sy):
@@ -306,6 +312,9 @@ def settle(ra: RetroArch, max_frames: int = 180) -> bool:
     return False
 
 
+FEET = 0xF0  # vertical legs stop with the walker's feet near the bottom of the tile, as the probes assume
+
+
 def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int], side: int = 0) -> str:
     """Hold `direction` (with left/right added for a sided vertical leg) until the leader passes the target tile's centre on the leg's axis
     (diagonals: the y axis), the room changes, or a text box starts. Returns the STEPS reply."""
@@ -317,9 +326,15 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
         centre = room.tile[0] * 256 + 0x80
         way, op = ("right", ">=") if (room.pos[0] & 0xFF) < 0x80 else ("left", "<=")
         ra.steps(f"press 1 {way} 20; stop {xaddr} {op} {centre}")
+    if not dy and (room.pos[1] & 0xFF) < FEET - 0x40:
+        # the route's sideways probes sit near the bottom of the tile, where the walker's feet are;
+        # standing high in a tile, a half wall's solid top half can block a step the route allows
+        # (seen live in Guardia Forest at (8,25)): step down to the feet line first
+        yaddr = f"{ct.OBJ_Y + slot + 1:x}:{ct.OBJ_Y + slot:x}"
+        ra.steps(f"press 1 down 20; stop {yaddr} >= {room.tile[1] * 256 + FEET}")
     if dy:
         addr = f"{ct.OBJ_Y + slot + 1:x}:{ct.OBJ_Y + slot:x}"
-        value, op = target[1] * 256 + 0x80, ">=" if dy > 0 else "<="
+        value, op = target[1] * 256 + FEET, ">=" if dy > 0 else "<="
     else:
         addr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
         value, op = target[0] * 256 + 0x80, ">=" if dx > 0 else "<="
@@ -462,7 +477,7 @@ def ascii_map(room: Room, marks: dict[tuple[int, int], str] | None = None,
                 c = marks[(x, y)]
             elif (x, y) in room.people:
                 c = "P"
-            elif not room.treasure[(y << 8) | x] & 0x80:
+            elif y in room.chest_rows and not room.treasure[(y << 8) | x] & 0x80:
                 c = "$"
             elif room.is_stair(x, y):
                 c = "/"
