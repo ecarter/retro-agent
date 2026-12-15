@@ -32,6 +32,7 @@ ACTOR_ON_SCREEN, ACTOR_FLAGS, ACTOR_SOLID = 0x0F00, 0x1100, 0x1B01
 PARTY_SLOTS = (0x0197, 0x0199, 0x019B)
 WORLD_FIRST, WORLD_LAST = 0x1F0, 0x1F7
 EXIT_TABLE = 0x250000                                # ROM $E5:0000 (HiROM), file offset
+SLOPE_SHIFT, SLOPE_ADD, SLOPE_XOR = 0x9BF5, 0x9C0B, 0x9C21  # ROM $C0:9BF5.. (22 entries each)
 
 DIRS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0),
         "up+left": (-1, -1), "up+right": (1, -1), "down+left": (-1, 1), "down+right": (1, 1)}
@@ -43,6 +44,33 @@ def rom() -> bytes:
         name = next(n for n in z.namelist() if n.lower().endswith((".sfc", ".smc")))
         data = z.read(name)
     return data[512:] if len(data) % 0x8000 == 512 else data  # drop a copier header
+
+
+@cache
+def slope_tables() -> tuple[bytes, bytes, bytes]:
+    r = rom()
+    return r[SLOPE_SHIFT:SLOPE_SHIFT + 22], r[SLOPE_ADD:SLOPE_ADD + 22], r[SLOPE_XOR:SLOPE_XOR + 22]
+
+
+def region_walk(shape: int, sx: int, sy: int) -> bool:
+    """Is sub-tile point (sx, sy) (0-255 each) of a tile with this shape in its walk part?
+    0 walk, 1 solid, 2-0x17 slopes by the ROM's tables, 0x18 solid in the left half, 0x19 the
+    top half, 0x1A-0x1D one quarter, 0x1E (ladders and chains) and beyond walk."""
+    if shape == 0:
+        return True
+    if shape == 1:
+        return False
+    v = shape - 2
+    if v < 0x16:
+        shift, add, xor = slope_tables()
+        a = (sx >> (shift[v] & 0x7F)) & 0xFF
+        if shift[v] & 0x80:
+            a ^= 0xFF
+        a = (a + add[v] - (sy >> 2)) & 0xFF
+        return not ((a ^ xor[v]) & 0x80)
+    left, top = sx < 0x80, sy < 0x80
+    return {0x16: not left, 0x17: not top, 0x18: not (left and not top), 0x19: not (not left and not top),
+            0x1A: not (not left and top), 0x1B: not (left and top)}.get(v, True)
 
 
 @dataclass
@@ -105,6 +133,7 @@ class Room:
         self.pos = (self._u16(ct.OBJ_X + self.slot), self._u16(ct.OBJ_Y + self.slot))
         self.tile = (self.pos[0] >> 8, self.pos[1] >> 8)
         self.people = self._people()
+        self._steps: dict = {}
 
     def _u16(self, a: int) -> int:
         return int.from_bytes(self.ra.read(a, 2), "little")
@@ -146,21 +175,77 @@ class Room:
         s, h = self.shape[i] >> 2, self.height[i]
         walk = height_gate(h & 3, bool(h & 4), plane)
         solid = height_gate((h & 0x18) >> 3, bool(h & 0x20), plane)
-        if s == 0 or s >= 0x1F:
+        if s == 0 or s >= 0x1E:  # 0x1E: ladders and chains carry the walker
             return walk
         if s == 1:
             return solid
         return walk if walk >= 0 and solid >= 0 else -1
 
+    def point_open(self, x: int, y: int, sx: int, sy: int, plane: int) -> int:
+        """Plane after touching sub-tile point (sx, sy) of tile (x, y), or -1 where it is solid."""
+        if not self.in_room(x, y):
+            return -1
+        i = (y << 8) | x
+        if not self.treasure[i] & 0x80:
+            return -1
+        h = self.height[i]
+        if region_walk(self.shape[i] >> 2, sx, sy):
+            return height_gate(h & 3, bool(h & 4), plane)
+        return height_gate((h & 0x18) >> 3, bool(h & 0x20), plane)
+
+    def _vertical(self, x: int, y: int, dy: int, plane: int, ox: int) -> int:
+        """A step up or down with the walker at X fraction ox of tile x (0x80 centred, 0 or 0x100 on
+        an edge): two probes 0x70 either side of X, swept across the tile, 0x70 ahead of the feet
+        going up; the plane follows the feet as it goes."""
+        ax = min(max(ox, 0x10), 0xF0)
+        for st in range(0, 0x100, 0x20):
+            yy = 0xFF - 0x70 - st if dy < 0 else 0xFF + st
+            ty, sy = y + (yy >> 8 if yy >= 0 else -1), yy & 0xFF
+            for px in (ox - 0x70, ox + 0x70):
+                if self.point_open(x + (px >> 8 if px >= 0 else -1), ty, px & 0xFF, sy, plane) < 0:
+                    return -1
+            fy = yy + (0x70 if dy < 0 else 0)
+            np_ = self.point_open(x, y + (fy >> 8 if fy >= 0 else -1), ax, fy & 0xFF, plane)
+            if np_ >= 0:
+                plane = np_
+        return self.point_open(x, y + dy, ax, 0xBF, plane)
+
+    def cardinal_step(self, x: int, y: int, dx: int, dy: int, plane: int) -> tuple[int, int]:
+        """(plane after the step or -1, side): side -1/1 means the step only passes with the walker
+        on the tile's left/right edge (a doorway between two tiles)."""
+        key = (x, y, dx, dy, plane)
+        if key in self._steps:
+            return self._steps[key]
+        result = (-1, 0)
+        if dy:
+            for ox, side in ((0x80, 0), (0x00, -1), (0x100, 1)):
+                np_ = self._vertical(x, y, dy, plane, ox)
+                if np_ >= 0:
+                    result = (np_, side)
+                    break
+        else:
+            ok, p = True, plane
+            for st in range(0, 0x100, 0x20):
+                xx = 0x80 + 0x70 + st if dx > 0 else 0x80 - 0x70 - st
+                if self.point_open(x + (xx >> 8 if xx >= 0 else -1), y, xx & 0xFF, 0xBF, p) < 0:
+                    ok = False
+                    break
+                fx = 0x80 + st if dx > 0 else 0x80 - st
+                np_ = self.point_open(x + (fx >> 8 if fx >= 0 else -1), y, fx & 0xFF, 0xBF, p)
+                if np_ >= 0:
+                    p = np_
+            if ok:
+                result = (self.point_open(x + dx, y, 0x80, 0xBF, p), 0)
+        self._steps[key] = result
+        return result
+
     def is_stair(self, x: int, y: int) -> bool:
         return 2 <= self.shape_at(x, y) <= 0x17
 
-    def crosses_half_wall(self, x: int, y: int, nx: int, ny: int) -> bool:
-        wall = 0x19 if nx == x else 0x18  # 0x19 blocks up/down, 0x18 left/right
-        return self.shape_at(x, y) == wall or self.shape_at(nx, ny) == wall
-
-    def route(self, goal: set[tuple[int, int]], avoid_people: bool = True) -> list[tuple[int, int]] | None:
-        """Fewest steps, then fewest turns, from the player's tile to any goal tile. Returns tiles after the start."""
+    def route(self, goal: set[tuple[int, int]], avoid_people: bool = True) -> list[tuple[int, int, int]] | None:
+        """Fewest steps, then fewest turns, from the player's tile to any goal tile. Returns
+        (x, y, side) for each tile after the start; side is -1/1 when a vertical step must keep
+        to the left/right edge of the tile."""
         start = (self.tile[0], self.tile[1], self.plane, None)
         best = {start: 0}
         prev: dict = {}
@@ -172,19 +257,22 @@ class Room:
             if best.get(node, 1 << 60) < cost:
                 continue
             if (x, y) in goal and (x, y) != self.tile:
-                path = []
-                while node in prev:
-                    path.append(node[:2])
-                    node = prev[node]
-                return path[::-1]
+                out, n = [], node
+                while n in prev:
+                    out.append((n[0], n[1], prev[n][1]))
+                    n = prev[n][0]
+                return out[::-1]
             for name, (dx, dy) in DIRS.items():
                 nx, ny = x + dx, y + dy
+                side = 0
                 if dx and dy:
-                    if not self.is_stair(nx, ny):  # diagonals only onto stairs
+                    if not self.is_stair(nx, ny) or {self.shape_at(x, y), self.shape_at(nx, ny)} & {0x18, 0x19}:
                         continue
-                elif self.crosses_half_wall(x, y, nx, ny):
-                    continue
-                np_ = self.step_onto(nx, ny, plane)
+                    np_ = self.step_onto(nx, ny, plane)
+                else:
+                    np_, side = self.cardinal_step(x, y, dx, dy, plane)
+                if np_ < 0 and (nx, ny) in goal and self.in_room(nx, ny):
+                    np_ = plane  # the exit tile itself
                 if np_ < 0:
                     continue
                 step = 256
@@ -196,11 +284,10 @@ class Room:
                 ncost = cost + step + (1 if head is not None and head != name else 0)
                 if ncost < best.get(nnode, 1 << 60):
                     best[nnode] = ncost
-                    prev[nnode] = node
+                    prev[nnode] = (node, side)
                     tie += 1
                     heapq.heappush(heap, (ncost, tie, nnode))
         return None
-
 
 def settle(ra: RetroArch, max_frames: int = 180) -> bool:
     """Run until the leader is a real position in the room and the player has control
@@ -216,11 +303,17 @@ def settle(ra: RetroArch, max_frames: int = 180) -> bool:
     return False
 
 
-def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]) -> str:
-    """Hold `direction` until the leader passes the target tile's centre on the leg's axis
+def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int], side: int = 0) -> str:
+    """Hold `direction` (with left/right added for a sided vertical leg) until the leader passes the target tile's centre on the leg's axis
     (diagonals: the y axis), the room changes, or a text box starts. Returns the STEPS reply."""
     dx, dy = DIRS[direction]
     slot = room.slot
+    if dy and not dx and not side and abs((room.pos[0] & 0xFF) - 0x80) > 0x30:
+        # the up/down probes sit 0x70 either side of the walker: centre it in its tile first
+        xaddr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
+        centre = room.tile[0] * 256 + 0x80
+        way, op = ("right", ">=") if (room.pos[0] & 0xFF) < 0x80 else ("left", "<=")
+        ra.steps(f"press 1 {way} 20; stop {xaddr} {op} {centre}")
     if dy:
         addr = f"{ct.OBJ_Y + slot + 1:x}:{ct.OBJ_Y + slot:x}"
         value, op = target[1] * 256 + 0x80, ">=" if dy > 0 else "<="
@@ -229,7 +322,8 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
         value, op = target[0] * 256 + 0x80, ">=" if dx > 0 else "<="
     tiles = max(abs(target[0] - room.tile[0]), abs(target[1] - room.tile[1]))
     frames = min(540, tiles * 24 + 30)
-    script = (f"press 1 {direction} {frames}; stop {addr} {op} {value}; "
+    held = direction + ("+left" if side < 0 else "+right" if side > 0 else "")
+    script = (f"press 1 {held} {frames}; stop {addr} {op} {value}; "
               f"stop {ct.LOCATION:x} != {room.loc & 0xFF}; stop becomes {ct.TEXTBOX:x} != 0")
     return ra.steps(script)
 
@@ -277,7 +371,7 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
             if stalls >= tries:
                 log.append("blocked: no progress after several tries")
                 if not clear:
-                    near = sorted({t for t in path if t in room.people})
+                    near = sorted({t[:2] for t in path if t[:2] in room.people})
                     log.append(f"people stand in the only way through, around {near}; they did not move."
                                " Talking to them may say why (the story can close a path).")
                 return False, log
@@ -285,10 +379,10 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
         dx, dy = DIRS[first[0]]
         target = (room.tile[0] + dx * first[1], room.tile[1] + dy * first[1])
         before = room.tile
-        reply = _walk_leg(ra, room, first[0], target)
+        reply = _walk_leg(ra, room, first[0], target, first[2])
         last_dir = first[0]
         now = Room(ra).tile
-        log.append(f"{first[1]} {first[0]}: {before} -> {now} ({' '.join(reply.split())})")
+        log.append(f"{describe([first])}: {before} -> {now} ({' '.join(reply.split())})")
         if now == before:
             log.append(unstick(ra, Room(ra)))
     log.append("gave up after 40 legs")
@@ -325,23 +419,24 @@ def exit_push(room: Room, tiles: set[tuple[int, int]], last_dir: str | None) -> 
     return (last_dir or "down").split("+")[0]
 
 
-def legs(start: tuple[int, int], path: list[tuple[int, int]]) -> list[tuple[str, int]]:
-    """[(direction, tiles), ...] from a tile path."""
+def legs(start: tuple[int, int], path: list[tuple[int, int, int]]) -> list[tuple[str, int, int]]:
+    """[(direction, tiles, side), ...] from a route; side -1/1 = keep to the tile's left/right edge."""
     names = {v: k for k, v in DIRS.items()}
     out: list[list] = []
     cur = start
-    for t in path:
-        d = names[(t[0] - cur[0], t[1] - cur[1])]
-        if out and out[-1][0] == d:
+    for x, y, side in path:
+        d = names[(x - cur[0], y - cur[1])]
+        if out and out[-1][0] == d and out[-1][2] == side:
             out[-1][1] += 1
         else:
-            out.append([d, 1])
-        cur = t
-    return [(d, n) for d, n in out]
+            out.append([d, 1, side])
+        cur = (x, y)
+    return [(d, n, side) for d, n, side in out]
 
 
-def describe(legs_: list[tuple[str, int]]) -> str:
-    return ", ".join(f"{n} {d}" for d, n in legs_) or "here"
+def describe(legs_: list[tuple[str, int, int]]) -> str:
+    return ", ".join(f"{n} {d}" + (" keeping left" if side < 0 else " keeping right" if side > 0 else "")
+                     for d, n, side in legs_) or "here"
 
 
 def ascii_map(room: Room, marks: dict[tuple[int, int], str] | None = None,
