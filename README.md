@@ -61,6 +61,8 @@ places and walkable cells) are documented by
   `--guide` adds the story-hint tool. Session
   logs go to `runtime/sessions/`, and every frame the agent saw goes to `runtime/frames/`.
 
+Working on the tools: see `docs/DEVELOPING.md` (testing rules, how facts were checked, open issues).
+
 ## Dev page
 
 `bin/dev` serves a read-only dashboard at http://127.0.0.1:3241/: the live frame (or the agent's
