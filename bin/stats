@@ -1,23 +1,27 @@
 #!/usr/bin/env python3 -I
-"""Totals for the playthrough so far, as Markdown: sessions, time, tokens, tool use and errors from
-runtime/sessions/*.jsonl, and story, places, fights and party from runtime/state_log.jsonl.
-Usage: bin/stats [--since YYYYMMDD-HHMMSS]   (session file names are their start times)"""
+"""Totals for the playthrough so far: sessions, time, tokens, cost, tool use and errors from
+runtime/sessions/*.jsonl; story, places, fights, party and the guide chapter reached from
+runtime/state_log.jsonl; and cost, time and turns per story chapter.
+Usage: bin/stats [--json] [--since YYYYMMDD-HHMMSS]   (session file names are their start times)
+
+Chapters come from agent/GUIDE.md: each chapter names its rooms by id, and the run reaches a chapter
+the first time the player enters a room that chapter introduces (at most two chapters ahead, so an
+optional detour into a later area doesn't jump the count). A session's cost, time and turns are
+split over the chapters by how many of its state reads fall in each."""
 import collections
 import datetime as dt
 import json
 import pathlib
+import re
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "runtime"
 since = sys.argv[sys.argv.index("--since") + 1] if "--since" in sys.argv else ""
 
 
-def hours(ms):
-    return f"{ms / 3_600_000:.1f} h"
-
-
-def session(path):
+def parse_session(path):
     s = {"name": path.stem, "tools": collections.Counter(), "errors": [], "result": None, "login": None}
     calls = {}
     for line in path.open():
@@ -42,82 +46,159 @@ def session(path):
                     s["errors"].append((calls.get(b.get("tool_use_id"), "?"), text.strip().splitlines()[0][:140] if text.strip() else ""))
         elif t == "result":
             s["result"] = m
+    s["start"] = dt.datetime.strptime(path.stem, "%Y%m%d-%H%M%S").timestamp()
+    r = s["result"] or {}
+    s["end"] = s["start"] + r.get("duration_ms", 0) / 1000 if s["result"] else time.time()
+    s["cost"] = r.get("total_cost_usd", 0) or 0
+    s["turns"] = r.get("num_turns", 0)
+    s["wall_ms"] = r.get("duration_ms", 0)
     return s
 
 
-sessions = [session(p) for p in sorted((RUNTIME / "sessions").glob("*.jsonl")) if p.stem >= since]
-done = [s for s in sessions if s["result"]]
-running = [s for s in sessions if not s["result"]]
+def guide_chapters():
+    """[(number, title)] and {location id: the first chapter that names it}."""
+    path = ROOT / "agent" / "GUIDE.md"
+    chapters, first = [], {}
+    if not path.exists():
+        return chapters, first
+    for part in path.read_text().split("\n## ")[1:]:
+        m = re.match(r"Chapter (\d+)[^:]*: (.*)", part)
+        if not m:
+            continue
+        n = int(m.group(1))
+        chapters.append((n, m.group(2).splitlines()[0].strip()))
+        for h in re.findall(r"0x([0-9A-Fa-f]{3})", part):
+            first.setdefault(int(h, 16), n)
+    return chapters, first
 
-turns = sum(s["result"].get("num_turns", 0) for s in done)
-wall = sum(s["result"].get("duration_ms", 0) for s in done)
-api = sum(s["result"].get("duration_api_ms", 0) for s in done)
-cost = sum(s["result"].get("total_cost_usd", 0) or 0 for s in done)
-tok = collections.Counter()
-for s in done:
-    u = s["result"].get("usage", {})
-    for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"):
-        tok[k] += u.get(k, 0)
-    tok["thinking"] += u.get("output_tokens_details", {}).get("thinking_tokens", 0)
-tools = sum((s["tools"] for s in sessions), collections.Counter())
-errors = [e for s in sessions for e in s["errors"]]
-logins = collections.Counter(s["login"] for s in sessions)
 
-out = ["# retro-agent: totals", ""]
-first, last = sessions[0]["name"] if sessions else "-", sessions[-1]["name"] if sessions else "-"
-out += [f"Sessions {first} to {last}" + (f" ({len(running)} still running)" if running else ""), ""]
-out += ["| | |", "|---|---|",
-        f"| Sessions | {len(sessions)} ({len(done)} finished) |",
-        f"| Turns | {turns} (about {turns // max(1, len(done))} a session) |",
-        f"| Wall time | {hours(wall)} (model time {hours(api)}) |",
-        f"| Tokens | {tok['output_tokens']:,} out ({tok['thinking']:,} thinking), "
-        f"{tok['cache_read_input_tokens']:,} cache reads, {tok['cache_creation_input_tokens']:,} cache writes |",
-        f"| Cost if billed at API rates | ${cost:.2f} (about ${cost / max(1, len(done)):.2f} a session) |",
-        "| Login | " + ", ".join(f"{n} {k}" for k, n in logins.items()) + " |",
-        f"| Tool calls | {sum(tools.values()):,}, {len(errors)} errors ({len(errors) / max(1, sum(tools.values())):.1%}) |",
-        ""]
-out += ["## Tools", "", "| Tool | Calls | Errors |", "|---|---:|---:|"]
-err_by = collections.Counter(e[0] for e in errors)
-for name, n in tools.most_common():
-    out.append(f"| `{name}` | {n} | {err_by.get(name, 0) or ''} |")
-if errors:
-    out += ["", "Errors by message:", ""]
-    for (name, text), n in collections.Counter(errors).most_common(12):
-        out.append(f"- {n} x `{name}`: {text}")
+def compute():
+    sessions = [parse_session(p) for p in sorted((RUNTIME / "sessions").glob("*.jsonl")) if p.stem >= since]
+    done = [s for s in sessions if s["result"]]
+    tok = collections.Counter()
+    for s in done:
+        u = s["result"].get("usage", {})
+        for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"):
+            tok[k] += u.get(k, 0)
+        tok["thinking"] += u.get("output_tokens_details", {}).get("thinking_tokens", 0)
+    tools = sum((s["tools"] for s in sessions), collections.Counter())
+    errors = [e for s in sessions for e in s["errors"]]
 
-# the game, from every state read the tools logged
-states = []
-for line in (RUNTIME / "state_log.jsonl").open():
-    try:
-        states.append(json.loads(line))
-    except json.JSONDecodeError:
-        pass
-if since:
-    t0 = dt.datetime.strptime(since, "%Y%m%d-%H%M%S").timestamp()
-    states = [s for s in states if s["t"] >= t0]
-if states:
-    places = collections.Counter(s["location"] for s in states if s.get("location") not in (None, "?"))
+    states = []
+    for line in (RUNTIME / "state_log.jsonl").open():
+        try:
+            states.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+    if since:
+        t0 = dt.datetime.strptime(since, "%Y%m%d-%H%M%S").timestamp()
+        states = [s for s in states if s["t"] >= t0]
+
+    # chapters: walk the state log, tag each read with the chapter reached
+    chapters, first = guide_chapters()
+    titles = dict(chapters)
+    cur, reached = 1, {1: states[0]["t"] if states else None}
+    for st in states:
+        intro = first.get(st.get("location_id"))
+        if intro and cur < intro <= cur + 2:
+            cur = intro
+            reached.setdefault(cur, st["t"])
+        st["_chapter"] = cur
+
+    # split each session's cost, time and turns over its reads' chapters
+    per = collections.defaultdict(lambda: {"cost": 0.0, "wall_ms": 0.0, "turns": 0.0, "sessions": set()})
+    for s in sessions:
+        counts = collections.Counter(st["_chapter"] for st in states if s["start"] <= st["t"] <= s["end"] + 5)
+        if not counts:
+            # no state reads (the first sessions ran before the state log existed): the chapter in
+            # progress when it started
+            before = [st["_chapter"] for st in states if st["t"] < s["start"]]
+            counts[before[-1] if before else 1] = 1
+        total = sum(counts.values())
+        for ch, n in counts.items():
+            share = n / total
+            per[ch]["cost"] += s["cost"] * share
+            per[ch]["wall_ms"] += s["wall_ms"] * share
+            per[ch]["turns"] += s["turns"] * share
+            per[ch]["sessions"].add(s["name"])
+    by_chapter = [{"chapter": ch, "title": titles.get(ch, f"Chapter {ch}"), "cost": round(v["cost"], 2),
+                   "hours": round(v["wall_ms"] / 3_600_000, 2), "turns": round(v["turns"]),
+                   "sessions": len(v["sessions"]),
+                   "reached": dt.datetime.fromtimestamp(reached[ch]).strftime("%m-%d %H:%M") if reached.get(ch) else None}
+                  for ch, v in sorted(per.items())]
+
     fights, was = 0, False
-    for s in states:
-        if s.get("in_battle") and not was:
+    for st in states:
+        if st.get("in_battle") and not was:
             fights += 1
-        was = bool(s.get("in_battle"))
-    stories = [s for s in states if s.get("story") is not None]
+        was = bool(st.get("in_battle"))
+    places = collections.Counter(st["location"] for st in states if st.get("location") not in (None, "?"))
     milestones, seen = [], set()
-    for s in stories:
-        if s["story"] not in seen:
-            seen.add(s["story"])
-            milestones.append(s)
-    end = states[-1]
+    for st in states:
+        if st.get("story") is not None and st["story"] not in seen:
+            seen.add(st["story"])
+            milestones.append({"when": dt.datetime.fromtimestamp(st["t"]).strftime("%m-%d %H:%M"),
+                               "story": f"{st['story']:#04x}", "where": st.get("location")})
+    end = states[-1] if states else {}
+    stories = [st["story"] for st in states if st.get("story") is not None]
+    return {
+        "first": sessions[0]["name"] if sessions else None, "last": sessions[-1]["name"] if sessions else None,
+        "sessions": len(sessions), "finished": len(done), "running": len(sessions) - len(done),
+        "turns": sum(s["turns"] for s in done),
+        "wall_hours": round(sum(s["wall_ms"] for s in done) / 3_600_000, 2),
+        "model_hours": round(sum(s["result"].get("duration_api_ms", 0) for s in done) / 3_600_000, 2),
+        "cost": round(sum(s["cost"] for s in done), 2),
+        "tokens": dict(tok),
+        "logins": dict(collections.Counter(s["login"] for s in sessions)),
+        "tool_calls": sum(tools.values()), "tools": tools.most_common(),
+        "errors": [{"tool": t, "message": m, "count": n} for (t, m), n in collections.Counter(errors).most_common(12)],
+        "error_count": len(errors),
+        "story_from": f"{stories[0]:#04x}" if stories else None, "story_to": f"{stories[-1]:#04x}" if stories else None,
+        "chapter": cur, "chapter_title": titles.get(cur), "chapters_total": max(titles) if titles else None,
+        "by_chapter": by_chapter, "milestones": milestones,
+        "places": len(places), "top_places": places.most_common(5), "fights": fights,
+        "gold": end.get("gold"), "party": [f"{p['name']} Lv{p['level']} {p['hp']}/{p['max_hp']}" for p in end.get("party", [])],
+        "now": end.get("location"),
+    }
+
+
+def markdown(d):
+    out = ["# retro-agent: totals", "",
+           f"Sessions {d['first']} to {d['last']}" + (f" ({d['running']} still running)" if d["running"] else ""), "",
+           "| | |", "|---|---|",
+           f"| Sessions | {d['sessions']} ({d['finished']} finished) |",
+           f"| Turns | {d['turns']} (about {d['turns'] // max(1, d['finished'])} a session) |",
+           f"| Wall time | {d['wall_hours']:.1f} h (model time {d['model_hours']:.1f} h) |",
+           f"| Tokens | {d['tokens'].get('output_tokens', 0):,} out ({d['tokens'].get('thinking', 0):,} thinking), "
+           f"{d['tokens'].get('cache_read_input_tokens', 0):,} cache reads, {d['tokens'].get('cache_creation_input_tokens', 0):,} cache writes |",
+           f"| Cost if billed at API rates | ${d['cost']:.2f} (about ${d['cost'] / max(1, d['finished']):.2f} a session) |",
+           "| Login | " + ", ".join(f"{n} {k}" for k, n in d["logins"].items()) + " |",
+           f"| Tool calls | {d['tool_calls']:,}, {d['error_count']} errors ({d['error_count'] / max(1, d['tool_calls']):.1%}) |",
+           ""]
+    if d["by_chapter"]:
+        out += ["## Per story chapter", "", "| Chapter | Reached | Sessions | Turns | Hours | Cost |", "|---|---|---:|---:|---:|---:|"]
+        for c in d["by_chapter"]:
+            out.append(f"| {c['chapter']}. {c['title']} | {c['reached'] or ''} | {c['sessions']} | {c['turns']} | {c['hours']:.1f} | ${c['cost']:.2f} |")
+        out.append("")
+    out += ["## Tools", "", "| Tool | Calls | Errors |", "|---|---:|---:|"]
+    err_by = collections.Counter()
+    for e in d["errors"]:
+        err_by[e["tool"]] += e["count"]
+    for name, n in d["tools"]:
+        out.append(f"| `{name}` | {n} | {err_by.get(name, 0) or ''} |")
+    if d["errors"]:
+        out += ["", "Errors by message:", ""] + [f"- {e['count']} x `{e['tool']}`: {e['message']}" for e in d["errors"]]
     out += ["", "## The game", "",
-            f"- Story counter {stories[0]['story']:#04x} to {stories[-1]['story']:#04x}" if stories else "- Story counter: none read",
-            f"- {len(places)} places seen; most visited: " + ", ".join(f"{p} ({n})" for p, n in places.most_common(5)),
-            f"- At least {fights} fights (counted from the state reads the tools logged, which miss some)",
-            f"- Gold {end.get('gold')}; party: " + ", ".join(f"{p['name']} Lv{p['level']} {p['hp']}/{p['max_hp']}" for p in end.get("party", [])),
-            f"- Now: {end.get('location')}", "",
-            "## Story milestones (first read of each story value)", "",
-            "| When | Story | Where |", "|---|---|---|"]
-    for s in milestones:
-        when = dt.datetime.fromtimestamp(s["t"]).strftime("%m-%d %H:%M")
-        out.append(f"| {when} | {s['story']:#04x} | {s.get('location')} |")
-print("\n".join(out))
+            f"- Story counter {d['story_from']} to {d['story_to']}; guide chapter {d['chapter']} of {d['chapters_total']} ({d['chapter_title']})",
+            f"- {d['places']} places seen; most visited: " + ", ".join(f"{p} ({n})" for p, n in d["top_places"]),
+            f"- At least {d['fights']} fights (counted from the state reads the tools logged, which miss some)",
+            f"- Gold {d['gold']}; party: " + ", ".join(d["party"]),
+            f"- Now: {d['now']}", "",
+            "## Story milestones (first read of each story value)", "", "| When | Story | Where |", "|---|---|---|"]
+    out += [f"| {m['when']} | {m['story']} | {m['where']} |" for m in d["milestones"]]
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    data = compute()
+    print(json.dumps(data) if "--json" in sys.argv else markdown(data))

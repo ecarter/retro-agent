@@ -29,7 +29,7 @@ STATE_LOG = RUNTIME / "state_log.jsonl"
 NOTES = RUNTIME / "notes.md"
 PAGE = Path(__file__).resolve().parent / "index.html"
 DOCS = ROOT / "docs"
-_stats_cache: dict = {"t": 0.0, "text": ""}
+_stats_cache: dict = {"t": 0.0, "data": {}}
 
 _lock = threading.Lock()
 _ra: RetroArch | None = None
@@ -243,13 +243,20 @@ def progress() -> list[dict]:
 
 
 def report() -> dict:
-    """The report preview: the final report once written, the playthrough journal, and live totals."""
+    """The report preview's text: the final report once written, then the playthrough journal."""
+    parts = [(DOCS / n).read_text() for n in ("REPORT.md", "PLAYTHROUGH.md") if (DOCS / n).exists()]
+    return {"markdown": "\n\n".join(parts)}
+
+
+def stats() -> dict:
+    """bin/stats --json, cached for 30 s (it reads every session log)."""
     import subprocess
     if time.time() - _stats_cache["t"] > 30:
-        r = subprocess.run([sys.executable, "-I", str(ROOT / "bin" / "stats")], capture_output=True, text=True, timeout=60)
-        _stats_cache.update(t=time.time(), text=r.stdout if r.returncode == 0 else f"bin/stats failed:\n\n    {r.stderr[-600:]}")
-    parts = [(DOCS / n).read_text() for n in ("REPORT.md", "PLAYTHROUGH.md") if (DOCS / n).exists()]
-    return {"markdown": "\n\n".join(parts + [_stats_cache["text"]]), "stats_age": round(time.time() - _stats_cache["t"])}
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "bin" / "stats"), "--json"], capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            return {"error": f"bin/stats failed: {r.stderr[-400:]}"}
+        _stats_cache.update(t=time.time(), data=json.loads(r.stdout))
+    return {**_stats_cache["data"], "age": round(time.time() - _stats_cache["t"])}
 
 
 # ---- http --------------------------------------------------------------------------------
@@ -297,6 +304,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(progress())
             if url.path == "/api/report":
                 return self._json(report())
+            if url.path == "/api/stats":
+                return self._json(stats())
             if url.path == "/api/notes":
                 return self._json({"text": NOTES.read_text() if NOTES.exists() else ""})
             return self._json({"error": "not found"}, 404)

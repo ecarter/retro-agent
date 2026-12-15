@@ -76,6 +76,26 @@
   .tip { position: absolute; pointer-events: none; background: #000e; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; display: none; white-space: nowrap; z-index: 3; }
   details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; margin-top: 8px; }
   #summary { font-family: var(--mono); font-size: 12px; color: #d6d6d6; white-space: pre-wrap; margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 2px 0 16px; }
+  .tile { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+  .tile .l { font-size: 12px; color: var(--text-secondary); }
+  .tile .v { font-size: 24px; font-weight: 600; margin-top: 2px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .s { font-size: 12px; color: var(--text-secondary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; align-items: start; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 8px; min-width: 0; }
+  .ctitle { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .csub { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+  .hbar rect.hit { fill: transparent; cursor: default; }
+  .hbar g.row:hover path.bar, .hbar g.row:focus path.bar { filter: brightness(1.25); }
+  .hbar g.row:focus { outline: none; }
+  .hbar text.val { fill: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .hbar text.lab { fill: var(--text-primary); font-size: 12px; }
+  .hbar text.lab tspan.dim { fill: var(--text-secondary); }
+  .hbar line.grid { stroke: var(--line); stroke-width: 1; }
+  .tip b { font-size: 13px; } .tip .k { display: inline-block; width: 10px; height: 2px; vertical-align: 3px; margin-right: 6px; }
+  .tip .r { color: var(--text-secondary); font-size: 12px; }
+  .reportbody { display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 1100px) { .charts { grid-template-columns: 1fr; } }
   .md { max-width: 980px; font-size: 13px; line-height: 1.55; }
   .md h1 { font-size: 18px; margin: 18px 0 8px; } .md h1:first-child { margin-top: 0; }
   .md h2 { font-size: 14px; margin: 16px 0 6px; text-transform: none; letter-spacing: 0; color: var(--text-primary); display: block; }
@@ -140,8 +160,24 @@
     <pre id="notes"></pre>
   </section>
   <section class="wide">
-    <h2>Report preview <span id="reportinfo">docs/REPORT.md (once written), docs/PLAYTHROUGH.md, bin/stats</span></h2>
+    <h2>Playthrough report <span id="reportinfo">bin/stats, docs/PLAYTHROUGH.md, docs/REPORT.md once the game is beaten</span></h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="charts">
+      <div class="card">
+        <div class="ctitle">Cost per story chapter</div>
+        <div class="csub">At API rates (the sessions ran on the subscription). Chapters from the guide; a session is split by where its state reads fall.</div>
+        <div class="chart" id="chapterchart"></div>
+        <details><summary>table</summary><div id="chaptertable"></div></details>
+      </div>
+      <div class="card">
+        <div class="ctitle">Tool calls</div>
+        <div class="csub" id="toolsub">Every session, by tool.</div>
+        <div class="chart" id="toolchart"></div>
+        <details><summary>table</summary><div id="tooltable"></div></details>
+      </div>
+    </div>
     <div class="md" id="report"></div>
+    <details><summary>story milestones</summary><div id="milestones"></div></details>
   </section>
 </main>
 <script>
@@ -448,11 +484,109 @@ function markdown(src) {
   flush();
   return out.join("\n");
 }
-async function refreshReport() {
-  const r = await get("/api/report");
-  if (r.error) { $("#report").textContent = r.error; return; }
-  $("#report").innerHTML = markdown(r.markdown.replace(/^# retro-agent: totals/m, "---\n# retro-agent: totals")).replace("<p>---</p>", "<hr>");
+const money = v => "$" + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
+const compact = v => v >= 10000 ? (v / 1000).toFixed(v >= 100000 ? 0 : 1).replace(/\.0$/, "") + "K" : Math.round(v).toLocaleString();
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(v)), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","path","rect","line","text","tspan","title"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+// Horizontal bars, one series: rows [{label, dim, value, tip: [[text, strong?], ...]}].
+function hbar(box, rows, fmt) {
+  box.replaceChildren();
+  if (!rows.length) { box.append(el("div", {class: "muted"}, "no data yet")); return; }
+  const W = Math.max(320, box.clientWidth), rowH = 28, barH = 16, top = 4, axisH = 22;
+  const ctx = document.createElement("canvas").getContext("2d"); ctx.font = "12px -apple-system, system-ui, sans-serif";
+  const labW = Math.min(W * 0.46, 14 + Math.max(...rows.map(r => ctx.measureText(r.label + (r.dim ? " " + r.dim : "")).width)));
+  const valW = 14 + Math.max(...rows.map(r => ctx.measureText(fmt(r.value)).width));
+  const x0 = labW + 8, x1 = W - valW, max = niceMax(Math.max(...rows.map(r => r.value)));
+  const H = top + rows.length * rowH + axisH;
+  const svg = el("svg", {class: "hbar", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img"});
+  const sx = v => x0 + (x1 - x0) * v / max;
+  for (let k = 0; k <= 4; k++) {
+    const v = max * k / 4, x = sx(v);
+    svg.append(el("line", {class: "grid", x1: x, x2: x, y1: top, y2: H - axisH + 4}));
+    const tick = fmt === money ? "$" + (v >= 10 || v % 1 === 0 ? compact(v) : v.toFixed(2)) : compact(v);
+    svg.append(el("text", {x, y: H - 6, "text-anchor": k === 0 ? "start" : k === 4 ? "end" : "middle"}, tick));
+  }
+  const tip = el("div", {class: "tip"}); box.append(svg, tip);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH, by = y + (rowH - barH) / 2, w = Math.max(0, sx(r.value) - x0), rr = Math.min(4, w);
+    const g = el("g", {class: "row", tabindex: 0, "aria-label": `${r.label}: ${fmt(r.value)}`});
+    const lab = el("text", {class: "lab", x: 0, y: y + rowH / 2 + 4}, r.label);
+    if (r.dim) lab.append(el("tspan", {class: "dim"}, " " + r.dim));
+    const d = w <= 0 ? "" : `M${x0},${by} h${w - rr} a${rr},${rr} 0 0 1 ${rr},${rr} v${barH - 2 * rr} a${rr},${rr} 0 0 1 ${-rr},${rr} h${-(w - rr)} z`;
+    g.append(lab, el("path", {class: "bar", d, fill: SERIES[0]}),
+             el("text", {class: "val", x: x0 + w + 6, y: y + rowH / 2 + 4}, r.valueText || fmt(r.value)),
+             el("rect", {class: "hit", x: 0, y, width: W, height: rowH}));
+    const show = ev => {
+      tip.replaceChildren();
+      r.tip.forEach(([t, strong], j) => {
+        const line = el("div", strong ? {} : {class: "r"});
+        if (j === 0) line.append(el("span", {class: "k", style: `background:${SERIES[0]}`}));
+        line.append(strong ? el("b", {}, t) : document.createTextNode(t));
+        tip.append(line);
+      });
+      const bx = box.getBoundingClientRect(), px = ev && ev.clientX ? ev.clientX - bx.left : sx(r.value);
+      tip.style.display = "block";
+      tip.style.left = Math.min(px + 14, box.clientWidth - tip.offsetWidth - 4) + "px";
+      tip.style.top = (y + rowH + 2) + "px";
+    };
+    g.addEventListener("pointermove", show); g.addEventListener("focus", () => show());
+    g.addEventListener("pointerleave", () => tip.style.display = "none"); g.addEventListener("blur", () => tip.style.display = "none");
+    svg.append(g);
+  });
+}
+function table(box, head, rows, right = []) {
+  const t = el("table"); const tr = el("tr");
+  head.forEach((h, k) => tr.append(el("th", right.includes(k) ? {class: "n"} : {}, h)));
+  const tb = el("tbody");
+  rows.forEach(r => { const row = el("tr"); r.forEach((c, k) => row.append(el("td", right.includes(k) ? {class: "n"} : {}, c))); tb.append(row); });
+  t.append(el("thead"), tb); t.firstChild.append(tr); box.replaceChildren(t);
+}
+let lastStats = null;
+function drawStats(d) {
+  const tiles = [
+    ["Story chapter", `${d.chapter} of ${d.chapters_total}`, d.chapter_title],
+    ["Cost at API rates", money(d.cost), `${money(d.cost / Math.max(1, d.finished))} a session`],
+    ["Sessions", d.sessions.toLocaleString(), d.running ? `${d.running} playing now` : "none playing"],
+    ["Hours played", d.wall_hours.toFixed(1), `${d.model_hours.toFixed(1)} h of model time`],
+    ["Turns", d.turns.toLocaleString(), `about ${Math.round(d.turns / Math.max(1, d.finished))} a session`],
+    ["Tool calls", d.tool_calls.toLocaleString(), `${d.error_count} errors (${(100 * d.error_count / Math.max(1, d.tool_calls)).toFixed(1)}%)`],
+  ];
+  $("#tiles").replaceChildren(...tiles.map(([l, v, sub]) => { const t = el("div", {class: "tile"}); t.append(el("div", {class: "l"}, l), el("div", {class: "v"}, v), el("div", {class: "s", title: sub}, sub)); return t; }));
+  const chRows = d.by_chapter.map(c => ({
+    label: `${c.chapter}. ${c.title.replace(/ \(.*\)$/, "")}`, dim: c.chapter === d.chapter ? "· now" : "", value: c.cost,
+    valueText: c.chapter === d.chapter && d.running ? (c.cost ? money(c.cost) + " so far" : "in progress") : null,
+    tip: [[c.chapter === d.chapter && d.running ? money(c.cost) + " so far (the running session counts when it ends)" : money(c.cost), true], [`Chapter ${c.chapter}: ${c.title}`], [`${c.sessions} sessions · ${c.hours.toFixed(1)} h · ${c.turns} turns`], [c.reached ? `reached ${c.reached}` : ""]]}));
+  hbar($("#chapterchart"), chRows, money);
+  table($("#chaptertable"), ["Chapter", "Reached", "Sessions", "Turns", "Hours", "Cost"],
+        d.by_chapter.map(c => [`${c.chapter}. ${c.title}`, c.reached || "", c.sessions, c.turns, c.hours.toFixed(1), money(c.cost)]), [2, 3, 4, 5]);
+  const errBy = {}; d.errors.forEach(e => errBy[e.tool] = (errBy[e.tool] || 0) + e.count);
+  const top = d.tools.slice(0, 12), rest = d.tools.slice(12).reduce((a, [, n]) => a + n, 0);
+  const toolRows = top.map(([n, c]) => ({label: n, dim: errBy[n] ? `· ${errBy[n]} err` : "", value: c,
+    tip: [[c.toLocaleString() + " calls", true], [n], [errBy[n] ? `${errBy[n]} errors` : "no errors"]]}));
+  if (rest) toolRows.push({label: "other", dim: `· ${d.tools.length - 12} tools`, value: rest, tip: [[rest + " calls", true], [d.tools.slice(12).map(t => t[0]).join(", ")]]});
+  hbar($("#toolchart"), toolRows, v => Math.round(v).toLocaleString());
+  table($("#tooltable"), ["Tool", "Calls", "Errors"], d.tools.map(([n, c]) => [n, c, errBy[n] || ""]), [1, 2]);
+  $("#toolsub").textContent = `Every session, by tool. ${d.error_count} errors in ${d.tool_calls.toLocaleString()} calls` + (d.error_count ? ": " + Object.entries(errBy).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} in ${t}`).join(", ") + "." : ".");
+  table($("#milestones"), ["When", "Story", "Where"], d.milestones.map(m => [m.when, m.story, m.where]));
+  $("#reportinfo").textContent = `bin/stats · updated ${d.age}s ago · sessions ${d.first} to ${d.last}`;
+}
+async function refreshReport() {
+  const [r, d] = await Promise.all([get("/api/report"), get("/api/stats")]);
+  $("#report").innerHTML = r.error ? esc(r.error) : markdown(r.markdown);
+  if (d.error) { $("#tiles").textContent = d.error; return; }
+  lastStats = d; drawStats(d);
+}
+window.addEventListener("resize", () => lastStats && drawStats(lastStats));
 
 async function refreshNotes() { $("#notes").textContent = (await get("/api/notes")).text; }
 
