@@ -149,7 +149,10 @@ class Room:
         for s in range(min(count * 2, 0x7E), 0, -2):
             if s in party or not on[s] or flags[s] & 0x80 or not solid[s] & 1:
                 continue
-            self.people_pos.append((xs[s] | xs[s + 1] << 8, ys[s] | ys[s + 1] << 8))
+            x, y = xs[s] | xs[s + 1] << 8, ys[s] | ys[s + 1] << 8
+            if x < 0x100 and y < 0x100:
+                continue  # an unused object parked at the origin (seen in Truce Canyon Portal), not a person
+            self.people_pos.append((x, y))
         # a solid person blocks the player within 0xE0 (inclusive, seen live) of the point stepped to, on both axes
         out = set()
         for px, py in self.people_pos:

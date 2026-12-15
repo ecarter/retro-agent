@@ -129,13 +129,16 @@ TEXTBOX_WORDS = {0: "none", 6: "typing", 7: "waiting for A"}
 def summary(s: dict) -> str:
     """Compact text for the model."""
     tb = s["textbox"]
+    world = 0x1F0 <= s["location_id"] <= 0x1F7
     mode = ("battle" if s["in_battle"] else
+            "world map (no room grid; walk with press/play, press a on a place to enter)" if world and s["control"] else
             "special screen (naming screen? accept a name with start, not a)" if s["special_screen"] else
             "menu" if s["menu_open"] else
             "dialogue" if tb else "field" if s["control"] else "cutscene")
     lines = [
         f"mode: {mode}",
-        f"location: {s['location']} (id {s['location_id']:#05x}), tile {s['tile'][0]},{s['tile'][1]}, facing {s['facing']}",
+        f"location: {s['location']} (id {s['location_id']:#05x})"
+        + ("" if world else f", tile {s['tile'][0]},{s['tile'][1]}, facing {s['facing']}"),
         f"textbox: {TEXTBOX_WORDS.get(tb, 'opening' if tb < 6 else 'closing/turning page')} ({tb})"
         + (f", choice box state {s['choice_box']}?" if s["choice_box"] else ""),
         "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"]),
