@@ -41,6 +41,9 @@ with the cost of each story chapter.
 - **Session 24.** The first session with the climbing fix and the chaptered guide walked out of the
   prison tower, through the castle chase and Marle's scene with the King, to the Forest Dead End
   Gate: 2300 AD (Bangor Dome), the fourth era, with Crono, Lucca and Marle.
+- **Session 25.** In Lab 16 the player found the Lode Sword and Lode Bow (Crono's attack 19 to 28,
+  Marle's 9 to 20). When three Shadows shrugged off weapon hits, it switched to techs (Flame Toss,
+  Cyclone) by itself and won. Lab 16's ambushes took 52 `fight` calls in one session.
 
 ## Gotchas
 
