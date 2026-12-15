@@ -20,6 +20,7 @@ model can think for as long as it needs.
 | `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
 | `agent/PLAYER.md` | The player's brief. |
 | `agent/GUIDE.md` | Story hints from the start to Heckran Cave. Spoilers; the player only gets them with `--guide`. |
+| `devpage/`, `bin/dev` | The local dev page (below). |
 | `bin/agent` | Runs Claude in headless sessions. Each session reads `runtime/notes.md`, plays, writes the notes and stops. |
 | `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
 
@@ -56,6 +57,13 @@ The navigation facts (exit table, collision planes, height gate, the person chec
 - **Headless:** `bin/agent [--guide] [sessions] [actions] [model]`, for example `bin/agent 3 60`.
   `--guide` adds the story-hint tool. Session
   logs go to `runtime/sessions/`, and every frame the agent saw goes to `runtime/frames/`.
+
+## Dev page
+
+`bin/dev` serves a read-only dashboard at http://127.0.0.1:3241/: the live frame (or the agent's
+latest while it plays), the room map with each exit's route, party HP, the story counter per agent
+action with fights marked, cost and tool use per session, each session's timeline, and the
+agent's notes. It reads RAM and files and never runs frames.
 
 ## Command interface notes (nightly, December 2026)
 

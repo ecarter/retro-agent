@@ -1,0 +1,6 @@
+#!/bin/zsh
+# Local dev page: live state, room map with routes, frames, sessions, notes. Read-only.
+# Usage: bin/dev [port=3241]   then open http://127.0.0.1:3241/
+set -eu
+cd ${0:A:h:h}
+exec uv run --quiet python devpage/app.py ${1:-3241}

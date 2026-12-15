@@ -126,7 +126,7 @@ class RetroArch:
         return self.cmd(f"STATE {action}" + (f" {arg}" if arg is not None else ""), timeout=20)
 
     # -- frames ------------------------------------------------------------
-    def screenshot(self, wait: float = 5.0) -> Path:
+    def screenshot(self, wait: float = 5.0, dest: Path | None = None) -> Path:
         """Take a frame; returns runtime/frames/NNNNNN.png.
 
         RetroArch names screenshots by the second, so two in one second would
@@ -146,6 +146,9 @@ class RetroArch:
                 while size != path.stat().st_size:
                     size = path.stat().st_size
                     time.sleep(0.05)
+                if dest:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    return path.replace(dest)
                 n = 1 + max((int(p.stem) for p in FRAMES.glob("[0-9]*.png")), default=0)
                 return path.rename(FRAMES / f"{n:06d}.png")
             time.sleep(0.05)
