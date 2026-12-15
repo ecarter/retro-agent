@@ -98,7 +98,8 @@ def wait(frames: int = 60, look: bool = True):
 
 @mcp.tool()
 def play(script: str, look: bool = True):
-    """Run a STEPS script in one request, up to 32 steps separated by ";", then pause. Steps:
+    """Run a STEPS script in one request, up to 32 steps separated by ";", then pause. All its run and
+    press frames together must stay within 540 (9 seconds); split longer stretches over several calls. Steps:
     "run <frames>", "press 1 <buttons> <frames>", "until <addr> <op> <value>" (op: == != < > <= >=,
     addr is a hex WRAM offset), "checkpoint", and up to four "stop <condition>" that end it early.
     Example: "press 1 down 16; press 1 down 16; press 1 a 4; run 30".
