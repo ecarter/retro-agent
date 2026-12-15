@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 import ct  # noqa: E402
 import nav  # noqa: E402
+import world  # noqa: E402
 from retroarch import FRAMES, RetroArch, RetroArchError  # noqa: E402
 
 RUNTIME = ROOT / "runtime"
@@ -47,7 +48,7 @@ def _room_payload(ra: RetroArch) -> dict:
     for y in range(min(room.h, 64)):
         row = []
         for x in range(min(room.w, 64)):
-            if not room.treasure[(y << 8) | x] & 0x80:
+            if y in room.chest_rows and not room.treasure[(y << 8) | x] & 0x80:
                 c = "$"
             elif room.is_stair(x, y):
                 c = "/"
@@ -74,6 +75,18 @@ def _room_payload(ra: RetroArch) -> dict:
             "exits": exits}
 
 
+def _world_payload(ra: RetroArch) -> dict:
+    w = world.World(ra)
+    rows = ["".join("." if w.free(x, y) else "#" for x in range(world.COLS)) for y in range(world.ROWS)]
+    places = []
+    for i, p in enumerate(w.places[:24]):
+        path = w.route(p) if i < 8 else None
+        places.append({"i": i, "name": p.name, "cells16": p.cells16, "dist": p.dist,
+                       "route": world.describe(world.legs(w.cell, path)) if path is not None else None,
+                       "path": [list(w.cell)] + [list(c) for c in path] if path else []})
+    return {"cols": world.COLS, "rows": world.ROWS, "grid": rows, "cell": list(w.cell), "places": places}
+
+
 def live() -> dict:
     with _lock:
         ra = client()
@@ -85,9 +98,18 @@ def live() -> dict:
             st = ct.read_state(ra)
         except Exception as e:  # mid-transition reads can fail; report, don't crash
             return {"online": True, "status": status, "error": f"state: {e}"}
-        world = nav.WORLD_FIRST <= st["location_id"] <= nav.WORLD_LAST
-        room = None
-        if not world and st["control"] and not st["in_battle"]:
+        world_map = world.is_world(st["location_id"])
+        room = wmap = None
+        if world_map:
+            key = ("world", st["location_id"], int.from_bytes(ra.read(world.POS_X, 4), "little"))
+            now = time.time()
+            if _room_cache["key"] != key or now - _room_cache["t"] > 5:
+                try:
+                    _room_cache.update(key=key, t=now, data=_world_payload(ra))
+                except Exception as e:
+                    _room_cache.update(key=None, data={"error": str(e)})
+            wmap = _room_cache["data"]
+        elif st["control"] and not st["in_battle"]:
             key = (st["location_id"], tuple(st["tile"]))
             now = time.time()
             if _room_cache["key"] != key or now - _room_cache["t"] > 3:
@@ -98,7 +120,7 @@ def live() -> dict:
             room = _room_cache["data"]
         st.pop("raw", None)
         return {"online": True, "status": status, "state": st, "summary": ct.summary(st),
-                "world_map": world, "room": room, "t": time.time()}
+                "world_map": world_map, "room": room, "world": wmap, "t": time.time()}
 
 
 # ---- frames ------------------------------------------------------------------------------

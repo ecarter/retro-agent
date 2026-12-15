@@ -159,8 +159,10 @@ async function refreshLive() {
   $("#p-gold").innerHTML = `gold <b>${s.gold}</b>`;
   $("#summary").textContent = d.summary;
   drawParty(s);
-  $("#map").style.display = d.room && !d.room.error ? "block" : "none";
-  if (d.room && !d.room.error) drawRoom(d.room);
+  const showMap = (d.room && !d.room.error) || (d.world && !d.world.error);
+  $("#map").style.display = showMap ? "block" : "none";
+  if (d.world && !d.world.error) drawWorld(d.world);
+  else if (d.room && !d.room.error) drawRoom(d.room);
   else { $("#exits").innerHTML = ""; $("#mapinfo").textContent = d.world_map ? "world map: no room grid" : d.room?.error ? d.room.error : (s.in_battle ? "in battle" : "no control right now"); }
 }
 
@@ -234,6 +236,50 @@ function drawRoom(r) {
   c.onmouseleave = () => $("#maptip").style.display = "none";
 }
 window.addEventListener("resize", () => lastRoom && drawRoom(lastRoom));
+
+// ---------- world map ----------
+function drawWorld(w) {
+  lastRoom = null;
+  // a window around the player (the map wraps), so the neighbourhood is readable
+  const VW = Math.min(w.cols, 96), VH = Math.min(w.rows, 56);
+  const c = $("#map"), wrap = $("#mapwrap");
+  const ts = Math.max(3, Math.min(10, Math.floor(Math.max(240, wrap.clientWidth) / VW)));
+  c.width = VW * ts; c.height = VH * ts;
+  const [px, py] = w.cell, ox = px - Math.floor(VW / 2), oy = py - Math.floor(VH / 2);
+  const vx = x => ((x - ox) % w.cols + w.cols) % w.cols, vy = y => ((y - oy) % w.rows + w.rows) % w.rows;
+  const inView = (x, y) => vx(x) < VW && vy(y) < VH;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#2c2c2c";
+  for (let j = 0; j < VH; j++) for (let i = 0; i < VW; i++) {
+    const x = (ox + i + w.cols) % w.cols, y = (oy + j + w.rows) % w.rows;
+    if (w.grid[y][x] === ".") g.fillRect(i*ts, j*ts, ts - (ts > 4 ? 1 : 0), ts - (ts > 4 ? 1 : 0));
+  }
+  w.places.forEach(p => {
+    const col = p.i < 8 ? SERIES[p.i % 8] : "#777";
+    if (p.path.length > 1) {
+      g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 6; g.beginPath();
+      let prev = null;
+      p.path.forEach(([x, y]) => { if (!inView(x, y)) { prev = null; return; }
+        const X = vx(x)*ts + ts/2, Y = vy(y)*ts + ts/2; prev ? g.lineTo(X, Y) : g.moveTo(X, Y); prev = [x, y]; });
+      g.stroke(); g.shadowBlur = 0;
+    }
+    for (const [cx, cy] of p.cells16) if (inView(cx*2, cy*2)) { g.fillStyle = col; g.fillRect(vx(cx*2)*ts, vy(cy*2)*ts, ts*2, ts*2); }
+    const [cx, cy] = p.cells16[0];
+    if (inView(cx*2, cy*2)) {
+      g.font = `600 ${Math.max(10, ts + 3)}px -apple-system, system-ui, sans-serif`; g.textAlign = "left"; g.textBaseline = "middle";
+      const label = `${p.i} ${p.name.replace(/ \((Middle Ages|Present|Future)\)/, "")}`;
+      const X = vx(cx*2)*ts + ts*2 + 3, Y = vy(cy*2)*ts + ts;
+      g.lineWidth = 3; g.strokeStyle = "#0a0a0acc"; g.strokeText(label, X, Y);
+      g.fillStyle = p.i < 8 ? "#efefef" : "#9c9c9c"; g.fillText(label, X, Y);
+    }
+  });
+  g.shadowColor = "#fff"; g.shadowBlur = 10; g.fillStyle = "#fff"; g.beginPath(); g.arc(vx(px)*ts + ts/2, vy(py)*ts + ts/2, Math.max(3, ts * .6), 0, 7); g.fill(); g.shadowBlur = 0;
+  $("#mapinfo").textContent = `world map · you at cell ${w.cell.join(",")} · ${w.places.length} places · showing ${VW}×${VH} cells around you`;
+  $("#exits").innerHTML = w.places.slice(0, 12).map(p => `<li><span class="num" style="background:${p.i < 8 ? SERIES[p.i % 8] : "#777"}">${p.i}</span>
+    <span>${esc(p.name)}</span><span class="route">${p.route ? esc(p.route) : p.i < 8 ? "no walkable route" : ""}</span></li>`).join("");
+  c.onmousemove = null;
+}
 
 // ---------- frames ----------
 let lastLatest = 0, liveMode = false;
