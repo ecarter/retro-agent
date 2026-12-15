@@ -79,5 +79,10 @@ with the cost of each story chapter.
   hand in 26 `press` calls, testing directions at each ledge, and got back into the cells. Fixed
   after session 23: ledges are standing room in their upper half, and `go_to_exit` now climbs the
   wall either way in one call (about 19 s).
+- **Lab 16 East trips the walker (session 25).** Going up at (41,33) the walker repeated "4 up"
+  without moving, though its route said the way was open, and a "10 right" leg drifted two tiles
+  down. The ground there probably slopes in a way the walker doesn't model. The player worked around
+  it by hand. Not yet investigated: the room can't be read during the many fights there, and the
+  party has moved on.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
