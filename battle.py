@@ -4,7 +4,8 @@ Every menu move is checked against the game's cursor bytes, never counted blind.
 open-game-access's documentation (GPL-3.0) and the ct_disassembly RAM labels, checked live in the
 Cathedral fight (600 AD):
   $95D5 seat whose command menu is open (FF none, 80 out of battle)
-  $95DC its cursor row: 0 Attack, 1 Tech, 2 Item       $95DB list open: 1 techs, 2 items
+  $95DC + seat: that seat's cursor row: 0 Attack, 1 Tech, 2 Item (seat 2 at $95DE, checked live
+    with Frog in the Manoria Antechamber)          $95DB list open: 1 techs, 2 items
   $9EE3 the highlighted tech's id (FF empty)            $9609 1 while choosing a target
   $A62D the target under the hand: 0-2 a party seat, 3-10 an enemy slot + 3
   $AEFF seats (character ids)    $5E2D + seat*0x80: +3 HP, +5 max HP, +7 MP, +9 max MP
@@ -175,7 +176,7 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
     log.append(f"{me['name']}'s turn")
 
     # 1. the command row
-    if not _cycle_to(ra, lambda: _byte(ra, ROW), ROWS[action], moves=("down", "up"), limit=4):
+    if not _cycle_to(ra, lambda: _byte(ra, ROW + seat), ROWS[action], moves=("down", "up"), limit=4):
         return False, log + [f"could not move the command cursor to {action}"]
 
     # 2. the tech or item
