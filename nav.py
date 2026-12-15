@@ -320,7 +320,17 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
     (diagonals: the y axis), the room changes, or a text box starts. Returns the STEPS reply."""
     dx, dy = DIRS[direction]
     slot = room.slot
-    if dy and not dx and not side and abs((room.pos[0] & 0xFF) - 0x80) > 0x30:
+    if dy and not dx and side:
+        # a doorway on the line between two tiles: slide to that line first, then walk straight
+        # through. Holding the diagonal instead carried the walker past the line into the next
+        # tile, where the step is blocked (seen at every Manoria doorway, sessions 12 and 13)
+        xaddr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
+        edge = room.tile[0] * 256 + (0 if side < 0 else 0x100)
+        if room.pos[0] != edge:
+            way, op = ("right", ">=") if room.pos[0] < edge else ("left", "<=")
+            ra.steps(f"press 1 {way} 30; stop {xaddr} {op} {edge}")
+        side = 0
+    elif dy and not dx and abs((room.pos[0] & 0xFF) - 0x80) > 0x30:
         # the up/down probes sit 0x70 either side of the walker: centre it in its tile first
         xaddr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
         centre = room.tile[0] * 256 + 0x80
