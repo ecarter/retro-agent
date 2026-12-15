@@ -1,9 +1,12 @@
 """Chrono Trigger (USA) game state from work RAM.
 
 Addresses are 0-based WRAM offsets ($7E0000 = 0, $7F0000 = 0x10000).
-VERIFIED = read live on 2026-12-15 and matched to the screen. Battle
-fields come from the disassembly and two independent tools but have not
-been matched live yet; summaries mark them with "?".
+VERIFIED = read live on 2026-12-15 and matched to the screen, including
+the battle fields (two Blue Imp fights in Truce Canyon: party HP 70 to 57
+matched the battle window frame by frame, the command menu byte matched
+the open Att/Tech/Item menu, enemy ids read 0x0C and turned 0xFF as each
+imp fell). Enemy HP was only seen at full (13) and 0, since Crono killed
+each imp in one hit. The choice box byte is still unverified.
 """
 from __future__ import annotations
 
@@ -33,11 +36,12 @@ INV_IDS, INV_COUNTS = 0x2400, 0x2500
 BATTLE_MENU = 0x95D5    # 0x80 outside battle; 0-2 = seat whose command menu is open; 0xFF none.
                         # Also not 0x80 on naming screens (seen 2026-12-15), so not a battle flag alone.
 
-# from sources, not yet matched live
-IN_BATTLE = 0x0117      # bit 0 set for the whole fight (one source)
-CHOICE = 0x0162         # 0 none, 1 requested, 2 cursor live, 3 confirmed
+IN_BATTLE = 0x0117      # bit 0 set for the whole fight
 BATTLE_STATS = 0x5E00   # + slot * 0x80: +0x30 HP, +0x32 max HP, +0x34 MP; slots 0-2 party, 3-10 enemies
-ENEMY_IDS = 0xAF02      # + n, 0xFF = gone
+ENEMY_IDS = 0xAF02      # + n, 0xFF = gone (the field HP at $2603 only updates when the fight ends)
+
+# from sources, not yet matched live
+CHOICE = 0x0162         # 0 none, 1 requested, 2 cursor live, 3 confirmed
 FACING = {0: "up", 1: "down", 2: "left", 3: "right"}
 
 
@@ -138,7 +142,7 @@ def summary(s: dict) -> str:
         f"gold: {s['gold']}  story: {'time travel' if s['story'] is None else hex(s['story'])}",
     ]
     if s["in_battle"]:
-        lines.append("battle (unverified addresses):")
+        lines.append("battle:")
         lines.append("  party HP: " + "; ".join(f"{p['name']} {p['battle_hp']}/{p['battle_max_hp']}" for p in s["party"]))
         lines.append("  enemies: " + ("; ".join(f"{e['name']} HP {e['hp']}" for e in s["enemies"]) or "none listed"))
         seat = s.get("command_menu_seat")
