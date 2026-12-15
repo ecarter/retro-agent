@@ -1,0 +1,123 @@
+#!/usr/bin/env python3 -I
+"""Totals for the playthrough so far, as Markdown: sessions, time, tokens, tool use and errors from
+runtime/sessions/*.jsonl, and story, places, fights and party from runtime/state_log.jsonl.
+Usage: bin/stats [--since YYYYMMDD-HHMMSS]   (session file names are their start times)"""
+import collections
+import datetime as dt
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RUNTIME = ROOT / "runtime"
+since = sys.argv[sys.argv.index("--since") + 1] if "--since" in sys.argv else ""
+
+
+def hours(ms):
+    return f"{ms / 3_600_000:.1f} h"
+
+
+def session(path):
+    s = {"name": path.stem, "tools": collections.Counter(), "errors": [], "result": None, "login": None}
+    calls = {}
+    for line in path.open():
+        try:
+            m = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        t = m.get("type")
+        if t == "system" and m.get("subtype") == "init":
+            s["login"] = "subscription" if m.get("apiKeySource") == "none" else f"API key ({m.get('apiKeySource')})"
+        elif t == "assistant":
+            for b in m["message"]["content"]:
+                if b.get("type") == "tool_use":
+                    name = b["name"].split("__")[-1]
+                    s["tools"][name] += 1
+                    calls[b["id"]] = name
+        elif t == "user":
+            for b in m["message"].get("content", []):
+                if isinstance(b, dict) and b.get("is_error"):
+                    c = b.get("content")
+                    text = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if x.get("type") == "text")
+                    s["errors"].append((calls.get(b.get("tool_use_id"), "?"), text.strip().splitlines()[0][:140] if text.strip() else ""))
+        elif t == "result":
+            s["result"] = m
+    return s
+
+
+sessions = [session(p) for p in sorted((RUNTIME / "sessions").glob("*.jsonl")) if p.stem >= since]
+done = [s for s in sessions if s["result"]]
+running = [s for s in sessions if not s["result"]]
+
+turns = sum(s["result"].get("num_turns", 0) for s in done)
+wall = sum(s["result"].get("duration_ms", 0) for s in done)
+api = sum(s["result"].get("duration_api_ms", 0) for s in done)
+cost = sum(s["result"].get("total_cost_usd", 0) or 0 for s in done)
+tok = collections.Counter()
+for s in done:
+    u = s["result"].get("usage", {})
+    for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"):
+        tok[k] += u.get(k, 0)
+    tok["thinking"] += u.get("output_tokens_details", {}).get("thinking_tokens", 0)
+tools = sum((s["tools"] for s in sessions), collections.Counter())
+errors = [e for s in sessions for e in s["errors"]]
+logins = collections.Counter(s["login"] for s in sessions)
+
+out = ["# retro-agent: totals", ""]
+first, last = sessions[0]["name"] if sessions else "-", sessions[-1]["name"] if sessions else "-"
+out += [f"Sessions {first} to {last}" + (f" ({len(running)} still running)" if running else ""), ""]
+out += ["| | |", "|---|---|",
+        f"| Sessions | {len(sessions)} ({len(done)} finished) |",
+        f"| Turns | {turns} (about {turns // max(1, len(done))} a session) |",
+        f"| Wall time | {hours(wall)} (model time {hours(api)}) |",
+        f"| Tokens | {tok['output_tokens']:,} out ({tok['thinking']:,} thinking), "
+        f"{tok['cache_read_input_tokens']:,} cache reads, {tok['cache_creation_input_tokens']:,} cache writes |",
+        f"| Cost if billed at API rates | ${cost:.2f} (about ${cost / max(1, len(done)):.2f} a session) |",
+        "| Login | " + ", ".join(f"{n} {k}" for k, n in logins.items()) + " |",
+        f"| Tool calls | {sum(tools.values()):,}, {len(errors)} errors ({len(errors) / max(1, sum(tools.values())):.1%}) |",
+        ""]
+out += ["## Tools", "", "| Tool | Calls | Errors |", "|---|---:|---:|"]
+err_by = collections.Counter(e[0] for e in errors)
+for name, n in tools.most_common():
+    out.append(f"| `{name}` | {n} | {err_by.get(name, 0) or ''} |")
+if errors:
+    out += ["", "Errors by message:", ""]
+    for (name, text), n in collections.Counter(errors).most_common(12):
+        out.append(f"- {n} x `{name}`: {text}")
+
+# the game, from every state read the tools logged
+states = []
+for line in (RUNTIME / "state_log.jsonl").open():
+    try:
+        states.append(json.loads(line))
+    except json.JSONDecodeError:
+        pass
+if since:
+    t0 = dt.datetime.strptime(since, "%Y%m%d-%H%M%S").timestamp()
+    states = [s for s in states if s["t"] >= t0]
+if states:
+    places = collections.Counter(s["location"] for s in states if s.get("location") not in (None, "?"))
+    fights, was = 0, False
+    for s in states:
+        if s.get("in_battle") and not was:
+            fights += 1
+        was = bool(s.get("in_battle"))
+    stories = [s for s in states if s.get("story") is not None]
+    milestones, seen = [], set()
+    for s in stories:
+        if s["story"] not in seen:
+            seen.add(s["story"])
+            milestones.append(s)
+    end = states[-1]
+    out += ["", "## The game", "",
+            f"- Story counter {stories[0]['story']:#04x} to {stories[-1]['story']:#04x}" if stories else "- Story counter: none read",
+            f"- {len(places)} places seen; most visited: " + ", ".join(f"{p} ({n})" for p, n in places.most_common(5)),
+            f"- At least {fights} fights (counted from the state reads the tools logged, which miss some)",
+            f"- Gold {end.get('gold')}; party: " + ", ".join(f"{p['name']} Lv{p['level']} {p['hp']}/{p['max_hp']}" for p in end.get("party", [])),
+            f"- Now: {end.get('location')}", "",
+            "## Story milestones (first read of each story value)", "",
+            "| When | Story | Where |", "|---|---|---|"]
+    for s in milestones:
+        when = dt.datetime.fromtimestamp(s["t"]).strftime("%m-%d %H:%M")
+        out.append(f"| {when} | {s['story']:#04x} | {s.get('location')} |")
+print("\n".join(out))
