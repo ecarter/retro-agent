@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Let Claude play in headless sessions. Each session reads runtime/notes.md, plays about
+# ACTIONS tool calls, updates the notes and ends; the next session starts fresh from them.
+# Usage: bin/agent [sessions=1] [actions=60] [model]
+set -eu
+root=${0:A:h:h}
+sessions=${1:-1}
+actions=${2:-60}
+model=${3:-claude-sonnet-5-5}
+cd $root
+
+python3 -I - <<'EOF' || { print -u2 "the nightly is not answering: run bin/play first"; exit 1; }
+import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3)
+s.sendto(b"GET_STATUS", ("127.0.0.1", 55355)); print(s.recvfrom(4096)[0].decode().strip())
+EOF
+
+mkdir -p runtime/sessions
+[[ -f runtime/notes.md ]] || print "# Notes\n\nNew game. Slot 1 holds the battle-mode choice at the very start." > runtime/notes.md
+
+for i in $(seq 1 $sessions); do
+  stamp=$(date +%Y%m%d-%H%M%S)
+  print "session $i of $sessions ($stamp, $model, ~$actions actions)"
+  claude -p "Read runtime/notes.md, then keep playing for about $actions actions. Update runtime/notes.md before you stop." \
+    --model $model \
+    --append-system-prompt "$(cat agent/PLAYER.md)" \
+    --mcp-config .mcp.json --strict-mcp-config \
+    --allowedTools "mcp__retroarch" "Read(runtime/notes.md)" "Edit(runtime/notes.md)" "Write(runtime/notes.md)" \
+    --disallowedTools "Bash" "WebFetch" "WebSearch" "Agent" \
+    --output-format stream-json --verbose \
+    > runtime/sessions/$stamp.jsonl
+  tail -1 runtime/sessions/$stamp.jsonl | python3 -I -c 'import json,sys; r=json.load(sys.stdin); print(r.get("result","")[-600:]); print("turns:", r.get("num_turns"), "cost_usd:", r.get("total_cost_usd"))' || true
+done
