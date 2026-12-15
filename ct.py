@@ -98,7 +98,9 @@ def read_state(ra: RetroArch) -> dict:
         "choice_box": choice,
         "in_battle": in_battle,
         "special_screen": special,
-        "raw": {"0117": flags[0], "95d5": battle_menu},
+        # logged every read, so the battle fields can be checked even if in_battle is wrong
+        "raw": {"0117": flags[0], "95d5": battle_menu, "af02": ra.read(ENEMY_IDS, 8).hex(),
+                "5e30": _u16(ra.read(BATTLE_STATS + 0x30, 2)), "5fb0": _u16(ra.read(BATTLE_STATS + 3 * 0x80 + 0x30, 2))},
         "party": party,
         "gold": gold[0] | gold[1] << 8 | gold[2] << 16,
         "story": None if story == b"\x40\x41\x42\x43" else story[0],
