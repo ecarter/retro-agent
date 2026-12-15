@@ -220,14 +220,31 @@ class Room:
             return height_gate(h & 3, bool(h & 4), plane)
         return height_gate((h & 0x18) >> 3, bool(h & 0x20), plane)
 
+    def is_ledge(self, x: int, y: int) -> bool:
+        """A ledge on a climbing wall (Prison Exterior): a 0x19 tile whose lower half is solid from
+        every plane and whose upper half is open (plane 3). LIVE, Crono stands on one with his feet
+        at Y fraction 0x7F, walks along it, steps onto it from the wall above, and cannot go down
+        through it; the usual probes, which sit low in the tile, saw it as solid."""
+        if self.shape_at(x, y) != 0x19 or not self.in_room(x, y):
+            return False
+        h = self.height[(y << 8) | x]
+        return (h & 7) == 0 and ((h & 0x18) == 0x18 or bool(h & 0x20))
+
     def _vertical(self, x: int, y: int, dy: int, plane: int, ox: int) -> int:
         """A step up or down with the walker at X fraction ox of tile x (0x80 centred, 0 or 0x100 on
         an edge): two probes 0x70 either side of X, swept across the tile, 0x70 ahead of the feet
-        going up; the plane follows the feet as it goes."""
+        going up; the plane follows the feet as it goes. Ledges: feet in the upper half."""
         ax = min(max(ox, 0x10), 0xF0)
+        here_ledge, there_ledge = self.is_ledge(x, y), self.is_ledge(x, y + dy)
+        if dy > 0 and here_ledge:
+            return -1   # a ledge's lower half is solid: no way down through it
         for st in range(0, 0x100, 0x20):
             yy = 0xFF - 0x70 - st if dy < 0 else 0xFF + st
             ty, sy = y + (yy >> 8 if yy >= 0 else -1), yy & 0xFF
+            if here_ledge and ty == y and sy >= 0x80:
+                continue    # below the feet of a walker standing on a ledge
+            if there_ledge and dy > 0 and ty == y + 1 and sy > 0x7F:
+                break       # stepping down onto a ledge stops in its upper half
             for px in (ox - 0x70, ox + 0x70):
                 if self.point_open(x + (px >> 8 if px >= 0 else -1), ty, px & 0xFF, sy, plane) < 0:
                     return -1
@@ -235,7 +252,7 @@ class Room:
             np_ = self.point_open(x, y + (fy >> 8 if fy >= 0 else -1), ax, fy & 0xFF, plane)
             if np_ >= 0:
                 plane = np_
-        return self.point_open(x, y + dy, ax, 0xBF, plane)
+        return self.point_open(x, y + dy, ax, 0x7F if there_ledge else 0xBF, plane)
 
     def cardinal_step(self, x: int, y: int, dx: int, dy: int, plane: int) -> tuple[int, int]:
         """(plane after the step or -1, side): side -1/1 means the step only passes with the walker
@@ -252,17 +269,18 @@ class Room:
                     break
         else:
             ok, p = True, plane
+            fy = 0x7F if self.is_ledge(x, y) or self.is_ledge(x + dx, y) else 0xBF   # along a ledge's top
             for st in range(0, 0x100, 0x20):
                 xx = 0x80 + 0x70 + st if dx > 0 else 0x80 - 0x70 - st
-                if self.point_open(x + (xx >> 8 if xx >= 0 else -1), y, xx & 0xFF, 0xBF, p) < 0:
+                if self.point_open(x + (xx >> 8 if xx >= 0 else -1), y, xx & 0xFF, fy, p) < 0:
                     ok = False
                     break
                 fx = 0x80 + st if dx > 0 else 0x80 - st
-                np_ = self.point_open(x + (fx >> 8 if fx >= 0 else -1), y, fx & 0xFF, 0xBF, p)
+                np_ = self.point_open(x + (fx >> 8 if fx >= 0 else -1), y, fx & 0xFF, fy, p)
                 if np_ >= 0:
                     p = np_
             if ok:
-                result = (self.point_open(x + dx, y, 0x80, 0xBF, p), 0)
+                result = (self.point_open(x + dx, y, 0x80, fy, p), 0)
         self._steps[key] = result
         return result
 
@@ -293,7 +311,8 @@ class Room:
                 nx, ny = x + dx, y + dy
                 side = 0
                 if dx and dy:
-                    if not self.is_stair(nx, ny) or {self.shape_at(x, y), self.shape_at(nx, ny)} & {0x18, 0x19}:
+                    # land on a stair, or leave a 0x16/0x17 stair (seen live: Prison Stairwells foot)
+                    if not (self.is_stair(nx, ny) or self.shape_at(x, y) in (0x16, 0x17)) or {self.shape_at(x, y), self.shape_at(nx, ny)} & {0x18, 0x19}:
                         continue
                     np_ = self.step_onto(nx, ny, plane)
                 else:
@@ -361,7 +380,7 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
         centre = room.tile[0] * 256 + 0x80
         way, op = ("right", ">=") if (room.pos[0] & 0xFF) < 0x80 else ("left", "<=")
         ra.steps(f"press 1 {way} 20; stop {xaddr} {op} {centre}")
-    if not dy and (room.pos[1] & 0xFF) < FEET - 0x40:
+    if not dy and (room.pos[1] & 0xFF) < FEET - 0x40 and not room.is_ledge(*room.tile):
         # the route's sideways probes sit near the bottom of the tile, where the walker's feet are;
         # standing high in a tile, a half wall's solid top half can block a step the route allows
         # (seen live in Guardia Forest at (8,25)): step down to the feet line first
@@ -369,7 +388,8 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
         ra.steps(f"press 1 down 20; stop {yaddr} >= {room.tile[1] * 256 + FEET}")
     if dy:
         addr = f"{ct.OBJ_Y + slot + 1:x}:{ct.OBJ_Y + slot:x}"
-        value, op = target[1] * 256 + FEET, ">=" if dy > 0 else "<="
+        feet = 0x70 if dy > 0 and room.is_ledge(*target) else FEET   # on a ledge the feet stop at 0x7F
+        value, op = target[1] * 256 + feet, ">=" if dy > 0 else "<="
     else:
         addr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
         value, op = target[0] * 256 + 0x80, ">=" if dx > 0 else "<="
@@ -411,6 +431,11 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
             after = Room(ra)
             if after.loc != start_loc:
                 log.append(f"walked {push} through the exit: entered {ct._names('locations').get(after.loc, hex(after.loc))}")
+                return True, log
+            if min(abs(after.tile[0] - gx) + abs(after.tile[1] - gy) for gx, gy in goal) > 4:
+                # some exits lead to another part of the same room (Prison Stairwells): the room id
+                # stays, the player reappears far away
+                log.append(f"walked {push} through the exit: came out at {after.tile} in the same room")
                 return True, log
             log.append(f"pushed {push} at {room.tile} but the room did not change ({reply.splitlines()[0]})")
             return False, log

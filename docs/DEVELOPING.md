@@ -53,6 +53,19 @@ Findings that cost time:
   80-125 ms during a walk. A Room in a 64-row room was ~60 reads, two per leg, so a 54-step walk took
   68 s. walk() now keeps the collision planes for the whole call and checks the position in two
   reads: 30 s, of which 19 s is the game's own walking (fast-forward doesn't speed up STEPS frames).
+- Climbing walls (Prison Exterior): the wall is 0x1E tiles in lanes of different heights (a lane
+  change is blocked, as the height gate says), and ledges are 0x19 tiles with height 0x18: solid
+  below, open above at plane 3. Crono stands on a ledge with his feet at Y fraction 0x7F, so the
+  probes check ledges in their upper half (`Room.is_ledge`). Before that the walker found no route
+  on the wall and the player climbed it by hand in 26 presses; now `go_to_exit` climbs it either
+  way in about 19 s.
+- A diagonal may leave a 0x16/0x17 stair onto the floor (the Prison Stairwells' foot needs it), but
+  open-game-access saw a diagonal off a corner slope (0x0C) onto the floor not move, so only
+  those two shapes.
+- Some exits lead to another part of the same room (Prison Stairwells). The room id stays the same,
+  so `walk` counts a jump of more than 4 tiles from the exit as going through.
+- Collision changes while you walk: a prison cell gate read as half walls until Crono stood in
+  front of it, then as floor. A route that says "no route" may still be walkable a step later.
 - A 2-frame `x` press doesn't open the field menu; 4 frames does. An `x` right after the menu closes
   is ignored about one time in three, so `menu.close` waits half a second.
 
