@@ -184,6 +184,11 @@ with the cost of each story chapter.
   the Cyrus flashbacks, and Frog joined for good (story 0x84), still named "Frog" from the rename written
   into memory after the "A og" naming accident. Next: Spekkio for Frog's Water magic.
 
+- **Session 53: Water magic for Frog.** Back through the Truce Canyon gate to the End of Time; Spekkio
+  taught Frog Water straight away, no laps this time. Spekkio's practice fight followed; the player
+  had him down to 54 HP, but nothing in the logs says how it ended. Then it equipped the Hero Medal
+  on Frog (critical hits with the Masamune) and headed back to 600 AD for the Magic Cave.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
