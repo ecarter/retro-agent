@@ -53,7 +53,10 @@ with the cost of each story chapter.
 - **Session 27.** The password rat kept escaping, so the player found it in game memory: with the
   raw `read_memory` tool it located the rat's object position and tracked it down the left ladder to
   a dead end to corner it. No tool exposes other characters' positions; the player worked out the
-  object tables from the RAM layout on its own.
+  object tables from the RAM layout on its own. From the readings it found the rat runs a fixed loop
+  a little slower than a running Crono, timed its runs from the loop's start, and noticed that
+  pressing `a` while running slowed it down. Holding the direction alone and pressing `a` only when
+  beside the rat caught it, about 80 actions after the chase began in session 26.
 
 ## Gotchas
 
