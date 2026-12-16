@@ -159,7 +159,11 @@ walkthrough; everything else agrees in at least two. Naming screens: accept the 
     old man: it goes to the final boss.
 49. Try to leave; the old man calls you back. Go north into the side room: Spekkio (0x1D1). Talk to
     him, then from the left side of the door walk along the walls west, north, east, south: three
-    full laps. Talk to him again: Crono, Marle and Lucca get magic. Swap each of the others in and
+    full laps. Stay in contact with the wall the whole way and reach each corner: hold the
+    direction plus the wall's direction (down+left along the bottom, up+left up the west wall,
+    up+right along the top, down+right down the east wall) so the party slides along it. Cutting
+    a corner or leaving the wall does not count, and more laps do not help. Talk to him again:
+    Crono, Marle and Lucca get magic. Swap each of the others in and
     talk to him so they learn too. Robo cannot learn magic.
     Optional fight: only magic hurts him. In frog form (Crono below level 10) he drops a Magic Tab
     [1 src].
