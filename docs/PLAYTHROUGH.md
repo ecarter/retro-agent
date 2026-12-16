@@ -216,6 +216,12 @@ with the cost of each story chapter.
   back when the floor gave way. Column 60 held, and the party reached the Upper Battlements without
   falling again.
 
+- **Sessions 61-62: Ozzie, beaten by switches (boss).** Through the Upper Battlements, the Hall of
+  Apprehension (four Jugglers: Mid Ether by hand for Robo's Laser Spin) and five waves in the Hall of
+  Ambush, the party reached Ozzie with MP at 1, 0 and 2. Instead of fighting him, the player hit the
+  switches in his room in turn; each opened a pit, and the last one dropped him (story 0x88 to 0x89).
+  Then a Shelter at the real save point for full HP and MP, and down the Grand Stairway to Magus.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
