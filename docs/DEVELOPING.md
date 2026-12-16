@@ -76,6 +76,10 @@ Findings that cost time:
 
 ## Open issues (2026-12-15)
 
+- Diagonals across a stair corner: Forest Maze 0x11A, from (25,7) up-right to (27,6) works live, but
+  `route` only steps diagonally onto a stair or off 0x16/0x17, and (25,6) is a 0x18 wedge, (26,7) a
+  0x02 stair. Players got stuck for two sessions behind it. Widening the rule needs a regression run
+  (a corner slope 0x0C diagonal does not move).
 - `fight` with `item` misses some items (session 38: Mid Tonic and Ether not found, Tonic and
   Mid Ether found). `_cycle_to` matches `$95E5 + $95E6` (row + scroll) to the item's index in
   `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
