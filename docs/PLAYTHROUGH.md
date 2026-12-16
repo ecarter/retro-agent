@@ -118,6 +118,13 @@ with the cost of each story chapter.
   still knocked Crono out; Marle revived him. Heckran went 2100 to 1591, 1194, 799, 402, 3 and
   down: +1500 G. The battle item lookup failed twice during this fight (see Gotchas).
 
+- **Session 40: Zenan Bridge and Zombor (boss).** The party brought the chef's Jerky to the knight
+  captain, then fought Ozzie and his skeletons on the bridge twice (magic killed each skeleton in
+  one hit) before Zombor. Not knowing which target was which half, the player cast Ice on both:
+  one took damage, the other healed. It concluded the damaged one was the top half, killed it
+  first (872 to 13 to dead), then finished the bottom with Lucca's Fire while Marle healed. The
+  bottom half drained Crono's MP along the way. +1500 G, and Crono and Marle reached Lv14.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
