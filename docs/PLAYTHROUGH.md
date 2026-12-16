@@ -228,6 +228,13 @@ with the cost of each story chapter.
   one. Read right before each cast, Lightning matched and hit for 229, twice in a row. It's the second
   time a player found game state in RAM that the tools didn't expose (Spekkio's lap counter was first).
 
+- **Session 64: Magus (boss).** Two of three tries lost to the barrier; the third won. With the barrier
+  read from `$5FEC` before every cast, Crono's Lightning landed each time it opened and the party healed
+  through the rest. Phase 2 (no barrier, Dark Matter) the player kept everyone above 300 and went all out
+  with Spincut, Water and Laser Spin: 6666, 6265, 5442, 4489, 2739, 1114, down. +3000 G. In its summary
+  the player flagged the method itself: it won "by reading Magus's hidden barrier element from game
+  memory, so discount it if you're testing on-screen play only." 209 turns, about $2.64 at API rates.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
