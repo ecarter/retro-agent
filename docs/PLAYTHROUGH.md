@@ -152,6 +152,11 @@ with the cost of each story chapter.
   dance floor until Ayla's soup-drinking contest started, then won the button-mashing contest with
   `play` bursts of `a` presses (story 0x6f to 0x75, morning in the Chief's Hut).
 
+- **Sessions 45-46: Ayla joins.** After the soup contest the party had the Dreamstone, but the Gate
+  Key was stolen in the night. In session 46 the player woke Ayla, who joined the party (335 HP,
+  the biggest pool so far), and took Crono, Ayla and Marle, leaving Lucca out, to chase the key
+  through the Forest Maze (story 0x75 to 0x78).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
