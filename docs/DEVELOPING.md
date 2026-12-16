@@ -74,36 +74,37 @@ Findings that cost time:
   success state. Talking to Spekkio mid-way resets them. `walk_to` cuts inside the room and
   misses the west corner; holding the direction into the wall hits every corner.
 - Magus's barrier (Inner Sanctum, session 64, found by the player): the four bytes at work RAM
-  `$5FEC` (his enemy stat block starts at `$5F80`, slot 3) hold one byte per element; the open one
-  reads 0x03, the blocked ones 0x84. Read it right before casting. Not mapped to element names here
-  yet; the player matched them by casting. A `fight` check on this would stop stale-barrier heals.
+  `$5FEC` hold one byte per element. Each enemy has them at `$5F80 + slot*0x80 + 0x6C`, in the order
+  Lightning, Shadow, Water, Fire (Lightning and Fire matched by the player's casts; ordinary enemies
+  read 04 04 04 04, checked live 2026-12-16). Bit 7 means the element heals it: Magus's blocked
+  elements read 0x84, the open one 0x03. `fight` now reads the target's byte just before a spell is
+  confirmed and backs out if it would heal (tested live 2026-12-16 by writing 0x84 into the Blue
+  Beast's Water byte: Frog's Water was refused, the menu went back to the command row).
+- The battle item list `$1580` keeps a blank record (id 0) for every empty bag slot, so blanks sit
+  between items; one column, a 3-row window, highlighted record `$95E6 + $95E5`
+  (BelthasarProject's disasm/notes/battle_item_slice.md). Checked live 2026-12-16 with bag slot 0
+  emptied before the Mud Imp fight: record 0 blank, another blank at record 7 before the Mid Tonics.
+  The reader used to stop at the first blank, which explains session 58's "items: none".
+- `bin/route-check [--walk] [slots]` loads each save, compares the walker's routes under the old
+  and new diagonal rules, and walks the ones that changed. Run it between batches after any route
+  change. 2026-12-16: 2 routes changed (Algetty Inn, The Beast's Nest), both walked through.
 
-## Open issues (2026-12-15)
+## Open issues (2026-12-16)
 
-- Diagonals across a stair corner: Forest Maze 0x11A, from (25,7) up-right to (27,6) works live, but
-  `route` only steps diagonally onto a stair or off 0x16/0x17, and (25,6) is a 0x18 wedge, (26,7) a
-  0x02 stair. Players got stuck for two sessions behind it. Widening the rule needs a regression run
-  (a corner slope 0x0C diagonal does not move).
-  Candidate rule, from the Forest Maze: a diagonal is allowed when the target tile is walkable and at
-  least one of the two orthogonal neighbours is a partial tile (shape not 0 or 1). With it the room's
-  exit becomes reachable (110 steps, 17 diagonal legs); session 50 walked that route by hand and the
-  legs it reported held (e.g. down+right x4 from (43,32)).
-  Session 72: the Proto Dome's diagonal stairs (2300 AD) stopped the route again; the player retried
-  from where it stopped.
-- `fight` with `item` misses some items (session 38: Mid Tonic and Ether not found, Tonic and
-  Mid Ether found). `_cycle_to` matches `$95E5 + $95E6` (row + scroll) to the item's index in
-  `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
-  Session 58 (vs Flea): the list read as empty ("items: none") while the bag had Heals, so `$1580`
-  may not be filled until the item menu is first opened in a fight, or moves in some battles.
-  Session 61 (Hall of Apprehension): "Mid Ether" not found again. Three sessions so far; players fall
-  back to the menu by hand each time, which costs several calls per item.
-  Session 68 (Nizbel II): Mid Tonic found four times and missed once in the same fight, then Revive and
-  Ether missed. The same name both hits and misses, so the match likely depends on where the cursor or
-  scroll sits when the menu opens, not on the item.
-  Session 69 (Black Tyrano): Mid Ether missed once, then found twice in the same fight.
+- Fixed 2026-12-16: diagonals past a corner. `route` now also steps diagonally when one of the two
+  tiles beside the diagonal is a partial tile (Forest Maze 0x11A, (25,7) up-right; the Proto Dome stairs
+  of session 72 are not rechecked, no save sits there), still never onto or off a 0x18/0x19 wedge or off a 0x0C corner slope. A diagonal
+  that does not move is banned for the rest of that walk and the route is planned again.
+- Fixed 2026-12-16: `fight` with `item` missed items (sessions 38, 58, 61, 68, 69). Two causes: the
+  reader stopped at the first blank record (see above), and the cursor search dropped a direction
+  after one tap that didn't register. It now moves straight down or up to the record, retries taps that
+  change nothing, and checks the highlighted record's id before confirming. Tested live: Mid Tonic
+  below a blank row, then Ether, Mid Tonic, Mid Ether and Heal in a row with the cursor left at
+  row 12 first; all landed, counts went down by one each.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
-- Battles have not been tested on a boss, or with double and triple techs.
+- `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
+  fight, 2026-12-16).
 - `heal` uses single-target healing techs only. Group heals (Heal, Heal Beam) skip the target
   picker and have not been tried; items from the field menu aren't supported yet.
 - The local model (`ask_local`) is barely used. Nobody has measured how accurate it is.
