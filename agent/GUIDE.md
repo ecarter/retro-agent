@@ -571,9 +571,12 @@ setting.
      fight Gato west of Leene's Bell three times (15 points each, one hit kills him). The man in the tent
      left of the bell shows your total. Save outside, then enter the skull-horned tent in the southeast:
      Bekkler's Lab (0x1B2). Talk to Norstein Bekkler and play his copy game: the clone performs moves and
-     you repeat them (exact buttons not confirmed in any source; read the on-screen instructions). Losing
-     still gets the clone but costs gold, and the price drops the longer you play [CoN, Thonky]. Thonky:
-     reload the save outside and retry to win it free.
+     you repeat them. Buttons (RPGClassics, Caves of Narshe, two more agree): A = surprised, Y = laugh,
+     L = raise left arm, R = raise right arm. Arms are MIRRORED per RPGClassics and the smartphone guide:
+     when the clone raises ITS left arm, press R (if a mirrored press misses, try the same side). One move
+     at a time: copy each pose before the next; 22 matches in a row wins, and the pace speeds up near the
+     end (where runs fail). Losing still sells you the clone, cheaper the more you matched, but one player
+     paid 60,000 G, so win it: save just before talking to Bekkler and reload to retry.
 156. Go to Crono's house: talk to Crono's mother upstairs in Crono's Room (0x002) and take the clone.
 157. Back to the Keeper's Dome: talk to the Nu again (Belthasar's last program: three Poyozo dolls to help
      on Death Peak). When it asks, switch the Nu off (check it): it must sleep before you climb.
