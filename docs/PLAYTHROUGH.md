@@ -150,5 +150,8 @@ with the cost of each story chapter.
   way back to the Factory elevator, it searched the repo for "Factory|Crane|Elevator" and read this
   journal for directions. Fixed after the session: the runner now denies `Grep`, `Glob` and `Read`
   outside `runtime/notes.md` (the guide stays available through the `guide` tool).
+- **A ladder in the Factory Lab Area (session 33).** At the way down to the Power Core the route
+  finder stalled at a ladder, and the player climbed down by hand. Ladders are 0x1E tiles like the
+  prison wall; this one may join two height planes the climbing fix doesn't cover. Not investigated.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
