@@ -107,6 +107,9 @@ with the cost of each story chapter.
   player walked corner by corner, checking each flag as it went. Reading the room's event script
   next, it found that its `walk_to` routes cut inside the room and skipped the west trigger;
   holding the direction into the wall (the tip added to the guide after session 35) hit all four.
+  Each corner flag then counted laps alongside the counter; at 3 the room switched to its success
+  state, Spekkio said "Very good!", and Crono, Marle and Lucca learned magic (story 0x4c to 0x4d),
+  followed by his optional practice fight. Two sessions and about 200 tool calls for one room.
 
 ## Gotchas
 
