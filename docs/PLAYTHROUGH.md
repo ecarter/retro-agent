@@ -77,6 +77,9 @@ with the cost of each story chapter.
 - **Session 31.** The Factory Ruins crane puzzle: at the balcony the player entered the two codes
   from the guide (X A, then B B). The first visibly lifted a barrel; the player reports both worked
   and the barrels moved out of the way. The first puzzle solved straight from the extended guide.
+  Later, unable to find the way back to the elevator, the player saved its spot, loaded an older
+  save from the Factory entrance to see where the party had come in, then restored the current one:
+  using savestates as a map.
 
 ## Gotchas
 
