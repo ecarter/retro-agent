@@ -89,6 +89,8 @@ Findings that cost time:
   `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
   Session 58 (vs Flea): the list read as empty ("items: none") while the bag had Heals, so `$1580`
   may not be filled until the item menu is first opened in a fight, or moves in some battles.
+  Session 61 (Hall of Apprehension): "Mid Ether" not found again. Three sessions so far; players fall
+  back to the menu by hand each time, which costs several calls per item.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - Battles have not been tested on a boss, or with double and triple techs.
