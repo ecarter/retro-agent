@@ -135,6 +135,10 @@ with the cost of each story chapter.
   player along while a crane patrols overhead; when it catches the party it drops them into a robot
   fight in Robot Storage and sets them back. The walker plans as if the floor were still, so the
   player was caught three times in a row (each fight bigger: up to a Proto 3 and four Debuggers).
+  After the crane puzzle it spent most of sessions 31 and 32 looking for the way back to the
+  elevator: the guide only said "go back to the elevator", the crane caught it a fourth time, and
+  it walked back into the Data Core it had already emptied (its notes hadn't marked it as a dead
+  end). The guide now gives the route (the crane room's top-right exit, where the party came in).
 - **The player read the repo (session 31).** Read-only tools are allowed by default in headless
   sessions, so besides its notes the player could `Grep` the project and `Read` any file. Lost on the
   way back to the Factory elevator, it searched the repo for "Factory|Crane|Elevator" and read this
