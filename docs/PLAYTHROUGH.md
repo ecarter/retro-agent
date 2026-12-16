@@ -85,6 +85,10 @@ with the cost of each story chapter.
   field menu by hand, gave Marle an Ether, then called `heal`: Crono and Robo back to full. The
   `heal` tool only casts techs; the player bridged the gap with the menu itself.
 
+- **Session 33.** Turned off the Power Core laser, then read the last computer's prompt before
+  typing the lock code X, A, B, Y from the guide, and pulled the switch: power restored to the
+  Factory (story 0x3c to 0x3f). 131 tool calls, no errors, party at full HP for the R Series.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
