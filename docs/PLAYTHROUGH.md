@@ -169,7 +169,7 @@ with the cost of each story chapter.
   prison wall; this one may join two height planes the climbing fix doesn't cover. Not investigated.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
-- **Session 35: Spekkio's door on a diagonal step.** The door at the End of Time sits up a
+- **Spekkio's door on a diagonal step (session 35).** The door at the End of Time sits up a
   diagonal step, and the walker would not take the party through it. The player tried other
   angles by hand (`walk_to`, `press`) and got in after a few tries. Same family as the Proto Dome
   diagonal stair: the walker only steps diagonally off stairs of shape 0x16/0x17.
