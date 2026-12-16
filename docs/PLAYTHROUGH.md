@@ -281,6 +281,16 @@ with the cost of each story chapter.
   scene. It kept the default name, Epoch, so the naming screen went right this time. The party now has
   its own time machine.
 
+- **Sessions 75-76: the Mud Imp and his Beasts (boss), third try.** In 12,000 BC the player spent almost
+  all its gold in Algetty (Demon Edge for Crono, MegatonArm for Robo, Mid Tonics), then went through The
+  Beast's Nest. The Mud Imp fight is three enemies: Blue Beast and Red Beast (5000 HP each) and the Imp
+  (1200). Try one, with Robo, killed the Blue Beast, then the party wiped. The player reloaded the save
+  from before the boss and swapped Robo for Frog, reasoning that Frog's Heal covers the whole party and
+  that the Red Beast is weak to water. Try two still went after the Blue Beast first and was down to Frog
+  alone; session 75 ended mid-fight and session 76 reloaded. Try three hit the Red Beast first with Frog's
+  water, then the Blue Beast, then the Imp, and won (+2600 G). The guide says to kill the Beasts first;
+  the order between them mattered more than it says.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
