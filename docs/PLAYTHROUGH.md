@@ -80,6 +80,10 @@ with the cost of each story chapter.
   Later, unable to find the way back to the elevator, the player saved its spot, loaded an older
   save from the Factory entrance to see where the party had come in, then restored the current one:
   using savestates as a map.
+- **Sessions 32-33.** Ending session 32 with Marle and Robo at 0 MP, the player wrote itself a
+  note: "before the R Series boss, give Marle and Robo Ethers and heal". In session 33 it opened the
+  field menu by hand, gave Marle an Ether, then called `heal`: Crono and Robo back to full. The
+  `heal` tool only casts techs; the player bridged the gap with the menu itself.
 
 ## Gotchas
 
