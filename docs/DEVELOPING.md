@@ -116,12 +116,20 @@ Findings that cost time:
   ends on the line. Tested live from slot 5 (Ocean Palace Security Esplanade, "12 down keeping
   right" to (15,22)): the old code ended reading (16,22) and needed an extra leg; the fix lands on
   (15,22). `bin/route-check --walk` on slots 2-9 afterwards: 1 route changed, 0 walks failed.
-- Session 91, North Cape (Magus): two `press a` calls sent together; the first reached the fight-or-join
-  question (the state line said "choice box state 2?"), the second confirmed the highlighted "Yes".
-  The player then tried `state rewind`, which failed: "rewind is off" in RetroArch. Planned fix:
-  `play`'s guard also stops when a choice box opens, `press a` with a choice box open needs an explicit
-  confirm, and the server turns rewind on at start. `$0162` (choice state) is still unverified: a
-  read-only watch is logging it during the replayed scene.
+- Fixed 2026-12-16: dialogue choices and naming screens answered by queued presses (session 91: two
+  `press a` calls answered Magus's question "Yes"; two `play` scripts typed "AAgus"). `$0162` is the
+  choice state (1 drawing, 2 cursor live, 3 picked) and `$0163` the highlighted option from 1, both
+  read live during that scene. Now the state line says "CHOICE BOX OPEN, cursor on option N";
+  `play` stops when a choice opens mid-script; `press a` needs confirm_choice=True on a live choice;
+  and a `play` script that would press `a` into an already open naming screen, shop or choice is not
+  run. The guard notes ("Stopped early: ...") had never shown, because the reply's "STOP n" sits on its
+  own line; fixed. Tested live from the player's slot 3 (North Cape before the scene), slot 99
+  restored: the script stopped at the choice, a bare `a` and an `a` script were refused, down then a
+  confirmed "No", the next script stopped at the naming screen and the one after was refused; the
+  name stayed "Magus".
+- Rewind doesn't work here: with rewind on, "STATE rewind 3" is accepted and nothing moves back,
+  presumably because frames stepped while paused never fill the buffer. `state("rewind")` now says so
+  and points to checkpoint/rollback.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
