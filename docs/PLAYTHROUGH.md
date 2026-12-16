@@ -274,6 +274,13 @@ with the cost of each story chapter.
   beat Krawlie (500 HP) quickly, leaving Robo on 1 HP. Then out onto the 2300 AD map, heading for Keeper's
   Dome.
 
+- **Session 74: the Epoch.** In Keeper's Dome the walker stalled on the floor sparkles that hold
+  Belthasar's messages, so the player triggered each one by hand (step up, then left, then A) and read all
+  four. The emblem door opened onto the hangar, but looking at the time machine did nothing; the player
+  checked the guide, had Robo recognise the "Wings of Time", then tried to leave, which started the naming
+  scene. It kept the default name, Epoch, so the naming screen went right this time. The party now has
+  its own time machine.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
