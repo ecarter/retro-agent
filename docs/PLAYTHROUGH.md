@@ -171,6 +171,13 @@ with the cost of each story chapter.
   legs held, it found the vine at (9,38) (an earlier ledge it had taken for the vine wasn't one) and
   reached the Reptite Lair Entrance with Crono at Lv17.
 
+- **Session 51: Reptite Lair and Nizbel (boss).** Down the Evilweevil holes, past a Megasaur (Lightning)
+  and an ambush in the Commons, to Azala's Room. The player went back to the save point first, used a
+  Shelter for full HP and MP, and saved. Against Nizbel (4200 HP) it opened with Lightning to crack
+  its defense, had everyone attack, and healed after each electric discharge: 2902, 1769, 422, down.
+  Back to the Chief's Hut (story 0x7b to 0x7d) with Lucca back in Ayla's place. 229 turns, the
+  longest session yet, about $2.49 at API rates.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
