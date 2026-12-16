@@ -87,13 +87,19 @@ def look(scale: int = 2):
 
 
 @mcp.tool()
-def press(buttons: str, frames: int = 4, wait: int = 20, look: bool = True):
+def press(buttons: str, frames: int = 4, wait: int = 20, look: bool = True, confirm_choice: bool = False):
     """Press buttons together for some frames, let go, then run `wait` more frames (up to 3600); the game
     pauses after.
 
     buttons: one or more of a b x y l r start select up down left right, joined by "+" (e.g. "right+b").
     60 frames is one second. Walking one tile in Chrono Trigger takes about 16 frames held.
+    While a dialogue choice box is open, `a` picks the highlighted option and can't be undone, so it is
+    only pressed with confirm_choice=True (two quick `a` presses once answered Magus's question, session 91).
     """
+    if "a" in buttons.split("+") and not confirm_choice and ra.read(ct.CHOICE, 1)[0] == 2:
+        row = ra.read(ct.CHOICE_ROW, 1)[0]
+        return _with_frame(f"NOT PRESSED: a choice box is open with the cursor on option {row}. Move with up/down,"
+                           " then press a with confirm_choice=True to pick it.", look)
     frames = max(1, min(frames, MAX_FRAMES))
     wait = max(0, min(wait, 3600))
     first = min(wait, MAX_FRAMES - frames)  # press + run share one request's frame limit
@@ -180,19 +186,40 @@ def play(script: str, look: bool = True):
     script = _space_conditions(script)
     stops = [s for s in script.split(";") if s.strip().startswith("stop")]
     opens_menu = any(re.match(r"press\s+\d+\s+(\S*\+)?x(\+|\s)", s.strip()) for s in script.split(";"))
+    presses_a = any(re.match(r"press\s+\d+\s+(\S*\+)?a(\+|\s)", st.strip()) for st in script.split(";"))
+    if presses_a:
+        # a script started while a naming screen, shop or choice box is already up sends its `a` presses
+        # straight into it: two scripts sent together typed "AAgus" on Magus's naming screen (session 91)
+        bm, inb, menu_ = ra.read(ct.BATTLE_MENU, 1)[0], ra.read(ct.IN_BATTLE, 1)[0] & 1, ra.read(ct.MENU, 2)
+        special = bm != 0x80 and not inb and menu_ != b"\x01\x06"
+        if special or ra.read(ct.CHOICE, 1)[0] == 2:
+            what = "a choice box" if not special else "a naming screen, shop or menu"
+            return _with_frame(f"NOT RUN: {what} is open, and this script's `a` presses would go straight into it."
+                               " Use press for single, deliberate presses there (confirm_choice=True on a choice box;"
+                               " start accepts a name).", look)
     guard = len(stops) < 4 and not opens_menu and ra.read(ct.BATTLE_MENU, 1)[0] == 0x80
+    # a choice box opening mid-script would take the next queued `a` as its answer (session 91)
+    choice_guard = len(stops) + guard < 4 and ra.read(ct.CHOICE, 1)[0] != 2
     parts = _split_script(script)
     reply = ""
     ran = 0
     for i, part in enumerate(parts):
         if guard:
             part = part + [f"stop becomes {ct.BATTLE_MENU:x} != 128"]
+        if choice_guard:
+            part = part + [f"stop becomes {ct.CHOICE:x} == 2"]
         reply = ra.steps("; ".join(part))
+        hit = re.search(r"^STOP (\d+)", reply, re.M)   # which stop step ended it ("STOP 2" has its own line)
+        hit = int(hit.group(1)) if hit else 0
         m = re.match(r"\w+ (\d+)", reply)
         ran += int(m.group(1)) if m else 0
-        if guard and reply.startswith("STOPPED") and f"STOP {len(stops) + 1} " in reply + " ":
+        if guard and reply.startswith("STOPPED") and hit == len(stops) + 1:
             reply += ("\nStopped early: a naming screen, shop, menu or battle opened, and the rest of the script was"
                       " skipped. On a naming screen press start to accept the name; in a battle use fight.")
+        if choice_guard and reply.startswith("STOPPED") and hit == len(stops) + guard + 1:
+            row = ra.read(ct.CHOICE_ROW, 1)[0]
+            reply += (f"\nStopped early: a choice box opened (cursor on option {row}) and the rest of the script was"
+                      " skipped, so no queued press answered it. Move with up/down, then press a with confirm_choice=True.")
         if not reply.startswith("DONE"):
             if len(parts) > 1:
                 reply += f"\n(part {i + 1} of {len(parts)}, {ran} frames in all; the parts after it were not run)"
@@ -357,7 +384,12 @@ def read_memory(address: str, length: int = 16) -> str:
 @mcp.tool()
 def state(action: str, slot: int | None = None) -> str:
     """Savestates. action: save <slot> | load <slot> | checkpoint | rollback | rewind <seconds>.
-    checkpoint/rollback keep one state in memory: checkpoint before anything risky, rollback if it went wrong."""
+    checkpoint/rollback keep one state in memory: checkpoint before anything risky, rollback if it went wrong.
+    rewind does not work here: the game only runs in paused steps, which never fill RetroArch's rewind
+    buffer (checked live 2026-12-16: "rewind 3 seconds" was accepted and nothing moved back)."""
+    if action.strip().lower() == "rewind":
+        return ("rewind isn't available in this setup (frames run while paused never reach RetroArch's rewind"
+                " buffer). Use checkpoint before a risky step and rollback after it, or load a saved slot.")
     return ra.state(action, slot)
 
 
