@@ -94,6 +94,11 @@ with the cost of each story chapter.
   win came with Crono at 41/217 and Marle at 38/186. +600 G, story 0x40 to 0x42, and the party
   (Crono, Marle, Lucca) was back at the Proto Dome.
 
+- **Session 34: the End of Time.** After Robo's repair scene at the Proto Dome, the player took
+  the portal and reached a new era, the End of Time (story 0x42 to 0x48), saved in slot 2 and
+  headed down the stairs to find the old man. It went straight on with the party still low
+  (Crono 41/217, Marle 38/186) rather than healing first.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
