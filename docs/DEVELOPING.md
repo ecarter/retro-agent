@@ -116,6 +116,12 @@ Findings that cost time:
   ends on the line. Tested live from slot 5 (Ocean Palace Security Esplanade, "12 down keeping
   right" to (15,22)): the old code ended reading (16,22) and needed an extra leg; the fix lands on
   (15,22). `bin/route-check --walk` on slots 2-9 afterwards: 1 route changed, 0 walks failed.
+- Session 91, North Cape (Magus): two `press a` calls sent together; the first reached the fight-or-join
+  question (the state line said "choice box state 2?"), the second confirmed the highlighted "Yes".
+  The player then tried `state rewind`, which failed: "rewind is off" in RetroArch. Planned fix:
+  `play`'s guard also stops when a choice box opens, `press a` with a choice box open needs an explicit
+  confirm, and the server turns rewind on at start. `$0162` (choice state) is still unverified: a
+  read-only watch is logging it during the replayed scene.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss

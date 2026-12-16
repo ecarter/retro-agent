@@ -485,3 +485,8 @@ with the cost of each story chapter.
   limit and each player split the script and went on, but it is the commonest remaining tool error:
   about one session in fourteen. Fixed after session 83 (2026-12-16): `play` now splits a long script
   at step boundaries into several requests and stops at the first part that stops.
+- **The Magus choice, answered by a queued press (session 91).** At the North Cape the player meant to
+  decline Magus's challenge so he would join. It sent two `press a` calls in one message; the first
+  opened the fight-or-join question and the second confirmed the highlighted "Yes". `state rewind`
+  failed because rewind was off in RetroArch, so it reloaded the checkpoint it had saved beside the
+  sparkle and replayed the scene one box at a time.
