@@ -157,6 +157,11 @@ with the cost of each story chapter.
   the biggest pool so far), and took Crono, Ayla and Marle, leaving Lucca out, to chase the key
   through the Forest Maze (story 0x75 to 0x78).
 
+- **Session 49: the lesson carried over.** Stuck again past the first vine at the end of session 48,
+  the next session tried a tree-root bridge diagonally, the move from the developer's fix, and it
+  worked: across the gap to the east side of the Forest Maze (54,35), heading for the Shelter chest.
+  It applied the diagonal trick to a new spot without being told where.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
