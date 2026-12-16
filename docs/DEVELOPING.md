@@ -80,6 +80,10 @@ Findings that cost time:
   `route` only steps diagonally onto a stair or off 0x16/0x17, and (25,6) is a 0x18 wedge, (26,7) a
   0x02 stair. Players got stuck for two sessions behind it. Widening the rule needs a regression run
   (a corner slope 0x0C diagonal does not move).
+  Candidate rule, from the Forest Maze: a diagonal is allowed when the target tile is walkable and at
+  least one of the two orthogonal neighbours is a partial tile (shape not 0 or 1). With it the room's
+  exit becomes reachable (110 steps, 17 diagonal legs); session 50 walked that route by hand and the
+  legs it reported held (e.g. down+right x4 from (43,32)).
 - `fight` with `item` misses some items (session 38: Mid Tonic and Ether not found, Tonic and
   Mid Ether found). `_cycle_to` matches `$95E5 + $95E6` (row + scroll) to the item's index in
   `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
