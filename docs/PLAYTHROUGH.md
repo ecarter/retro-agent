@@ -240,6 +240,12 @@ with the cost of each story chapter.
   At the summit Ayla rejoined (story 0x8e to 0x93); on the swap screen the player kept Crono, Ayla and
   Robo, dropping Frog. Then it flew a Dactyl over the world map toward the Tyrano Lair.
 
+- **Session 68: Nizbel II (boss).** In the Tyrano Lair the party (Crono, Ayla, Robo) met Nizbel II, about
+  6500 HP by the player's reading. Same plan as the first Nizbel: Crono's Lightning lowered its defense,
+  Ayla hit hard right after, and the party healed after each electric discharge. It got close: Robo fell
+  at 260 HP left, Crono went down twice, and for a stretch Ayla stood alone, reviving Crono and giving him
+  an Ether so he could cast Lightning once more. Won with Crono 154, Ayla 155 and Robo on 1 HP.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
