@@ -143,6 +143,15 @@ Findings that cost time:
   press or until"): the 2026-12-16 splitter gives each `until` its own request, which left `checkpoint`
   alone in one. Planned fix: write bare hex values with letters as 0x...; never send a part without a
   run, press or until step (fold a lone checkpoint into the next part).
+- Session 98: `play` refused a world-map script while flying the Epoch ("NOT RUN: a naming screen, shop or
+  menu is open"). The 2026-12-16 guard calls a screen special when `$95D5` isn't 0x80 outside battle,
+  which also holds on the world map. A false refusal; the player used `press` instead. Planned fix:
+  never count the world map (locations 0x1F0-0x1F7) as a special screen.
+- Session 97 spent about 25 calls failing to land the Epoch south of Keeper's Dome; session 98 landed
+  at once with `a` over open ground (the shadow must be on flat land, not trees or mountains).
+  Sources disagree on the button (Caves of Narshe: X; another: B). Planned: put the working control
+  and the island layout (Keeper's Dome and Death Peak share an island due south of Arris Dome, Death
+  Peak to the north) in the guide.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
