@@ -132,5 +132,10 @@ with the cost of each story chapter.
   player along while a crane patrols overhead; when it catches the party it drops them into a robot
   fight in Robot Storage and sets them back. The walker plans as if the floor were still, so the
   player was caught three times in a row (each fight bigger: up to a Proto 3 and four Debuggers).
+- **The player read the repo (session 31).** Read-only tools are allowed by default in headless
+  sessions, so besides its notes the player could `Grep` the project and `Read` any file. Lost on the
+  way back to the Factory elevator, it searched the repo for "Factory|Crane|Elevator" and read this
+  journal for directions. Fixed after the session: the runner now denies `Grep`, `Glob` and `Read`
+  outside `runtime/notes.md` (the guide stays available through the `guide` tool).
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
