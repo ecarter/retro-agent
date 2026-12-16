@@ -71,7 +71,9 @@ with the cost of each story chapter.
 - **Session 29.** Robo found and repaired in the Proto Dome. At his naming screen the player said
   "This is the robot's naming screen. I'll accept the default name with start", and the name in
   memory reads "Robo": the `play` stop and the brief's naming rule did their job, where Frog got
-  "A og" in session 12.
+  "A og" in session 12. In session 30 Robo joined for good (story 0x3c): at the Gate door someone
+  had to stay behind, and the player left Lucca, as the guide suggests. The party is now Crono,
+  Robo and Marle.
 
 ## Gotchas
 
@@ -120,5 +122,8 @@ with the cost of each story chapter.
   race after a few `play` and `wait` calls in which the game never left the field. It noticed
   nothing at the time; the state lines in each reply (mode, location) showed the race never
   started. Worth checking the state, not the player's summary, before taking a claim as fact.
+- **A diagonal stair in the Proto Dome (session 30).** Leaving after Robo joined, the walker got
+  stuck at a diagonal staircase near (62,28). Not yet investigated; it may be another stair shape the
+  diagonal rule doesn't cover.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
