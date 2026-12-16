@@ -131,6 +131,15 @@ with the cost of each story chapter.
   the playthrough (going by its own messages) rather than spend MP on a third T Pole and Gnawer
   group.
 
+- **Sessions 42-43: Denadoro Mountains, Masa and Mune, Masamune (bosses).** Low on MP after Heckran,
+  the player ran from fights on the way up until it was surrounded and couldn't; a string of
+  ambushes on the Gauntlet took Crono to 45 HP and Marle to 0 MP before a Mid Ether and a heal at
+  the cave. It saved a checkpoint, then beat Masa and Mune one at a time (+400 G), and Masamune
+  (3600 HP) after they merged. The clever part: when Masamune's pose changed, the player guessed it
+  was charging its tornado and used Slash, and the game answered "Tornado Energy has been
+  neutralized"; it did the same on the next charge. Won with everyone standing (Marle at 37 HP),
+  +1500 G.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
