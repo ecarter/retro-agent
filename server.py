@@ -122,6 +122,9 @@ def _space_conditions(script: str) -> str:
     for step in script.split(";"):
         if re.match(r"\s*(stop|until)\b", step):
             step = re.sub(r"\s*(==|!=|<=|>=|<|>)\s*", r" \1 ", step)
+            # RetroArch reads a value as decimal or 0x hex: "1a" didn't parse (session 97). A bare value
+            # with hex letters can only mean hex, so give it the 0x.
+            step = re.sub(r"(==|!=|<=|>=|<|>) ([0-9]*[a-fA-F][0-9a-fA-F]*)\s*$", r"\1 0x\2", step)
         steps.append(step)
     return ";".join(steps)
 
@@ -132,26 +135,32 @@ MAX_STEPS = 32   # steps in one STEPS request
 def _split_script(script: str) -> list[list[str]]:
     """Cut a script into requests of at most MAX_FRAMES frames and MAX_STEPS steps, at step boundaries
     (a run or press longer than what is left is cut in two). Every part repeats the script's stop
-    steps, and keeps one step free for play's guard. An until step goes in a request of its own."""
+    steps, and keeps one step free for play's guard. An until step starts a request of its own, taking
+    any checkpoint waiting before it: RetroArch refuses a request with no run, press or until step
+    (a lone checkpoint part failed in session 97)."""
     steps = [s.strip() for s in script.split(";") if s.strip()]
     stops = [s for s in steps if s.startswith("stop")]
     room = MAX_STEPS - len(stops) - 1
     parts: list[list[str]] = []
     cur: list[str] = []
-    used = 0
+    used = 0      # frames RetroArch counts for this part
+    presses = 0   # press steps in this part
 
     def flush():
-        nonlocal cur, used
+        nonlocal cur, used, presses
         if cur:
             parts.append(cur)
-        cur, used = [], 0
+        cur, used, presses = [], 0, 0
 
     for step in steps:
         if step.startswith("stop"):
             continue
         if step.startswith("until"):
-            flush()
-            parts.append([step])
+            waiting = [] if used else cur   # checkpoints with no frames yet ride along with the until
+            if used:
+                flush()
+            parts.append(waiting + [step])
+            cur, used, presses = [], 0, 0
             continue
         m = re.fullmatch(r"(run|press\s+\d+\s+\S+)\s+(\d+)", step)
         if not m:   # checkpoint, or something RetroArch will judge itself
@@ -160,14 +169,23 @@ def _split_script(script: str) -> list[list[str]]:
             cur.append(step)
             continue
         head, n = m.group(1), int(m.group(2))
+        is_press = head.startswith("press")
         while n > 0:
-            if used >= MAX_FRAMES or len(cur) >= room:
+            # RetroArch counts one more frame for every press after a request's first (measured live:
+            # three 100-frame presses leave room for run 237, not 240), which broke a 540 split in session 99
+            extra = 1 if is_press and presses else 0
+            if used + extra >= MAX_FRAMES or len(cur) >= room:
                 flush()
-            take = min(n, MAX_FRAMES - used)
+                extra = 0
+            take = min(n, MAX_FRAMES - used - extra)
             cur.append(f"{head} {take}")
-            used += take
+            used += take + extra
+            presses += is_press
             n -= take
-    flush()
+    if cur and not used and parts:
+        parts[-1].extend(cur)   # trailing checkpoints join the last part
+    else:
+        flush()
     return [part + stops for part in parts] or [stops]
 
 
@@ -178,7 +196,8 @@ def play(script: str, look: bool = True):
     (a long run or press is cut in two); its stop conditions apply to every part, and the script ends
     at the first part that stops. Steps:
     "run <frames>", "press 1 <buttons> <frames>", "until <addr> <op> <value>" (op: == != < > <= >=,
-    addr is a hex WRAM offset), "checkpoint", and up to four "stop <condition>" that end it early.
+    addr is a hex WRAM offset; the value is decimal unless written 0x.., and a bare value with hex letters
+    such as 1a is read as hex), "checkpoint", and up to four "stop <condition>" that end it early.
     Example: "press 1 down 16; press 1 down 16; press 1 a 4; run 30".
     Unless the script presses x itself, it also stops when a naming screen, shop, menu or battle opens,
     so that queued `a` presses don't type letters into a name, buy things or pick battle commands.
@@ -191,7 +210,9 @@ def play(script: str, look: bool = True):
         # a script started while a naming screen, shop or choice box is already up sends its `a` presses
         # straight into it: two scripts sent together typed "AAgus" on Magus's naming screen (session 91)
         bm, inb, menu_ = ra.read(ct.BATTLE_MENU, 1)[0], ra.read(ct.IN_BATTLE, 1)[0] & 1, ra.read(ct.MENU, 2)
-        special = bm != 0x80 and not inb and menu_ != b"\x01\x06"
+        loc = int.from_bytes(ra.read(ct.LOCATION, 2), "little") & 0x1FF
+        # the world map also reads $95D5 != 0x80 (a flying-Epoch script was refused, session 98)
+        special = bm != 0x80 and not inb and menu_ != b"\x01\x06" and not 0x1F0 <= loc <= 0x1F7
         if special or ra.read(ct.CHOICE, 1)[0] == 2:
             what = "a choice box" if not special else "a naming screen, shop or menu"
             return _with_frame(f"NOT RUN: {what} is open, and this script's `a` presses would go straight into it."
