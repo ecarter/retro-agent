@@ -74,6 +74,9 @@ with the cost of each story chapter.
   "A og" in session 12. In session 30 Robo joined for good (story 0x3c): at the Gate door someone
   had to stay behind, and the player left Lucca, as the guide suggests. The party is now Crono,
   Robo and Marle.
+- **Session 31.** The Factory Ruins crane puzzle: at the balcony the player entered the two codes
+  from the guide (X A, then B B). The first visibly lifted a barrel; the player reports both worked
+  and the barrels moved out of the way. The first puzzle solved straight from the extended guide.
 
 ## Gotchas
 
