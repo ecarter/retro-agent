@@ -88,6 +88,12 @@ with the cost of each story chapter.
   typing the lock code X, A, B, Y from the guide, and pulled the switch: power restored to the
   Factory (story 0x3c to 0x3f). 131 tool calls, no errors, party at full HP for the R Series.
 
+- **Session 34: R Series (boss).** Robo's old friends, six robots, attacked with Robo pulled out
+  of the party. With only Crono and Marle, the player opened with Cyclone and had Marle pick off
+  the weakest. Four robots were down without a scratch, then the last ones hit back hard: the win
+  came with Crono at 41/217 and Marle at 38/186. +600 G, story 0x40 to 0x42, and the party was
+  back at the Proto Dome to repair Robo.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
