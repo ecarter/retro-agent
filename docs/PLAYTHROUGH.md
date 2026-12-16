@@ -115,7 +115,7 @@ with the cost of each story chapter.
 - **Session 38: Heckran (boss).** Heckran (2100 HP) punishes attacks with a counter while it is
   curled up. The player saved a checkpoint, attacked with magic only, and whenever Heckran curled
   up it stopped attacking and spent those turns on Aura, Tonics and Ethers instead. One counter
-  still knocked Crono out; Marle revived him. Heckran went 2100 to 1194 to 799 to 402 to 3 and
+  still knocked Crono out; Marle revived him. Heckran went 2100 to 1591, 1194, 799, 402, 3 and
   down: +1500 G. The battle item lookup failed twice during this fight (see Gotchas).
 
 ## Gotchas
