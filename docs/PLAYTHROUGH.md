@@ -436,4 +436,5 @@ with the cost of each story chapter.
   540 frames, and `play` sends the script as one request. Session 81's "press 1 down 60; run 10; press
   1 up 100; run 400" came to 570 and was refused with "STEPS ERROR step 4". The docstring states the
   limit and each player split the script and went on, but it is the commonest remaining tool error:
-  about one session in fourteen. `play` could split at step boundaries itself, stopping at a "stop".
+  about one session in fourteen. Fixed after session 83 (2026-12-16): `play` now splits a long script
+  at step boundaries into several requests and stops at the first part that stops.
