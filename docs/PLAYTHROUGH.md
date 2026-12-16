@@ -343,6 +343,16 @@ with the cost of each story chapter.
   through them with minute-long `play` scripts that the new splitting sends as up to seven requests.
   When control came back in the Last Village, the party was Frog and Lucca: Crono is gone from it.
 
+- **Sessions 88-91: the Blackbird, the Golem Boss and Dalton Plus (boss).** With Crono gone the party
+  became Frog, Ayla and Marle, and Dalton locked them in the Blackbird with no gear and no gold
+  (chapter 22, story 0xcf). Following the guide, the player went up the cell ladder and back down so
+  the air duct appeared, crawled through the ducts, and room by room took back Frog's gear, Ayla's,
+  the items, Marle's (Armory 3) and finally all 46,508 G from the Treasury, reversing the conveyor
+  belts with their wall panels on the way. On the wing it beat the tech-locking turrets with plain
+  attacks, then simply waited when it reached the Golem Boss: the guide says it is afraid of heights,
+  and it left without a fight. Dalton Plus came next, aboard the Epoch. His Iron Orb halved the
+  party's HP and Frog went down, but Ayla and Marle finished him (2800 HP, +2000 G).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
