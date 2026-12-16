@@ -99,6 +99,11 @@ with the cost of each story chapter.
   headed down the stairs to find the old man. It went straight on with the party still low
   (Crono 41/217, Marle 38/186) rather than healing first.
 
+- **Session 36: hunting for Spekkio's lap counter.** After session 35's laps kept getting "No
+  cheating!", the player started session 36 by reading raw RAM with `read_memory` while walking
+  the laps, looking for the counter the game keeps, so it could see which part of the lap failed
+  to register. The first time it reached for memory reads to debug a puzzle.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
