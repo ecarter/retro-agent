@@ -275,7 +275,14 @@ setting.
     appears there and gives 3 of each item.
 79. Go south to the Forest Maze (0x119/0x11A). Ayla confronts Kino at the entrance. Follow the footprints
     southwest through the maze (chests: Mid Tonic, Revive, Shelter, Heal, Mid Ether). Exit at the
-    southwest cave to Reptite Lair Entrance (0x11B).
+    southwest cave to Reptite Lair Entrance (0x11B). The way down is by VINES you climb down (the
+    route finder may not see them; walk onto the vine and hold down). Route [1 src, Thonky]: east past
+    Kino, chest to the south (Mid Tonic); east and climb DOWN THE VINE, southwest to a chest
+    (Revive); east, then south as far as you can go (Shelter); east from it up a ramp, north along
+    the east wall then south; where the path splits go west on the southern path (Mid Tonic), back
+    to the nearest split and north; around the north edge counterclockwise to a chest (Heal); east
+    and climb down a SECOND VINE; east to a chest under a ramp (Mid Ether); then west until you see
+    that vine and go south from there to the exit.
 80. Reptite Lair: Evilweevils dig holes; any hole works to move on, some lead to extra chests (Full
     Tonic, Ruby Vest, Full Ether). In the big Reptite room do not walk up to the standing Reptites (they
     call a Megasaur); take chests from the side or behind (Full Ether, Rock Helm). Continue north past
