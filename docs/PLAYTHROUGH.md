@@ -191,3 +191,8 @@ with the cost of each story chapter.
   alcove stopped a leftward walk, so the lap skipped the left corner. The player
   switched to plain directions that slide along the walls, with a step around the alcove. Walls
   hugged by hand are what this puzzle needs; a "follow the wall" walker mode would make it one call.
+- **`fight` can't find some battle items (session 38).** Against Heckran, `fight` with
+  `item` "Mid Tonic" and "Ether" answered "could not find ... in the item list" though
+  `battle_status` listed Mid Tonic x6 and Ether x3; "Tonic" and "Mid Ether" worked. The player
+  fell back to `press`/`play` in the item menu, noticed the list had scrolled to a blank row, and
+  fixed it by hand. The tool looks for an item by row plus scroll; the cause is not checked yet.
