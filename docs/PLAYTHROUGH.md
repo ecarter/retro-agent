@@ -47,7 +47,9 @@ with the cost of each story chapter.
 - **Session 26.** The first party wipe: the Guardian (1200 HP) was down to 93 when the player kept
   hitting it after its Bits came back, and the counterattack killed everyone. The player rolled back
   to the checkpoint it had set at the chamber door and planned to switch to the Bits the moment they
-  return, which is what the guide says.
+  return, which is what the guide says. On the second try it did exactly that (the Bits came back
+  with the Guardian at 216) and won: the third boss through `fight`, and the first won after a
+  rollback.
 
 ## Gotchas
 
