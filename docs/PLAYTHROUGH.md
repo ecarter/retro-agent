@@ -173,3 +173,8 @@ with the cost of each story chapter.
   diagonal step, and the walker would not take the party through it. The player tried other
   angles by hand (`walk_to`, `press`) and got in after a few tries. Same family as the Proto Dome
   diagonal stair: the walker only steps diagonally off stairs of shape 0x16/0x17.
+- **Spekkio's laps (session 35).** Spekkio wants three clockwise laps that hug the walls, starting
+  at the door. The first set didn't count: `walk_to` takes the shortest path, so the laps cut
+  corners, and the door alcove stopped a leftward walk and skipped the left corner. The player
+  switched to plain directions that slide along the walls, with a step around the alcove. Walls
+  hugged by hand are what this puzzle needs; a "follow the wall" walker mode would make it one call.
