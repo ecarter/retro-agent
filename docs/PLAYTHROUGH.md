@@ -426,3 +426,8 @@ with the cost of each story chapter.
   and the left of the ramp did nothing, and the walker looped on the left side of the ship. The player
   reloaded the save it made right after naming, walked below the sleeping Nu by hand, and found that
   walking up the ramp from the side boards it. The time gauge then opened as expected.
+- **`play` scripts over 540 frames (sessions 6, 10, 12, 27, 39, 81).** The STEPS request runs at most
+  540 frames, and `play` sends the script as one request. Session 81's "press 1 down 60; run 10; press
+  1 up 100; run 400" came to 570 and was refused with "STEPS ERROR step 4". The docstring states the
+  limit and each player split the script and went on, but it is the commonest remaining tool error:
+  about one session in fourteen. `play` could split at step boundaries itself, stopping at a "stop".
