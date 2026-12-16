@@ -62,6 +62,8 @@ with the cost of each story chapter.
   "...this can't be the way the world ends..."). This is where the game's real goal appears.
   On the way back `heal` worked with a second healer for the first time: Marle's Aura, four casts,
   Crono 63 to 174 and the whole party full for 4 MP (it had only been tried with Frog's Slurp).
+- **Session 29.** The jet bike race against Johnny in Lab 32, the first real-time minigame of the
+  run: the player started it and mostly let the race run (six `wait` calls), and won.
 
 ## Gotchas
 
