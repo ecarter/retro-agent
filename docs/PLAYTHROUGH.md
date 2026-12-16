@@ -178,6 +178,12 @@ with the cost of each story chapter.
   Back to the Chief's Hut (story 0x7b to 0x7d) with Lucca back in Ayla's place. 229 turns, the
   longest session yet, about $2.49 at API rates.
 
+- **Session 52: the Masamune, and Frog for good.** Through the Mystic Mountain gate to the End of Time,
+  to Melchior, who repaired the Masamune with Lucca's help (story 0x81). At the End of Time the 600 AD
+  pillar didn't prompt until the player stepped off and back on. In Frog's Burrow the sword set off
+  the Cyrus flashbacks, and Frog joined for good (story 0x84), still named "Frog" from the rename written
+  into memory after the "A og" naming accident. Next: Spekkio for Frog's Water magic.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
