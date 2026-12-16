@@ -404,7 +404,9 @@ with the cost of each story chapter.
 - **`fight` saw no items at all (session 58).** Against Flea, `fight` with `item` "Heal" answered "no item
   'Heal'; items: none" though the party had Heals (it used them by hand to wake sleepers). The battle
   item list read empty, a different failure from session 38's lookup misses. The player worked the item
-  menu by hand, including a Revive for Robo.
+  menu by hand, including a Revive for Robo. Both turned out to be one cause plus a second: the battle
+  list keeps a blank row for each empty bag slot, and the reader stopped at the first blank; the cursor
+  search also gave up after a single missed tap. Fixed and tested live after session 79 (2026-12-16).
 - **Magus's barrier changed mid-cast (session 63).** Magus is hurt only by the element his current
   barrier allows. Frog cast Water on the barrier he'd read, but it had changed before the spell landed,
   so the Water healed Magus (6149 to 6285). The player resolved to read the barrier message right
