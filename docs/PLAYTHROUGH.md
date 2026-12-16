@@ -300,3 +300,9 @@ with the cost of each story chapter.
   diagonal from (25,7) up-right onto the ledge above it, across a 0x18 wedge and a 0x02 stair the
   route finder won't cut. Two presses of up+right did it. The exact moves went into the guide and
   the notes; widening the walker's diagonal rule is an open issue.
+- **Slash's second form, twice (sessions 55-56).** Both times the player beat fight 1 (holding it near
+  death to heal first) and lost fight 2, once from 5200 to about 2000 HP, then rolled back to its save
+  before the throne room. Session 56 topped up MP with Mid Ethers, tested Lucca's Fire (weaker than
+  plain hits, about 210 from Crono) and healed with Frog's Slurp, but healing couldn't keep up. The
+  guide says keep using X Strike and keep HP above 170; the player's note for session 57 is to bring
+  Marle or Robo instead of Lucca for a second healer. The party is around Lv18.
