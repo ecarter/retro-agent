@@ -90,5 +90,9 @@ with the cost of each story chapter.
   down. The ground there probably slopes in a way the walker doesn't model. The player worked around
   it by hand. Not yet investigated: the room can't be read during the many fights there, and the
   party has moved on.
+- **A moving target (session 26).** The Arris Dome rat that knows the password runs along the
+  rafters. The walker plans to a fixed tile, so by the time it arrives the rat has moved; the player
+  chased it across two rooms for the last 30 or so actions and the session ended with it still loose
+  (16 `room_map` calls). The notes now record the rat's route for the next session.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
