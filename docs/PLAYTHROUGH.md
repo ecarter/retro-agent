@@ -57,6 +57,9 @@ with the cost of each story chapter.
   a little slower than a running Crono, timed its runs from the loop's start, and noticed that
   pressing `a` while running slowed it down. Holding the direction alone and pressing `a` only when
   beside the rat caught it, about 80 actions after the chase began in session 26.
+- **Session 28.** With the rat's password the party crossed the infested rooms to Arris Dome's
+  Command Central and watched the computer's recording of the Day of Lavos in 1999 AD (Marle:
+  "...this can't be the way the world ends..."). This is where the game's real goal appears.
 
 ## Gotchas
 
