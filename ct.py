@@ -41,8 +41,11 @@ IN_BATTLE = 0x0117      # bit 0 set for the whole fight
 BATTLE_STATS = 0x5E00   # + slot * 0x80: +0x30 HP, +0x32 max HP, +0x34 MP; slots 0-2 party, 3-10 enemies
 ENEMY_IDS = 0xAF02      # + n, 0xFF = gone (the field HP at $2603 only updates when the fight ends)
 
+# a dialogue choice box. LIVE (2026-12-16, Magus at the North Cape, a read-only watch during session 91):
+# $0162 1 while the question is drawn, 2 with the cursor live, 3 just after the pick, then 0;
+# $0163 the highlighted option while it is 2, counted from 1 (1 -> 2 when the player moved to "No")
+CHOICE, CHOICE_ROW = 0x0162, 0x0163
 # from sources, not yet matched live
-CHOICE = 0x0162         # 0 none, 1 requested, 2 cursor live, 3 confirmed
 FACING = {0: "up", 1: "down", 2: "left", 3: "right"}
 
 
@@ -77,7 +80,7 @@ def read_state(ra: RetroArch) -> dict:
     gold = ra.read(GOLD, 3)
     story = ra.read(STORY, 4)
     battle_menu = ra.read(BATTLE_MENU, 1)[0]
-    choice = ra.read(CHOICE, 1)[0]
+    choice, choice_row = ra.read(CHOICE, 2)
 
     loc = _u16(lo) & 0x1FF
     in_battle = battle_menu != 0x80 and bool(flags[IN_BATTLE - 0x0117] & 1)
@@ -102,6 +105,7 @@ def read_state(ra: RetroArch) -> dict:
         "textbox": flags[TEXTBOX - 0x0117],
         "menu_open": menu == b"\x01\x06",
         "choice_box": choice,
+        "choice_row": choice_row if choice == 2 else None,
         "in_battle": in_battle,
         "special_screen": special,
         # logged every read, so the battle fields can be checked even if in_battle is wrong
@@ -142,7 +146,8 @@ def summary(s: dict, battle_detail: bool = True) -> str:
         f"location: {s['location']} (id {s['location_id']:#05x})"
         + ("" if world else f", tile {s['tile'][0]},{s['tile'][1]}, facing {s['facing']}"),
         f"textbox: {TEXTBOX_WORDS.get(tb, 'opening' if tb < 6 else 'closing/turning page')} ({tb})"
-        + (f", choice box state {s['choice_box']}?" if s["choice_box"] else ""),
+        + (f"; CHOICE BOX OPEN, cursor on option {s['choice_row']} (up/down to move, press a with confirm_choice=True to pick)"
+           if s["choice_box"] == 2 else ""),
         "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"]),
         f"gold: {s['gold']}  story: {'time travel' if s['story'] is None else hex(s['story'])}",
     ]
