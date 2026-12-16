@@ -254,6 +254,12 @@ with the cost of each story chapter.
   took it from 10500 to 0 over two countdowns. Party Lv25/25/24 after. The player ran well past its 90
   actions to finish the fight (222 turns, about $2.84 at API rates).
 
+- **Session 70: Lavos falls, and a new era (12,000 BC).** After the Tyrano fight the scene ran long,
+  with Lavos crashing down and the party leaving the lair on Dactyls. The player kept pressing through it
+  in batches of A presses with one-minute waits. Story 0x98 to 0x99. It healed up, walked to the new Gate
+  in the crater and went through to 12,000 BC (story 0x9f), the game's sixth era after 1000 AD, 600 AD,
+  2300 AD, the End of Time and 65,000,000 BC.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
