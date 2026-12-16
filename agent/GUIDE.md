@@ -135,7 +135,11 @@ walkthrough; everything else agrees in at least two. Naming screens: accept the 
 41. Computer room: it gives crane codes 00 = X A and 01 = B B. In the next room exit southwest to
     the balcony: step forward, at the tone press X A; step forward again, press B B. Barrels move.
 42. Follow the cleared path to a room with a chest (Bolt Sword) and a computer: it gives the lock
-    code X A B Y. That is all you need from the Factory Area. Go back to the elevator.
+    code X A B Y. That is all you need from the Factory Area. Go back to the elevator: it is in the
+    Factory Ruins Entrance, through the Factory Ruins Crane Room's top-right exit, where you first
+    came in (around tile 46,8). The way there runs along the conveyor belts, so wait in a safe spot
+    until a patrol robot has passed before you cross (seen in this run: the crane caught the party
+    four times on these belts).
 43. Lab Area (down): beat the monsters to wake the computer, check it, go down the hatch. In the
     room with the Titan Vest and Hammer Arm (for Robo), check the computer (lasers off, then a
     fight). The elevator asks up (save point) or down: go down.
