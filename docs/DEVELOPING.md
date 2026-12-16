@@ -88,6 +88,8 @@ Findings that cost time:
   least one of the two orthogonal neighbours is a partial tile (shape not 0 or 1). With it the room's
   exit becomes reachable (110 steps, 17 diagonal legs); session 50 walked that route by hand and the
   legs it reported held (e.g. down+right x4 from (43,32)).
+  Session 72: the Proto Dome's diagonal stairs (2300 AD) stopped the route again; the player retried
+  from where it stopped.
 - `fight` with `item` misses some items (session 38: Mid Tonic and Ether not found, Tonic and
   Mid Ether found). `_cycle_to` matches `$95E5 + $95E6` (row + scroll) to the item's index in
   `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
