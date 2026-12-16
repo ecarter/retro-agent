@@ -210,6 +210,12 @@ with the cost of each story chapter.
   (about 380 a hit for 2 MP each) carried the rematch while Robo woke and healed Frog from Flea's
   sleep: 3032, 2287, 1161, down. +1000 G, Crono Lv19, Robo at 1 HP at the end.
 
+- **Sessions 60-61: mapping trapdoors with checkpoints.** The Chamber of Pits in Magus's castle dropped
+  the party into the dungeon twice in session 60 (chests there: Lapis, Mid Ether, Shelter, Barrier).
+  Session 61 mapped the floor instead of guessing: save a checkpoint, step forward one tile, and roll
+  back when the floor gave way. Column 60 held, and the party reached the Upper Battlements without
+  falling again.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
