@@ -130,6 +130,9 @@ Findings that cost time:
 - Rewind doesn't work here: with rewind on, "STATE rewind 3" is accepted and nothing moves back,
   presumably because frames stepped while paused never fill the buffer. `state("rewind")` now says so
   and points to checkpoint/rollback.
+- Session 95: `play` failed with "cannot identify image file .../006803.png". The screenshot wait treats
+  the file as done once its size holds still for 50 ms, which a 0-byte or paused write can pass. Once
+  in 95 sessions. Planned fix: wait until the PNG ends with its IEND chunk.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
