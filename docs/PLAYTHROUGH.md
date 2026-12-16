@@ -291,6 +291,15 @@ with the cost of each story chapter.
   water, then the Blue Beast, then the Imp, and won (+2600 G). The guide says to kill the Beasts first;
   the order between them mattered more than it says.
 
+- **Sessions 77-80: Mt. Woe and Giga Gaia (boss), first try.** Sessions 77-79 climbed Mt. Woe chain by
+  chain (Western Face, Lower and Upper Eastern Face, Summit), with a Rubble that blocks techs on the way,
+  and Crono and Ayla reached Lv27. Session 80 was the first on the fixed `fight` tool (items, and the
+  element check, merged after session 79). Before the boss the player used an Ether on Crono and put
+  the Lode Vest on him (defense 105 to 144). It took both hands down first, as the guide says, used a
+  Lapis when the first hit landed hard, and kept the party near full while it worked the Head from 9500
+  down. Won first try, +3000 G. Of 48 `fight` calls, 47 did what was asked and the last refused a
+  target that had already died; no item lookups failed.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
