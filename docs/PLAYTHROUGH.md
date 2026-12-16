@@ -104,7 +104,9 @@ with the cost of each story chapter.
   the laps, looking for the counter the game keeps, so it could see which part of the lap failed
   to register. (Session 27 also used `read_memory` heavily, 26 calls.) It found them: a flag
   per corner, and a lap counter at RAM offset 0x10212 that went to 2 after the first lap the
-  player walked corner by corner, checking each flag as it went.
+  player walked corner by corner, checking each flag as it went. Reading the room's event script
+  next, it found that its `walk_to` routes cut inside the room and skipped the west trigger;
+  holding the direction into the wall (the tip added to the guide after session 35) hit all four.
 
 ## Gotchas
 
