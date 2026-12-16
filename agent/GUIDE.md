@@ -353,9 +353,10 @@ setting.
     defense), then cast the matching element (Lucca Fire, Frog Water, Crono Lightning; Robo hits for
     Shadow). A wrong element heals him [1 src]. No matching spell: attack physically to make him switch.
     With these tools the barrier can change between reading it and the spell landing (any hit by anyone
-    in between changes it): a spell cast on a stale reading healed him twice in sessions 63-64. Safe
-    default in phase 1: physical attacks and X Strike only, which never heal him; cast an element only
-    when the barrier message appeared on the very turn you act and no one else acted since.
+    in between changes it): a spell cast on a stale reading healed him twice in sessions 63-64.
+    Physical attacks never heal him but are weak here (X Strike about 104 at Lv20, session 64), so
+    magic is needed: cast only when the barrier message appeared on the very turn you act and no one
+    else acted since, or read the current barrier another way first.
     Keep HP above 150. Phase 2 (about 3000 damage in): the barrier stops changing and he readies Dark
     Matter (250+ to everyone). Heal everyone above about 300 immediately, keep one healer free each turn
     (Heal Beam or Frog's Heal), and use your strongest techs (X Strike, Fire Sword).
