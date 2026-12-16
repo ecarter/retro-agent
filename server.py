@@ -110,6 +110,16 @@ def wait(frames: int = 60, look: bool = True):
     return _with_frame(ra.run(max(1, min(frames, 3600))), look)
 
 
+def _space_conditions(script: str) -> str:
+    """RetroArch wants "stop b00 == 1"; accept "stop b00==1" too by spacing the operator in stop/until steps."""
+    steps = []
+    for step in script.split(";"):
+        if re.match(r"\s*(stop|until)\b", step):
+            step = re.sub(r"\s*(==|!=|<=|>=|<|>)\s*", r" \1 ", step)
+        steps.append(step)
+    return ";".join(steps)
+
+
 @mcp.tool()
 def play(script: str, look: bool = True):
     """Run a STEPS script in one request, up to 32 steps separated by ";", then pause. All its run and
@@ -120,6 +130,7 @@ def play(script: str, look: bool = True):
     Unless the script presses x itself, it also stops when a naming screen, shop, menu or battle opens,
     so that queued `a` presses don't type letters into a name, buy things or pick battle commands.
     """
+    script = _space_conditions(script)
     stops = [s for s in script.split(";") if s.strip().startswith("stop")]
     opens_menu = any(re.match(r"press\s+\d+\s+(\S*\+)?x(\+|\s)", s.strip()) for s in script.split(";"))
     guard = len(stops) < 4 and not opens_menu and ra.read(ct.BATTLE_MENU, 1)[0] == 0x80
