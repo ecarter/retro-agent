@@ -285,8 +285,8 @@ setting.
     that vine and go south from there to the exit.
     Checked live in Forest Maze 0x11A: from the Revive pocket, `walk_to(25,7)`, then
     `press("up+right", frames=24)` twice: the route finder misses this diagonal, the game allows it.
-    That lands on a ledge at (27-28,5-6); the vine is column x=28, rows 7-9. Press down five times
-    (16 frames each) to (28,13) on the lower level; from there the route finder works again.
+    That lands on a ledge at (27-28,5-6); the vine is column x=28, rows 7-9. Press down about seven
+    times (16 frames each) to (28,13) on the lower level; from there the route finder works again.
 80. Reptite Lair: Evilweevils dig holes; any hole works to move on, some lead to extra chests (Full
     Tonic, Ruby Vest, Full Ether). In the big Reptite room do not walk up to the standing Reptites (they
     call a Megasaur); take chests from the side or behind (Full Ether, Rock Helm). Continue north past
