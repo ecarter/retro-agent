@@ -202,6 +202,14 @@ with the cost of each story chapter.
   Robo were knocked out by the end and came back at 1 HP, Frog at 59. +1500 G. The player chose the
   swap itself, in the notes it left after the second loss.
 
+- **Session 58: Flea, second try (boss), after an equipment check.** It finished the fake "Flea?" with
+  Crono as the guide says, which drained his MP to 0, then lost the real Flea (4120 HP) with Robo down
+  and the others low. Before retrying it audited everyone's gear, noticed Frog's defense was far below
+  the others', and found him still in the Bronze Helm and Bronze Mail he joined with in session 52,
+  probably through both Slash losses too. With Frog in Iron gear and Crono's MP restored, X Strike
+  (about 380 a hit for 2 MP each) carried the rematch while Robo woke and healed Frog from Flea's
+  sleep: 3032, 2287, 1161, down. +1000 G, Crono Lv19, Robo at 1 HP at the end.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
