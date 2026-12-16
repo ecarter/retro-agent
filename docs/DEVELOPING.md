@@ -87,6 +87,8 @@ Findings that cost time:
 - `fight` with `item` misses some items (session 38: Mid Tonic and Ether not found, Tonic and
   Mid Ether found). `_cycle_to` matches `$95E5 + $95E6` (row + scroll) to the item's index in
   `$1580`; the battle list may have two columns or skip used-up rows. Needs a live check.
+  Session 58 (vs Flea): the list read as empty ("items: none") while the bag had Heals, so `$1580`
+  may not be filled until the item menu is first opened in a fight, or moves in some battles.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - Battles have not been tested on a boss, or with double and triple techs.
