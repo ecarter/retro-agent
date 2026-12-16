@@ -222,6 +222,12 @@ with the cost of each story chapter.
   switches in his room in turn; each opened a pit, and the last one dropped him (story 0x88 to 0x89).
   Then a Shelter at the real save point for full HP and MP, and down the Grand Stairway to Magus.
 
+- **Session 64: reading Magus's barrier from memory.** After two attempts lost to spells landing on a
+  changed barrier, and a physical-only try where X Strike did only about 104, the player went into
+  memory: four bytes at `$5FEC` in Magus's battle data, one per element, with 0x03 marking the open
+  one. Read right before each cast, Lightning matched and hit for 229, twice in a row. It's the second
+  time a player found game state in RAM that the tools didn't expose (Spekkio's lap counter was first).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
