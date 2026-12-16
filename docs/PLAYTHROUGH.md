@@ -162,6 +162,15 @@ with the cost of each story chapter.
   worked: across the gap to the east side of the Forest Maze (54,35), heading for the Shelter chest.
   It applied the diagonal trick to a new spot without being told where.
 
+- **Session 50: out of the Forest Maze, by a route read from the map.** Five sessions (46-50) in one
+  room. Reading the room's collision planes (memory reads only, while session 50 played) showed the
+  exit and the real second vine (x=9, rows 40-41) sit in a plane-2 area reached from the east side,
+  that the lower area session 50 was searching is cut off by a cliff line of 0x04 tiles, and that
+  the only routes need diagonal steps across stair and wedge corners. The route went into the notes
+  marked unverified; session 50 re-read its notes mid-session, found it, and walked it: the diagonal
+  legs held, it found the vine at (9,38) (an earlier ledge it had taken for the vine wasn't one) and
+  reached the Reptite Lair Entrance with Crono at Lv17.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
