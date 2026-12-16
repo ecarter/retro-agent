@@ -125,5 +125,9 @@ with the cost of each story chapter.
 - **A diagonal stair in the Proto Dome (session 30).** Leaving after Robo joined, the walker got
   stuck at a diagonal staircase near (62,28). Not yet investigated; it may be another stair shape the
   diagonal rule doesn't cover.
+- **The Factory crane (session 30).** In the Factory Ruins crane room the conveyor belts carry the
+  player along while a crane patrols overhead; when it catches the party it drops them into a robot
+  fight in Robot Storage and sets them back. The walker plans as if the floor were still, so the
+  player was caught three times in a row (each fight bigger: up to a Proto 3 and four Debuggers).
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
