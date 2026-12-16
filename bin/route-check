@@ -1,0 +1,77 @@
+#!/usr/bin/env python3 -I
+"""Regression check for the walker's route rules. For each savestate slot it loads the slot, reads
+the room, and routes from the leader to every exit with the narrow diagonal rule (before 2026-12-16)
+and the wide one, then prints where they differ. With --walk it also walks each route that changed
+and reports whether the leader got there, reloading the slot after each walk.
+
+It changes the game: it saves the current state to slot 99 first and loads it back at the end. Run it
+only between batches (it refuses while bin/agent is running).
+Usage: bin/route-check [--walk] [slot ...]   (default: the player's slots 2-9)"""
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import nav  # noqa: E402
+from retroarch import RetroArch  # noqa: E402
+
+SCRATCH = 99
+
+
+def diagonals(start, path):
+    cur, n = start, 0
+    for x, y, _ in path:
+        n += bool(x - cur[0] and y - cur[1])
+        cur = (x, y)
+    return n
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    walk = "--walk" in args
+    slots = [int(a) for a in args if a.isdigit()] or list(range(2, 10))
+    if subprocess.run(["pgrep", "-f", "bin/agent"], capture_output=True).stdout.strip():
+        print("a bin/agent batch is running: run this between batches", file=sys.stderr)
+        return 1
+    ra = RetroArch()
+    ra.state("save", SCRATCH)
+    changed = failed = 0
+    try:
+        for slot in slots:
+            ra.state("load", slot)
+            if not nav.settle(ra):
+                print(f"slot {slot}: not in the field, skipped")
+                continue
+            room = nav.Room(ra)
+            name = nav.ct._names("locations").get(room.loc, hex(room.loc))
+            print(f"slot {slot}: {name} (0x{room.loc:03x}) at {room.tile}, plane {room.plane}")
+            for i, e in enumerate(nav.exits(room.loc)):
+                goal = set(e.tiles)
+                old = room.route(goal, avoid_people=False, wide=False)
+                new = room.route(goal, avoid_people=False, wide=True)
+                fmt = lambda p: f"{len(p)} steps, {diagonals(room.tile, p)} diagonal" if p else "no route"
+                if (old is None) == (new is None) and (not old or len(old) == len(new)):
+                    print(f"  exit {i} to {e.dest_name}: same ({fmt(new)})")
+                    continue
+                changed += 1
+                print(f"  exit {i} to {e.dest_name}: narrow {fmt(old)}; wide {fmt(new)}")
+                print(f"    wide route: {nav.describe(nav.legs(room.tile, new))}")
+                if walk and new:
+                    ok, log = nav.walk(ra, goal)
+                    print(f"    walked: {'arrived' if ok else 'FAILED'}")
+                    for line in log:
+                        print(f"      {line}")
+                    failed += not ok
+                    ra.state("load", slot)
+                    nav.settle(ra)
+                    room = nav.Room(ra)
+    finally:
+        ra.state("load", SCRATCH)
+    print(f"\n{changed} routes changed" + (f", {failed} walks failed" if walk else ""))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
