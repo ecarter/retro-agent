@@ -249,3 +249,10 @@ with the cost of each story chapter.
 - **`play` rejected `stop b00==1` (session 45).** RetroArch's step parser wants spaces around the
   operator ("a condition and a value after the address"). Fixed: `play` now spaces the operator in
   `stop` and `until` steps before sending the script.
+- **Lost in the Forest Maze (session 46).** About 45 calls searching the second maze screen for the
+  southwest exit to the Reptite Lair: `go_to_exit 1` found no route from anywhere tried and
+  `walk_to` only reached the upper-middle area. The player mapped the canopy and the east ledge by
+  holding directions, then ended the session with its dead ends written down. The route goes down
+  two vines, which the player's notes never mention; the guide had only "follow the footprints
+  southwest". Thonky's step-by-step route, vines included, was added to guide step 79 for session
+  47. Climbing down a vine may be another thing the route finder doesn't model (not checked).
