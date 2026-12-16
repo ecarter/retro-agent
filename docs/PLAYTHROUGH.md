@@ -102,7 +102,9 @@ with the cost of each story chapter.
 - **Session 36: hunting for Spekkio's lap counter.** After session 35's laps kept getting "No
   cheating!", the player started session 36 by reading raw RAM with `read_memory` while walking
   the laps, looking for the counter the game keeps, so it could see which part of the lap failed
-  to register. (Session 27 also used `read_memory` heavily, 26 calls.)
+  to register. (Session 27 also used `read_memory` heavily, 26 calls.) It found them: a flag
+  per corner, and a lap counter at RAM offset 0x10212 that went to 2 after the first lap the
+  player walked corner by corner, checking each flag as it went.
 
 ## Gotchas
 
