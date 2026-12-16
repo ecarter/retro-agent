@@ -360,6 +360,19 @@ with the cost of each story chapter.
   walking away is what makes Magus speak up. Another pair of queued scripts typed "AAgus" on his naming
   screen, and the player set it back to "Magus" before accepting. He joins at Lv37 (story 0xd3).
 
+- **Sessions 92-97: the Chrono Trigger, and Bekkler's clone game won by reading memory.** After Magus
+  joined, the party re-armed at the Last Village (Aeon Suits and Helms), saw the Black Omen rise, got the
+  Chrono Trigger from the old man at the End of Time and spoke to Belthasar in Keeper's Dome, who sent
+  it for a clone of Crono. At the fair it earned the 40 silver points by beating Gato three times
+  (stepping out of his exhibit resets him), then took on Bekkler's copy game: 22 poses in a row,
+  copied one at a time. Blind timed scripts reached the 4th pose; the guide gave the buttons (A
+  surprised, Y laugh, L/R arms) after a research pass between batches; session 96 then found that a
+  repeated pose shows no change on screen and needs a second press, which got it to the 9th. Session
+  97 searched work RAM for the clone's pose, found it at `$1692` (distinct values for the arms and the
+  grin), and answered each pose the moment that byte changed with `until` steps in `play`: all 22
+  matched and the clone came free. It is the third time a player found game state in memory that the
+  tools didn't expose, after Spekkio's lap counter and Magus's barrier.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
