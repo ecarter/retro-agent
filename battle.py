@@ -15,6 +15,10 @@ Cathedral fight (600 AD):
     bag into it slot by slot, and an EMPTY bag slot leaves a blank record (id 0) mid-list, a blank
     row on screen; a record with count 0 can't be picked (BelthasarProject's
     disasm/notes/battle_item_slice.md, sections 2.0-2.4; the reader used to stop at the first blank)
+  $5F80 + slot*0x80 + 0x6C: an enemy's four element bytes, Lightning, Shadow, Water, Fire. LIVE
+    (Magus, session 64): 0x03 the barrier's open element, 0x84 the blocked ones (they heal him),
+    0x04 each in his second phase. Bit 7 set = the element heals it. Byte 0 Lightning and byte 3
+    Fire were matched by casting; Shadow and Water are the remaining two in the game's usual order
   $2837 + character id: single techs learned, one bit each, bit 7 = the first
 ROM tables: techs $CC:15C4, items $CC:0B5E, enemies $CC:6500 (11-byte names), tech MP $CC:253B.
 """
@@ -32,6 +36,16 @@ ITEMS, ITEM_ROW, ITEM_SCROLL = 0x1580, 0x95E5, 0x95E6
 TECHS_LEARNED = 0x2837
 ROM_TECHS, ROM_ITEMS, ROM_ENEMIES, ROM_TECH_MP = 0x0C15C4, 0x0C0B5E, 0x0C6500, 0x0C253B
 ROWS = {"attack": 0, "tech": 1, "item": 2}
+ENEMY_ELEMENTS = 0x5F80 + 0x6C   # + slot * 0x80, four bytes
+ELEMENTS = ("Lightning", "Shadow", "Water", "Fire")
+# single techs by element, as the tech list names them (spaces dropped, lower case); techs not
+# listed here (physical, healing, status, combos) are not checked
+TECH_ELEMENT = {
+    "lightning": 0, "lightning2": 0, "luminaire": 0,
+    "laserspin": 1, "areabomb": 1, "shock": 1, "darkbomb": 1, "darkmist": 1, "darkmatter": 1,
+    "ice": 2, "ice2": 2, "water": 2, "water2": 2,
+    "fire": 3, "fire2": 3, "flare": 3, "napalm": 3, "flametoss": 3,
+}
 
 
 def _decode(b: bytes) -> str:
@@ -99,7 +113,9 @@ def read(ra: RetroArch) -> dict:
         if eid == 0xFF:
             continue
         e = enemies[slot * 0x80:]
-        foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5)})
+        el = e[ENEMY_ELEMENTS - ENEMY:ENEMY_ELEMENTS - ENEMY + 4]
+        foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5),
+                     "absorbs": [ELEMENTS[k] for k in range(4) if el[k] & 0x80]})
     raw = ra.read(ITEMS, 5 * 256)
     items = []
     for k in range(256):
@@ -120,7 +136,8 @@ def describe(b: dict) -> str:
         techs = ", ".join(f"{t['name']} ({t['mp']} MP)" for t in p["techs"]) or "none"
         lines.append(f"- {p['name']}: HP {p['hp']}/{p['max_hp']}, MP {p['mp']}/{p['max_mp']}; techs: {techs}")
     lines.append("Enemies (target by number): " + "; ".join(
-        f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}" for e in b["enemies"]))
+        f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}"
+        + (f" (healed by {', '.join(e['absorbs'])} right now)" if e.get("absorbs") else "") for e in b["enemies"]))
     lines.append("Items: " + (", ".join(f"{i['name']} x{i['count']}" for i in b["items"]) or "none"))
     return "\n".join(lines)
 
@@ -273,6 +290,17 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
             _tap(ra, "b")
             return False, log + ["could not put the hand on that target"]
         tv = _byte(ra, TARGET)
+        element = TECH_ELEMENT.get(want["name"].lower().replace(" ", "")) if action == "tech" else None
+        if element is not None and tv >= 3:
+            # read the target's element bytes now, as late as possible: Magus's barrier changes
+            # every few seconds, and a spell on the wrong one heals him (sessions 63-64)
+            el = ra.read(ENEMY_ELEMENTS + (tv - 3) * 0x80, 4)
+            if el[element] & 0x80:
+                _tap(ra, "b")
+                _tap(ra, "b")
+                open_ = [ELEMENTS[k] for k in range(4) if not el[k] & 0x80]
+                return False, log + [f"not cast: {ELEMENTS[element]} would heal that target right now"
+                                     f" (open to: {', '.join(open_) or 'nothing'}); the menu is back at the command row"]
         log.append("target " + (next((p["name"] for p in b["party"] if p["seat"] == tv), f"seat {tv}") if tv < 3
                                 else next((f"{e['slot']} {e['name']}" for e in b["enemies"] if e["slot"] == tv - 3), f"slot {tv - 3}")))
     if _byte(ra, TARGETING) == 1:
