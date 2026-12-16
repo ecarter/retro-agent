@@ -137,25 +137,24 @@ Findings that cost time:
 - Fixed 2026-12-16: guide step 155 (Bekkler's clone game) said the buttons were unconfirmed, and
   sessions 94-95 spent most of two sessions working them out by experiment. It now has the mapping
   from four walkthroughs (A surprised, Y laugh, L/R arms, mirrored), the 22-move win and the loss cost.
-- Session 97, two `play` errors: (1) "until 1692 != 1a" was refused ("nothing after a condition but ;"):
-  RetroArch reads values as decimal or 0x hex, and a bare hex value with letters doesn't parse.
-  (2) "press 1 r 10; until 1692 == 0; checkpoint; until 1692 != 0" was refused ("a step at least: run,
-  press or until"): the 2026-12-16 splitter gives each `until` its own request, which left `checkpoint`
-  alone in one. Planned fix: write bare hex values with letters as 0x...; never send a part without a
-  run, press or until step (fold a lone checkpoint into the next part).
-- Session 98: `play` refused a world-map script while flying the Epoch ("NOT RUN: a naming screen, shop or
-  menu is open"). The 2026-12-16 guard calls a screen special when `$95D5` isn't 0x80 outside battle,
-  which also holds on the world map. A false refusal; the player used `press` instead. Planned fix:
-  never count the world map (locations 0x1F0-0x1F7) as a special screen.
+- Fixed 2026-12-16: two `play` errors in session 97. (1) "until 1692 != 1a" was refused: RetroArch
+  reads a value as decimal or 0x hex, so a bare value with hex letters is now sent as 0x1a. (2) "press 1 r
+  10; until 1692 == 0; checkpoint; until 1692 != 0" was refused ("a step at least: run, press or until"):
+  the splitter left `checkpoint` alone in a request; an `until` now takes any checkpoint waiting before it
+  into its own request. Tested live: "run 5; until 162 != 1a" and "press 1 up 4; until 162 == 0;
+  checkpoint; until 162 != 1f" both ran to DONE.
+- Fixed 2026-12-16: `play` refused a world-map script while flying the Epoch (session 98), because
+  `$95D5` isn't 0x80 on the world map either. The guard now skips locations 0x1F0-0x1F7. Tested live
+  from the player's slot 4 (airborne over 2300 AD, loaded only): "press 1 up 20; press 1 a 4; run 30" ran.
 - Session 97 spent about 25 calls failing to land the Epoch south of Keeper's Dome; session 98 landed
   at once with `a` over open ground (the shadow must be on flat land, not trees or mountains).
   Sources disagree on the button (Caves of Narshe: X; another: B). Planned: put the working control
   and the island layout (Keeper's Dome and Death Peak share an island due south of Arris Dome, Death
   Peak to the north) in the guide.
-- Session 99: "run 230; press 1 b+up 250; press 1 b+up+right 12; press 1 b+up 16; run 200" (708 frames)
-  failed with "STEPS ERROR step 5 ... within the 540 frames": the splitter filled the first part to
-  exactly 540 by its count, and RetroArch counted more (perhaps a frame per press). Not yet measured;
-  the session 12:31 test only had two presses. Planned: measure live, then leave headroom in the split.
+- Fixed 2026-12-16: a split at exactly 540 frames was refused (session 99). Measured live: RetroArch
+  counts one extra frame for every press after a request's first ("press 1 up 100" three times leaves
+  room for run 238, not 239; one press leaves room for run 440). The splitter now counts that frame.
+  Tested live: session 99's 708-frame script ran as two requests, 710 frames in all.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
