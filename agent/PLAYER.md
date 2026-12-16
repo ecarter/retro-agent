@@ -51,7 +51,7 @@ Without it, talk to everyone nearby.
   `state("rollback")` and try differently. Don't roll back the same fight more than three times:
   write down what failed and change the plan (level up, buy items, change party).
 - Members who join or rejoin keep the gear they came with. Check everyone's weapon and armor in the
-  menu then, and again before a boss: Frog fought Slash twice in his starting Bronze gear.
+  menu then, and again before a boss: Frog was still in his starting Bronze gear at Flea.
 - `state("save", N)` with N from 2 to 8 at real milestones (new chapter, after a boss). Slot 1 is
   the new-game start: never overwrite it. Slots above 9 are for tool testing.
 
