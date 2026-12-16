@@ -267,6 +267,13 @@ with the cost of each story chapter.
   the story go on, so it simply attacked and healed rather than reloading. The party lost (all three on
   1 HP afterwards) and woke at the Dark Ages Portal (story 0xa8).
 
+- **Sessions 72-73: back to 2300 AD, and Krawlie (boss).** From 65,000,000 BC the party flew a Dactyl to
+  Mystic Mountain, took its Gate to the End of Time, and went through the pillar to 2300 AD for the Epoch.
+  The route ran through the Sewer Access, where the player walked one stretch by hand because the walker
+  wouldn't cross it, followed a door panel's "go around back and press the switch" to the wall switch, and
+  beat Krawlie (500 HP) quickly, leaving Robo on 1 HP. Then out onto the 2300 AD map, heading for Keeper's
+  Dome.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
