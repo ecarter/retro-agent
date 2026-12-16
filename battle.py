@@ -10,7 +10,11 @@ Cathedral fight (600 AD):
   $A62D the target under the hand: 0-2 a party seat, 3-10 an enemy slot + 3
   $AEFF seats (character ids)    $5E2D + seat*0x80: +3 HP, +5 max HP, +7 MP, +9 max MP
   $AF02 + slot enemy ids (FF gone)    $5FAD + slot*0x80: +3 HP, +5 max HP
-  $1580 battle item list, 5-byte records (+0 id, +3 count); cursor row $95E5 + scroll $95E6
+  $1580 battle item list, 5-byte records (+0 id, +3 count); cursor row $95E5 + scroll $95E6.
+    One column, a 3-row window; the highlighted record is $95E6 + $95E5. Battle entry stages the
+    bag into it slot by slot, and an EMPTY bag slot leaves a blank record (id 0) mid-list, a blank
+    row on screen; a record with count 0 can't be picked (BelthasarProject's
+    disasm/notes/battle_item_slice.md, sections 2.0-2.4; the reader used to stop at the first blank)
   $2837 + character id: single techs learned, one bit each, bit 7 = the first
 ROM tables: techs $CC:15C4, items $CC:0B5E, enemies $CC:6500 (11-byte names), tech MP $CC:253B.
 """
@@ -96,14 +100,12 @@ def read(ra: RetroArch) -> dict:
             continue
         e = enemies[slot * 0x80:]
         foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5)})
-    raw = ra.read(ITEMS, 5 * 64)
+    raw = ra.read(ITEMS, 5 * 256)
     items = []
-    for k in range(64):
+    for k in range(256):
         iid, count = raw[k * 5], raw[k * 5 + 3]
-        if iid == 0:
-            break
-        if count == 0:
-            continue  # used up this fight
+        if iid == 0 or count == 0:
+            continue  # a blank row (an empty bag slot), or used up this fight: neither can be picked
         items.append({"index": k, "id": iid, "name": item_name(iid), "count": count})
     return {"in_battle": turn != 0x80, "turn_seat": turn if turn < 3 else None, "party": party,
             "enemies": foes, "items": items}
@@ -145,20 +147,52 @@ def wait_for_turn(ra: RetroArch, max_seconds: int = 30) -> int | None:
 
 
 def _cycle_to(ra: RetroArch, read_value, want, moves=("down", "right", "up", "left"), limit: int = 12) -> bool:
-    """Press moves until read_value() == want; a direction is dropped once its values repeat."""
+    """Press moves until read_value() == want; a direction is dropped once its values repeat. The
+    game misses a tap now and then, so a tap that changes nothing is tried twice more before the
+    direction counts as finished."""
     if read_value() == want:
         return True
     for d in moves:
-        seen = {read_value()}
+        last = read_value()
+        seen = {last}
+        misses = 0
         for _ in range(limit):
             _tap(ra, d)
             v = read_value()
             if v == want:
                 return True
+            if v == last and misses < 2:
+                misses += 1
+                ra.run(6)
+                continue
             if v in seen:
                 break
+            misses = 0
             seen.add(v)
+            last = v
     return read_value() == want
+
+
+def _list_to(ra: RetroArch, want: int) -> bool:
+    """Move the item list's highlight ($95E6 + $95E5) to record `want`: down while below it, up
+    while above. It is one column, so the index moves by one per press; a press that changes
+    nothing is retried, and four in a row (the list's end, or a stuck menu) give up."""
+    value = lambda: _byte(ra, ITEM_ROW) + _byte(ra, ITEM_SCROLL)
+    cur, stuck = value(), 0
+    for _ in range(abs(want - cur) * 3 + 12):
+        if cur == want:
+            return True
+        _tap(ra, "down" if cur < want else "up")
+        v = value()
+        if v == cur:
+            stuck += 1
+            if stuck >= 4:
+                return False
+            ra.run(6)
+        else:
+            stuck = 0
+        cur = v
+    return cur == want
 
 
 def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str | int | None = None) -> tuple[bool, list[str]]:
@@ -214,9 +248,10 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
         _tap(ra, "a", 12)
         if _byte(ra, LIST) != 2:
             return False, log + ["the item list did not open"]
-        if not _cycle_to(ra, lambda: _byte(ra, ITEM_ROW) + _byte(ra, ITEM_SCROLL), want["index"], moves=("down", "up", "right", "left"), limit=40):
+        if not _list_to(ra, want["index"]) or ra.read(ITEMS + want["index"] * 5, 1)[0] != want["id"]:
+            at = _byte(ra, ITEM_ROW) + _byte(ra, ITEM_SCROLL)
             _tap(ra, "b")
-            return False, log + [f"could not find {want['name']} in the item list"]
+            return False, log + [f"could not move the item cursor to {want['name']} (row {want['index']}; it stopped at row {at})"]
         log.append(f"item {want['name']}")
 
     # 3. into targeting (some techs hit everyone or the user, and skip it)
