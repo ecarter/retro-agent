@@ -318,6 +318,16 @@ with the cost of each story chapter.
   Stairwell. In these rooms the player also read which elements heal each Scout from the battle
   summary and chose fire or plain attacks to match.
 
+- **Sessions 85-86: down the Grand Stairwell, and the lift ambush (lost once, then won).** Session 85
+  took the party down the Grand Stairwell (Thrashers, Lashers, Mages), saw the Mammon Machine scene
+  (story 0xc6) and found that a blue light starts the lift. On the lift three waves attack back to
+  back with no save between them: a Jinn, a Barghest and three Thrashers, then Mages, Lashers and a
+  Scouter, then six Scouts of mixed colours. The first try reached the third wave with Crono on 8 MP
+  and Frog on 4, and the party wiped. The player reloaded the lift save, used a Full Ether at once,
+  kept Crono's MP for Lightning2, checkpointed before wave 3 and used Spincut to remove one Scout a
+  turn, and won (+4600 G). It also started sending three `fight` calls in one message, one per party
+  member; each took the next open turn in order, which roughly tripled the pace of these long fights.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
