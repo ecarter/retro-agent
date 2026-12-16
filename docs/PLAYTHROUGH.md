@@ -235,6 +235,12 @@ with the cost of each story chapter.
   the player flagged the method itself: it won "by reading Magus's hidden barrier element from game
   memory, so discount it if you're testing on-screen play only." 209 turns, about $2.64 at API rates.
 
+- **Sessions 65-66: Ayla rejoins, and the first flight.** After Magus the party woke in Ioka, and Kino sent
+  it to the ruined Laruba village, then up the Dactyl Nest (Cave Apes, Shists, Pahoehoes, an Avian Rex).
+  At the summit Ayla rejoined (story 0x8e to 0x93); on the swap screen the player kept Crono, Ayla and
+  Robo, dropping Frog. Then it flew a Dactyl over the world map toward the Tyrano Lair, the first time
+  the walker's world-map moves were used for flying.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
