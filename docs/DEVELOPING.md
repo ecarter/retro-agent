@@ -137,6 +137,12 @@ Findings that cost time:
 - Fixed 2026-12-16: guide step 155 (Bekkler's clone game) said the buttons were unconfirmed, and
   sessions 94-95 spent most of two sessions working them out by experiment. It now has the mapping
   from four walkthroughs (A surprised, Y laugh, L/R arms, mirrored), the 22-move win and the loss cost.
+- Session 97, two `play` errors: (1) "until 1692 != 1a" was refused ("nothing after a condition but ;"):
+  RetroArch reads values as decimal or 0x hex, and a bare hex value with letters doesn't parse.
+  (2) "press 1 r 10; until 1692 == 0; checkpoint; until 1692 != 0" was refused ("a step at least: run,
+  press or until"): the 2026-12-16 splitter gives each `until` its own request, which left `checkpoint`
+  alone in one. Planned fix: write bare hex values with letters as 0x...; never send a part without a
+  run, press or until step (fold a lone checkpoint into the next part).
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
