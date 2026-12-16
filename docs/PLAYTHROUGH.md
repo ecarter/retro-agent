@@ -336,3 +336,9 @@ with the cost of each story chapter.
   'Heal'; items: none" though the party had Heals (it used them by hand to wake sleepers). The battle
   item list read empty, a different failure from session 38's lookup misses. The player worked the item
   menu by hand, including a Revive for Robo.
+- **Magus's barrier changed mid-cast (session 63).** Magus is hurt only by the element his current
+  barrier allows. Frog cast Water on the barrier he'd read, but it had changed before the spell landed,
+  so the Water healed Magus (6149 to 6285). The player resolved to read the barrier message right
+  before each cast, then rolled back to the save before the fight with Robo knocked out twice, and
+  planned a retry starting with the Speed Belt on Frog. A read-then-act gap of a few seconds is enough
+  for the game to move on; nothing in `fight` checks the barrier at the moment it acts.
