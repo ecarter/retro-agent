@@ -202,3 +202,8 @@ with the cost of each story chapter.
   `battle_status` listed Mid Tonic x6 and Ether x3; "Tonic" and "Mid Ether" worked. The player
   fell back to `press`/`play` in the item menu, noticed the list had scrolled to a blank row, and
   fixed it by hand. The tool looks for an item by row plus scroll; the cause is not checked yet.
+- **`press` with a long wait errored (session 39).** `press(buttons="a", wait=600)` failed with
+  "STEPS ERROR ... within the 540 frames one request runs": `press` capped `wait` at 540, but the
+  press frames and the wait share one request's limit (4 + 540 > 540). Fixed: `press` now fills
+  the first request to 540 and runs the rest separately, up to 3600. The first tool error since
+  session 27.
