@@ -85,6 +85,14 @@ Findings that cost time:
   (BelthasarProject's disasm/notes/battle_item_slice.md). Checked live 2026-12-16 with bag slot 0
   emptied before the Mud Imp fight: record 0 blank, another blank at record 7 before the Mid Tonics.
   The reader used to stop at the first blank, which explains session 58's "items: none".
+- STEPS limits (checked live 2026-12-16): at most 540 run/press frames and 32 steps a request; a
+  request over 540 is refused before any frame runs ("run 300; run 300" -> STEPS ERROR step 2). An
+  `until` step waits through the rest of the request's frames: met, the script goes on ("DONE");
+  never met, the request ends with "WAITING 540" and its later steps don't run. `play` now cuts a
+  longer script into requests at step boundaries (each part repeats the stop steps, an `until` gets
+  a request of its own) and stops at the first part that doesn't end "DONE". Tested live: session
+  81's 570-frame script (540 + 30), "run 1200" (3 parts), a stop firing in part 1, an `until` that
+  never came true (part 2 of 3, the rest skipped), and a 40-step script (2 parts).
 - `bin/route-check [--walk] [slots]` loads each save, compares the walker's routes under the old
   and new diagonal rules, and walks the ones that changed. Run it between batches after any route
   change. 2026-12-16: 2 routes changed (Algetty Inn, The Beast's Nest), both walked through.
