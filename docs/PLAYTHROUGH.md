@@ -60,6 +60,8 @@ with the cost of each story chapter.
 - **Session 28.** With the rat's password the party crossed the infested rooms to Arris Dome's
   Command Central and watched the computer's recording of the Day of Lavos in 1999 AD (Marle:
   "...this can't be the way the world ends..."). This is where the game's real goal appears.
+  On the way back `heal` worked with a second healer for the first time: Marle's Aura, four casts,
+  Crono 63 to 174 and the whole party full for 4 MP (it had only been tried with Frog's Slurp).
 
 ## Gotchas
 
