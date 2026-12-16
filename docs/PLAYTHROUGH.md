@@ -336,6 +336,13 @@ with the cost of each story chapter.
   rematch was magic only, ending each round with Lucca's Fire as the guide says, and the Golems hit
   back far less: 7000 HP each, won with nobody down (+4000 G).
 
+- **Session 88: Lavos, and the party loses Crono.** Past the Golem Twins the player walked up to the
+  Queen knowing from the guide that the Lavos fight is meant to be lost, and did not spend items on
+  it. Lavos knocked the whole party out (the Ocean Palace Time Freeze, story 0xc9), and a long run of
+  scenes followed: the Ocean Palace collapsing and the tsunami (0xcb, 0xcc), with the player paging
+  through them with minute-long `play` scripts that the new splitting sends as up to seven requests.
+  When control came back in the Last Village, the party was Frog and Lucca: Crono is gone from it.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
