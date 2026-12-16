@@ -328,6 +328,14 @@ with the cost of each story chapter.
   turn, and won (+4600 G). It also started sending three `fight` calls in one message, one per party
   member; each took the next open turn in order, which roughly tripled the pace of these long fights.
 
+- **Sessions 86-87: the Golem Twins (boss), second try.** The first try opened with physical
+  attacks; both Golems counter, Crono was on 87 HP within a few turns, and the player rolled back.
+  It then went back for what it had skipped before the boss: the Elixir and the save point, where a
+  Shelter refilled HP and MP (no Ethers were left). Checking gear there, it found a Rune Blade for
+  Frog that had sat unused in the bag, and gave Lucca the two Magic Tabs it had been saving. The
+  rematch was magic only, ending each round with Lucca's Fire as the guide says, and the Golems hit
+  back far less: 7000 HP each, won with nobody down (+4000 G).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
