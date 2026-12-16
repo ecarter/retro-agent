@@ -90,9 +90,9 @@ with the cost of each story chapter.
 
 - **Session 34: R Series (boss).** Robo's old friends, six robots, attacked with Robo pulled out
   of the party. With only Crono and Marle, the player opened with Cyclone and had Marle pick off
-  the weakest. Four robots were down without a scratch, then the last ones hit back hard: the win
-  came with Crono at 41/217 and Marle at 38/186. +600 G, story 0x40 to 0x42, and the party was
-  back at the Proto Dome to repair Robo.
+  the weakest. Two robots were down before the party took a hit, then the rest hit back hard: the
+  win came with Crono at 41/217 and Marle at 38/186. +600 G, story 0x40 to 0x42, and the party
+  (Crono, Marle, Lucca) was back at the Proto Dome.
 
 ## Gotchas
 
