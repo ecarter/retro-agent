@@ -500,6 +500,14 @@ setting.
      Kaiser Arm (Robo, lower right), SonicArrow (Marle), Shock Wave (Lucca, lower left), Star Sword (Crono),
      Demon Hit (Frog, hidden hole at a dead end). Optional but strong.
 140. Must: press the button on the middle bridge (CoN) to unlock the way down; the lower exit then opens.
+     The bridge is NOT in the big hall with the lava ring (Forward Area): it is the central island of a
+     separate SOUTHERN room. Route (Thonky, RPGClassics): first step on the switch in the upper-right (or
+     upper-left) side room and beat the two enemies it calls (RPGClassics says this is needed). Then from
+     the main hall take the LOWER-RIGHT side room (Blue Scouts, Kaiser Arm), and leave it by its south
+     exit into the southern room (the lower-left room's lower exit leads there too). The floor switch is
+     on the central island, just east of the SonicArrow chest in the platform's southeast corner. Then
+     back north to the main hall: northwest, southwest, then south to the bottom-centre exit, now open;
+     in the next small room go west and down the stairs.
      Scouters absorb every element except the one matching their color. In Jinn + Barghest fights kill the
      Barghest first (it shields the Jinn).
 141. Stairs down: Thrashers and Lashers; run past when you can. At the bottom you see the Mammon Machine
