@@ -260,6 +260,13 @@ with the cost of each story chapter.
   in the crater and went through to 12,000 BC (story 0x9f), the game's sixth era after 1000 AD, 600 AD,
   2300 AD, the End of Time and 65,000,000 BC.
 
+- **Session 71: Zeal Palace, the Mammon Machine and the Golem (boss, lost on purpose).** From Kajar the
+  player crossed Zeal's teleporters to the Palace, met Schala and Janus, and followed Schala to the sealed
+  door (story 0xa2). Before charging the pendant at the Mammon Machine it saved to slot 5, because the
+  charge can't be undone. The Golem fight came next, and the player knew from the guide that a loss lets
+  the story go on, so it simply attacked and healed rather than reloading. The party lost (all three on
+  1 HP afterwards) and woke at the Dark Ages Portal (story 0xa8).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
