@@ -196,6 +196,12 @@ with the cost of each story chapter.
   form at 50 HP for two turns to heal before finishing it. The second form went badly, so it rolled back
   to the save before Slash (slot 6) and wrote a retry plan into its notes.
 
+- **Session 57: Slash, third try (boss).** After two losses to the second form, the player swapped Robo in
+  for Lucca so Frog and Robo could both heal, held fight 1 near death to top everyone up, and kept two
+  healers cycling through fight 2 (5200 HP: 4086, 2304, 1446, down). It was a narrow win: Crono and
+  Robo were knocked out by the end and came back at 1 HP, Frog at 59. +1500 G. The player chose the
+  swap itself, in the notes it left after the second loss.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
