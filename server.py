@@ -120,10 +120,57 @@ def _space_conditions(script: str) -> str:
     return ";".join(steps)
 
 
+MAX_STEPS = 32   # steps in one STEPS request
+
+
+def _split_script(script: str) -> list[list[str]]:
+    """Cut a script into requests of at most MAX_FRAMES frames and MAX_STEPS steps, at step boundaries
+    (a run or press longer than what is left is cut in two). Every part repeats the script's stop
+    steps, and keeps one step free for play's guard. An until step goes in a request of its own."""
+    steps = [s.strip() for s in script.split(";") if s.strip()]
+    stops = [s for s in steps if s.startswith("stop")]
+    room = MAX_STEPS - len(stops) - 1
+    parts: list[list[str]] = []
+    cur: list[str] = []
+    used = 0
+
+    def flush():
+        nonlocal cur, used
+        if cur:
+            parts.append(cur)
+        cur, used = [], 0
+
+    for step in steps:
+        if step.startswith("stop"):
+            continue
+        if step.startswith("until"):
+            flush()
+            parts.append([step])
+            continue
+        m = re.fullmatch(r"(run|press\s+\d+\s+\S+)\s+(\d+)", step)
+        if not m:   # checkpoint, or something RetroArch will judge itself
+            if len(cur) >= room:
+                flush()
+            cur.append(step)
+            continue
+        head, n = m.group(1), int(m.group(2))
+        while n > 0:
+            if used >= MAX_FRAMES or len(cur) >= room:
+                flush()
+            take = min(n, MAX_FRAMES - used)
+            cur.append(f"{head} {take}")
+            used += take
+            n -= take
+    flush()
+    return [part + stops for part in parts] or [stops]
+
+
 @mcp.tool()
 def play(script: str, look: bool = True):
-    """Run a STEPS script in one request, up to 32 steps separated by ";", then pause. All its run and
-    press frames together must stay within 540 (9 seconds); split longer stretches over several calls. Steps:
+    """Run a STEPS script, steps separated by ";", then pause. RetroArch runs at most 540 frames (9
+    seconds) and 32 steps a request, so a longer script is sent as several requests, cut between steps
+    (a long run or press is cut in two); its stop conditions apply to every part, and the script ends
+    at the first part that stops. Steps:
     "run <frames>", "press 1 <buttons> <frames>", "until <addr> <op> <value>" (op: == != < > <= >=,
     addr is a hex WRAM offset), "checkpoint", and up to four "stop <condition>" that end it early.
     Example: "press 1 down 16; press 1 down 16; press 1 a 4; run 30".
@@ -134,12 +181,25 @@ def play(script: str, look: bool = True):
     stops = [s for s in script.split(";") if s.strip().startswith("stop")]
     opens_menu = any(re.match(r"press\s+\d+\s+(\S*\+)?x(\+|\s)", s.strip()) for s in script.split(";"))
     guard = len(stops) < 4 and not opens_menu and ra.read(ct.BATTLE_MENU, 1)[0] == 0x80
-    if guard:
-        script = f"{script.rstrip().rstrip(';')}; stop becomes {ct.BATTLE_MENU:x} != 128"
-    reply = ra.steps(script)
-    if guard and reply.startswith("STOPPED") and f"STOP {len(stops) + 1} " in reply + " ":
-        reply += ("\nStopped early: a naming screen, shop, menu or battle opened, and the rest of the script was"
-                  " skipped. On a naming screen press start to accept the name; in a battle use fight.")
+    parts = _split_script(script)
+    reply = ""
+    ran = 0
+    for i, part in enumerate(parts):
+        if guard:
+            part = part + [f"stop becomes {ct.BATTLE_MENU:x} != 128"]
+        reply = ra.steps("; ".join(part))
+        m = re.match(r"\w+ (\d+)", reply)
+        ran += int(m.group(1)) if m else 0
+        if guard and reply.startswith("STOPPED") and f"STOP {len(stops) + 1} " in reply + " ":
+            reply += ("\nStopped early: a naming screen, shop, menu or battle opened, and the rest of the script was"
+                      " skipped. On a naming screen press start to accept the name; in a battle use fight.")
+        if not reply.startswith("DONE"):
+            if len(parts) > 1:
+                reply += f"\n(part {i + 1} of {len(parts)}, {ran} frames in all; the parts after it were not run)"
+            break
+    else:
+        if len(parts) > 1:
+            reply += f"\n(sent as {len(parts)} requests of up to {MAX_FRAMES} frames, {ran} frames in all)"
     return _with_frame(reply, look)
 
 
