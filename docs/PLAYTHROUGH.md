@@ -189,6 +189,13 @@ with the cost of each story chapter.
   had him down to 54 HP, but nothing in the logs says how it ended. Then it equipped the Hero Medal
   on Frog (critical hits with the Masamune) and headed back to 600 AD for the Magic Cave.
 
+- **Sessions 54-55: Magus's castle, and a rollback against Slash.** Lucca swapped in for Marle, through the
+  Magic Cave (diagonal ledges by hand) into the castle. The fake save point only appeared after both halls
+  were walked to the end, as the guide says; Ozzie's trap fight with six monsters was won (+940 G). Against
+  Slash the player found X Strike in the combo list, the first double tech it used, and held Slash's first
+  form at 50 HP for two turns to heal before finishing it. The second form went badly, so it rolled back
+  to the save before Slash (slot 6) and wrote a retry plan into its notes.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
