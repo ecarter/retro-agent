@@ -125,6 +125,12 @@ with the cost of each story chapter.
   first (872 to 13 to dead), then finished the bottom with Lucca's Fire while Marle healed. The
   bottom half drained Crono's MP along the way. +1500 G, and Crono and Marle reached Lv14.
 
+- **Session 41: Frog says no, and the first retreat.** In Frog's Burrow the party took the
+  MagicScarf, but Frog turned them down, as the story has him do until the Masamune is found.
+  Leaving the Cursed Woods with Marle at 4 MP, the player ran from a fight for the first time in
+  the playthrough (going by its own messages) rather than spend MP on a third T Pole and Gnawer
+  group.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
