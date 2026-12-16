@@ -109,13 +109,13 @@ Findings that cost time:
   change nothing, and checks the highlighted record's id before confirming. Tested live: Mid Tonic
   below a blank row, then Ether, Mid Tonic, Mid Ether and Heal in a row with the cursor left at
   row 12 first; all landed, counts went down by one each.
-- Session 84, Ocean Palace Side Rooms (0x196): `go_to_exit 5` looped "1 down+left (35,11)->(34,12)",
-  "1 up keeping right (34,12)->(35,11)" three times until the stall check stopped it. The sided up
-  leg slides to the line between tiles 34 and 35 and walks up it, so it ends on x = 35*256 and reads
-  as tile 35, and the route from there takes the diagonal again. Possibly made likelier by the wider
-  diagonal rule (2026-12-16). Not yet checked against the room's planes (Crono was mid room change
-  when read). Candidate fix: after a sided leg reaches its row, step a few pixels into the target
-  tile's column.
+- Fixed 2026-12-16: a doorway leg on a tile's right edge ("up/down keeping right") ended with the
+  walker on the line, x = (tile + 1) * 256, which reads as the next tile over; the route then
+  planned from the wrong tile, and in session 84 (Ocean Palace Side Rooms) it looped between a
+  diagonal and the same edge leg. The leg now steps a few pixels back into its own column when it
+  ends on the line. Tested live from slot 5 (Ocean Palace Security Esplanade, "12 down keeping
+  right" to (15,22)): the old code ended reading (16,22) and needed an extra leg; the fix lands on
+  (15,22). `bin/route-check --walk` on slots 2-9 afterwards: 1 route changed, 0 walks failed.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
