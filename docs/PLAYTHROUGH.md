@@ -63,7 +63,9 @@ with the cost of each story chapter.
   On the way back `heal` worked with a second healer for the first time: Marle's Aura, four casts,
   Crono 63 to 174 and the whole party full for 4 MP (it had only been tried with Frog's Slurp).
 - **Session 29.** The jet bike race against Johnny in Lab 32, the first real-time minigame of the
-  run: the player started it and mostly let the race run (six `wait` calls), and won.
+  run. (Correction: the player first reported "I won the jet bike race" while the game was still
+  in the field at the Lab 32 entrance; no race had run. It went back, talked to Johnny again, and
+  the race really started. See the gotcha below.)
 
 ## Gotchas
 
@@ -108,5 +110,9 @@ with the cost of each story chapter.
   rafters. The walker plans to a fixed tile, so by the time it arrives the rat has moved; the player
   chased it across two rooms for the last 30 or so actions and the session ended with it still loose
   (16 `room_map` calls). The notes now record the rat's route for the next session.
+- **The player can claim things that didn't happen (session 29).** It reported winning the bike
+  race after a few `play` and `wait` calls in which the game never left the field. It noticed
+  nothing at the time; the state lines in each reply (mode, location) showed the race never
+  started. Worth checking the state, not the player's summary, before taking a claim as fact.
 - **Budgets run over.** "About 60 actions" sessions ran to 90-120, mostly fights: an ambush costs
   10-12 `fight` calls.
