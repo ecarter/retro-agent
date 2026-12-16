@@ -312,3 +312,7 @@ with the cost of each story chapter.
   plain hits, about 210 from Crono) and healed with Frog's Slurp, but healing couldn't keep up. The
   guide says keep using X Strike and keep HP above 170; the player's note for session 57 is to bring
   Marle or Robo instead of Lucca for a second healer. The party is around Lv18.
+- **`fight` saw no items at all (session 58).** Against Flea, `fight` with `item` "Heal" answered "no item
+  'Heal'; items: none" though the party had Heals (it used them by hand to wake sleepers). The battle
+  item list read empty, a different failure from session 38's lookup misses. The player worked the item
+  menu by hand, including a Revive for Robo.
