@@ -300,6 +300,12 @@ with the cost of each story chapter.
   down. Won first try, +3000 G. Of 48 `fight` calls, 47 did what was asked and the last refused a
   target that had already died; no item lookups failed.
 
+- **Sessions 80-81: Melchior freed, and Dalton (boss), first try.** After Giga Gaia the party freed
+  Melchior and got the Ruby Knife (story 0xb7), heard Schala say the Ocean Palace is running, rested
+  in Algetty and rode the Skyway back up to Zeal (story 0xbb). In Zeal Palace the player checkpointed
+  at the save point with the party full, then fought Dalton (3500 HP) in the throne room. Dalton hits
+  back after some attacks, so it kept everyone above 150 HP and won without anyone going down.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
