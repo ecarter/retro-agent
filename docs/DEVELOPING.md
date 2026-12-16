@@ -98,6 +98,7 @@ Findings that cost time:
   Session 68 (Nizbel II): Mid Tonic found four times and missed once in the same fight, then Revive and
   Ether missed. The same name both hits and misses, so the match likely depends on where the cursor or
   scroll sits when the menu opens, not on the item.
+  Session 69 (Black Tyrano): Mid Ether missed once, then found twice in the same fight.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - Battles have not been tested on a boss, or with double and triple techs.
