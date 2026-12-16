@@ -147,6 +147,11 @@ with the cost of each story chapter.
   closet gate to the End of Time, healed at the pot and took the pillar to a new era,
   65,000,000 BC (Mystic Mountain portal).
 
+- **Session 45: Ioka and the soup contest.** Through Mystic Mountain (Lucca's Napalm cleared three
+  of four Runners at once) to Ioka village. At the night party the player talked its way around the
+  dance floor until Ayla's soup-drinking contest started, then won the button-mashing contest with
+  `play` bursts of `a` presses (story 0x6f to 0x75, morning in the Chief's Hut).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
