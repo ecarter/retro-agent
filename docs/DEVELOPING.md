@@ -73,6 +73,10 @@ Findings that cost time:
   lap count and a lap counter sits at work RAM offset 0x10212; at 3 the room switches to its
   success state. Talking to Spekkio mid-way resets them. `walk_to` cuts inside the room and
   misses the west corner; holding the direction into the wall hits every corner.
+- Magus's barrier (Inner Sanctum, session 64, found by the player): the four bytes at work RAM
+  `$5FEC` (his enemy stat block starts at `$5F80`, slot 3) hold one byte per element; the open one
+  reads 0x03, the blocked ones 0x84. Read it right before casting. Not mapped to element names here
+  yet; the player matched them by casting. A `fight` check on this would stop stale-barrier heals.
 
 ## Open issues (2026-12-15)
 
