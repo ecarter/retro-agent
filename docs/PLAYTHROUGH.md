@@ -140,6 +140,13 @@ with the cost of each story chapter.
   neutralized"; it did the same on the next charge. Won with everyone standing (Marle at 37 HP),
   +1500 G.
 
+- **Sessions 44-45: the Hero Medal, the hilt, and prehistory.** Session 44 found that the
+  red-haired kid in Tata's house was Tata himself and got the Hero Medal from his confession, then
+  took the Masamune's hilt from the chest behind Frog in his burrow and brought both halves to
+  Melchior (story 0x60 to 0x6c). Melchior needs a Dreamstone, so session 45 went through Melchior's
+  closet gate to the End of Time, healed at the pot and took the pillar to a new era,
+  65,000,000 BC (Mystic Mountain portal).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
