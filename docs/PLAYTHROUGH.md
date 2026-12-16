@@ -256,3 +256,8 @@ with the cost of each story chapter.
   two vines, which the player's notes never mention; the guide had only "follow the footprints
   southwest". Thonky's step-by-step route, vines included, was added to guide step 79 for session
   47. Climbing down a vine may be another thing the route finder doesn't model (not checked).
+  Session 47 read the guide a minute before the route went in and stayed stuck, then asked for "a
+  look on your side". Checked live between batches: the vine (x=28) was fine; the blocker was a
+  diagonal from (25,7) up-right onto the ledge above it, across a 0x18 wedge and a 0x02 stair the
+  route finder won't cut. Two presses of up+right did it. The exact moves went into the guide and
+  the notes; widening the walker's diagonal rule is an open issue.
