@@ -50,6 +50,10 @@ with the cost of each story chapter.
   return, which is what the guide says. On the second try it did exactly that (the Bits came back
   with the Guardian at 216) and won: the third boss through `fight`, and the first won after a
   rollback.
+- **Session 27.** The password rat kept escaping, so the player found it in game memory: with the
+  raw `read_memory` tool it located the rat's object position and tracked it down the left ladder to
+  a dead end to corner it. No tool exposes other characters' positions; the player worked out the
+  object tables from the RAM layout on its own.
 
 ## Gotchas
 
