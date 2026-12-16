@@ -152,6 +152,10 @@ Findings that cost time:
   Sources disagree on the button (Caves of Narshe: X; another: B). Planned: put the working control
   and the island layout (Keeper's Dome and Death Peak share an island due south of Arris Dome, Death
   Peak to the north) in the guide.
+- Session 99: "run 230; press 1 b+up 250; press 1 b+up+right 12; press 1 b+up 16; run 200" (708 frames)
+  failed with "STEPS ERROR step 5 ... within the 540 frames": the splitter filled the first part to
+  exactly 540 by its count, and RetroArch counted more (perhaps a frame per press). Not yet measured;
+  the session 12:31 test only had two presses. Planned: measure live, then leave headroom in the split.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
