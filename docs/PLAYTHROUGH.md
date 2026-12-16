@@ -236,3 +236,6 @@ with the cost of each story chapter.
   press frames and the wait share one request's limit (4 + 540 > 540). Fixed: `press` now fills
   the first request to 540 and runs the rest separately, up to 3600. The first tool error since
   session 27.
+- **`play` rejected `stop b00==1` (session 45).** RetroArch's step parser wants spaces around the
+  operator ("a condition and a value after the address"). Fixed: `play` now spaces the operator in
+  `stop` and `until` steps before sending the script.
