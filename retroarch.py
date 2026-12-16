@@ -142,10 +142,18 @@ class RetroArch:
             new = list(SHOTS.glob("*.png"))
             if new:
                 path = new[0]
-                size = -1  # wait until the write is done (size stops changing)
-                while size != path.stat().st_size:
-                    size = path.stat().st_size
-                    time.sleep(0.05)
+                # wait until the write is done: a PNG ends with its IEND chunk. A size that held still for
+                # 50 ms once let a file that was still being written through (session 95).
+                while time.monotonic() < deadline:
+                    with path.open("rb") as f:
+                        f.seek(0, 2)
+                        if f.tell() >= 12:
+                            f.seek(-12, 2)
+                            if f.read(12) == b"\x00\x00\x00\x00IEND\xaeB`\x82":
+                                break
+                    time.sleep(0.03)
+                else:
+                    raise RetroArchError(f"SCREENSHOT {path.name} was still being written after {wait:.0f} s")
                 if dest:
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     return path.replace(dest)
