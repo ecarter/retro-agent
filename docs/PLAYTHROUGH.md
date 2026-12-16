@@ -246,6 +246,14 @@ with the cost of each story chapter.
   at 260 HP left, Crono went down twice, and for a stretch Ayla stood alone, reviving Crono and giving him
   an Ether so he could cast Lightning once more. Won with Crono 154, Ayla 155 and Robo on 1 HP.
 
+- **Session 69: Azala and the Black Tyrano (bosses).** Won on the first try. Before the fight the player
+  checked everyone's gear, as the brief now asks, and saved. It took Azala (2700 HP) down first with
+  Crono's Lightning and left the Tyrano alone. Then it tested the Tyrano's defense with one hit from Crono
+  (28 damage) and passed turns until the countdown showed it was down. In between, the Tyrano's fire
+  breath hit hard and it swallowed Ayla, and Robo's Cure Beam kept her up while she was inside. The party
+  took it from 10500 to 0 over two countdowns. Party Lv25/25/24 after. The player ran well past its 90
+  actions to finish the fight (222 turns, about $2.84 at API rates).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
