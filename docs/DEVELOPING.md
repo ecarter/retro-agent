@@ -95,6 +95,9 @@ Findings that cost time:
   may not be filled until the item menu is first opened in a fight, or moves in some battles.
   Session 61 (Hall of Apprehension): "Mid Ether" not found again. Three sessions so far; players fall
   back to the menu by hand each time, which costs several calls per item.
+  Session 68 (Nizbel II): Mid Tonic found four times and missed once in the same fight, then Revive and
+  Ether missed. The same name both hits and misses, so the match likely depends on where the cursor or
+  scroll sits when the menu opens, not on the item.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - Battles have not been tested on a boss, or with double and triple techs.
