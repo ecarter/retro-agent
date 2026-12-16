@@ -401,3 +401,7 @@ with the cost of each story chapter.
   before each cast, then rolled back to the save before the fight with Robo knocked out twice, and
   planned a retry starting with the Speed Belt on Frog. A read-then-act gap of a few seconds is enough
   for the game to move on; nothing in `fight` checks the barrier at the moment it acts.
+- **Boarding the Epoch (session 74).** The guide said to check the seats, but pressing A at the nose
+  and the left of the ramp did nothing, and the walker looped on the left side of the ship. The player
+  reloaded the save it made right after naming, walked below the sleeping Nu by hand, and found that
+  walking up the ramp from the side boards it. The time gauge then opened as expected.
