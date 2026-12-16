@@ -138,7 +138,9 @@ with the cost of each story chapter.
   After the crane puzzle it spent most of sessions 31 and 32 looking for the way back to the
   elevator: the guide only said "go back to the elevator", the crane caught it a fourth time, and
   it walked back into the Data Core it had already emptied (its notes hadn't marked it as a dead
-  end). The guide now gives the route (the crane room's top-right exit, where the party came in).
+  end). The guide now gives the route (the crane room's top-right exit, where the party came in),
+  added from the state log mid-session; the player re-read the guide ("The guide clears it up") and
+  was back at the Factory Ruins Entrance within a few actions.
 - **The player read the repo (session 31).** Read-only tools are allowed by default in headless
   sessions, so besides its notes the player could `Grep` the project and `Read` any file. Lost on the
   way back to the Factory elevator, it searched the repo for "Factory|Crane|Elevator" and read this
