@@ -287,10 +287,31 @@ class Room:
     def is_stair(self, x: int, y: int) -> bool:
         return 2 <= self.shape_at(x, y) <= 0x17
 
-    def route(self, goal: set[tuple[int, int]], avoid_people: bool = True) -> list[tuple[int, int, int]] | None:
+    def diagonal_ok(self, x: int, y: int, nx: int, ny: int, wide: bool = True) -> bool:
+        """May the route step diagonally from (x, y) to (nx, ny)? Plain floor never needs it (two
+        straight steps do the same), so only where straight steps struggle:
+        - onto a stair, or off a 0x16/0x17 stair (seen live: Prison Stairwells foot);
+        - `wide`: past a corner, when at least one of the two tiles beside the diagonal is a partial
+          tile (shape 2-0x1D). Forest Maze 0x11A, (25,7) up-right: (25,6) is a 0x18 wedge and (26,7)
+          a 0x02 stair, the straight steps are blocked, and the diagonal moves (checked live, and
+          session 50 walked the room's 17 diagonal legs by hand).
+        Never onto or off a half-wall wedge (0x18/0x19), and never off a corner slope (0x0C) onto
+        the floor: open-game-access saw that one not move. walk() bans a diagonal that does not move."""
+        a, b = self.shape_at(x, y), self.shape_at(nx, ny)
+        if {a, b} & {0x18, 0x19}:
+            return False
+        if self.is_stair(nx, ny) or a in (0x16, 0x17):
+            return True
+        if not wide or a == 0x0C:
+            return False
+        return any(2 <= self.shape_at(*t) < 0x1E for t in ((nx, y), (x, ny)))
+
+    def route(self, goal: set[tuple[int, int]], avoid_people: bool = True, banned: frozenset = frozenset(),
+              wide: bool = True) -> list[tuple[int, int, int]] | None:
         """Fewest steps, then fewest turns, from the player's tile to any goal tile. Returns
         (x, y, side) for each tile after the start; side is -1/1 when a vertical step must keep
-        to the left/right edge of the tile."""
+        to the left/right edge of the tile. `banned`: (x, y, nx, ny) diagonals to leave out (walk()
+        adds one that did not move); `wide`: the corner rule in diagonal_ok."""
         start = (self.tile[0], self.tile[1], self.plane, None)
         best = {start: 0}
         prev: dict = {}
@@ -311,8 +332,7 @@ class Room:
                 nx, ny = x + dx, y + dy
                 side = 0
                 if dx and dy:
-                    # land on a stair, or leave a 0x16/0x17 stair (seen live: Prison Stairwells foot)
-                    if not (self.is_stair(nx, ny) or self.shape_at(x, y) in (0x16, 0x17)) or {self.shape_at(x, y), self.shape_at(nx, ny)} & {0x18, 0x19}:
+                    if (x, y, nx, ny) in banned or not self.diagonal_ok(x, y, nx, ny, wide):
                         continue
                     np_ = self.step_onto(nx, ny, plane)
                 else:
@@ -410,6 +430,7 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
     planes = None
     start_loc = Room(ra).loc
     stalls = 0
+    banned: set = set()   # diagonals that did not move: leave them out of later routes
     best = 1 << 30   # shortest remaining route seen; a leg that does not beat it is a stall
     last_dir = None
     for _ in range(40):  # legs, including replans
@@ -439,13 +460,14 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
                 return True, log
             log.append(f"pushed {push} at {room.tile} but the room did not change ({reply.splitlines()[0]})")
             return False, log
-        clear = room.route(goal)
-        path = clear or room.route(goal, avoid_people=False)
+        bn = frozenset(banned)
+        clear = room.route(goal, banned=bn)
+        path = clear or room.route(goal, avoid_people=False, banned=bn)
         if not path and planes:
             # the kept planes may be stale (an event can open a door): read them once more
             room, planes = Room(ra), None
-            clear = room.route(goal)
-            path = clear or room.route(goal, avoid_people=False)
+            clear = room.route(goal, banned=bn)
+            path = clear or room.route(goal, avoid_people=False, banned=bn)
         if not path:
             log.append(f"no walkable route from {room.tile}")
             return False, log
@@ -470,7 +492,11 @@ def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tri
         now = (x >> 8, y >> 8)
         log.append(f"{describe([first])}: {before} -> {now} ({' '.join(reply.split())})")
         if now == before:
-            log.append(unstick(ra, Room(ra, planes)))
+            if dx and dy:
+                banned.add((before[0], before[1], before[0] + dx, before[1] + dy))
+                log.append(f"the diagonal {first[0]} from {before} did not move: routing without it")
+            else:
+                log.append(unstick(ra, Room(ra, planes)))
     log.append("gave up after 40 legs")
     return False, log
 
