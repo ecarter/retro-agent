@@ -134,6 +134,9 @@ Findings that cost time:
   image file", session 95, once in 95 sessions): the wait trusted a size that held still for 50 ms.
   It now waits until the PNG ends with its IEND chunk (all 50 recent frames do). Tested: 40
   screenshots in a row, each opened and verified by Pillow, 0.18 s each.
+- Fixed 2026-12-16: guide step 155 (Bekkler's clone game) said the buttons were unconfirmed, and
+  sessions 94-95 spent most of two sessions working them out by experiment. It now has the mapping
+  from four walkthroughs (A surprised, Y laugh, L/R arms, mirrored), the 22-move win and the loss cost.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
