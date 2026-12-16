@@ -384,12 +384,15 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
     (diagonals: the y axis), the room changes, or a text box starts. Returns the STEPS reply."""
     dx, dy = DIRS[direction]
     slot = room.slot
+    edge_right = None
     if dy and not dx and side:
         # a doorway on the line between two tiles: slide to that line first, then walk straight
         # through. Holding the diagonal instead carried the walker past the line into the next
         # tile, where the step is blocked (seen at every Manoria doorway, sessions 12 and 13)
         xaddr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
         edge = room.tile[0] * 256 + (0 if side < 0 else 0x100)
+        if side > 0:
+            edge_right = edge
         if room.pos[0] != edge:
             way, op = ("right", ">=") if room.pos[0] < edge else ("left", "<=")
             ra.steps(f"press 1 {way} 30; stop {xaddr} {op} {edge}")
@@ -418,7 +421,16 @@ def _walk_leg(ra: RetroArch, room: Room, direction: str, target: tuple[int, int]
     held = direction + ("+left" if side < 0 else "+right" if side > 0 else "")
     script = (f"press 1 {held} {frames}; stop {addr} {op} {value}; "
               f"stop {ct.LOCATION:x} != {room.loc & 0xFF}; stop becomes {ct.TEXTBOX:x} != 0")
-    return ra.steps(script)
+    reply = ra.steps(script)
+    if edge_right is not None:
+        # a doorway on a tile's right edge leaves the walker on the line, x = (tile + 1) * 256, which
+        # reads as the next tile over; the route then plans from the wrong tile and can loop (session 84,
+        # Ocean Palace Side Rooms: a diagonal and this leg, back and forth). Step just inside the tile.
+        xaddr = f"{ct.OBJ_X + slot + 1:x}:{ct.OBJ_X + slot:x}"
+        x = leader_pos(ra)[0]
+        if x >= edge_right and ra.read(ct.LOCATION, 1)[0] == room.loc & 0xFF:
+            ra.steps(f"press 1 left 6; stop {xaddr} <= {edge_right - 1}")
+    return reply
 
 
 def walk(ra: RetroArch, goal: set[tuple[int, int]], push: str | None = None, tries: int = 4) -> tuple[bool, list[str]]:
