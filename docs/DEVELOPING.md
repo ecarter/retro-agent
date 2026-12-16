@@ -68,6 +68,11 @@ Findings that cost time:
   front of it, then as floor. A route that says "no route" may still be walkable a step later.
 - A 2-frame `x` press doesn't open the field menu; 4 frames does. An `x` right after the menu closes
   is ignored about one time in three, so `menu.close` waits half a second.
+- Spekkio's laps (room 0x1D1), found by the player in session 36 and not rechecked by hand:
+  door (5,14), corners (1,11), (5,3), (13,7), then south to the door. Each corner keeps its own
+  lap count and a lap counter sits at work RAM offset 0x10212; at 3 the room switches to its
+  success state. Talking to Spekkio mid-way resets them. `walk_to` cuts inside the room and
+  misses the west corner; holding the direction into the wall hits every corner.
 
 ## Open issues (2026-12-15)
 
