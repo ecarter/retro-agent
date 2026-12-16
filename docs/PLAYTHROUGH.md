@@ -306,6 +306,18 @@ with the cost of each story chapter.
   at the save point with the party full, then fought Dalton (3500 HP) in the throne room. Dalton hits
   back after some attacks, so it kept everyone above 150 HP and won without anyone going down.
 
+- **Sessions 82-84: the Ocean Palace bridge button.** With Lucca swapped in for the Golem Twins ahead,
+  the party entered the Ocean Palace (story 0xc3). The guide said only "press the button on the middle
+  bridge", and sessions 82 and 83 searched the lava-ring hall, the Piazza and the side rooms (Kaiser
+  Arm, Aeon Helm) without reaching it: the player could see a blue-lit button but no route led there.
+  Reading the room's collision showed the middle strip walled off from the ring. Between batches a
+  research helper read three walkthroughs: the button sits in a separate southern area, reached
+  through the lower-right side room. With that in guide step 140, session 84 went south, crossed a
+  lava bridge (SonicArrow on the way), reached the strip, pressed the switch (its light never changes,
+  so it checked the door instead) and found the bottom exit open: B3 Landing, then the Grand
+  Stairwell. In these rooms the player also read which elements heal each Scout from the battle
+  summary and chose fire or plain attacks to match.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
