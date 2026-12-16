@@ -353,6 +353,13 @@ with the cost of each story chapter.
   and it left without a fight. Dalton Plus came next, aboard the Epoch. His Iron Orb halved the
   party's HP and Frog went down, but Ayla and Marle finished him (2800 HP, +2000 G).
 
+- **Session 91: Magus joins.** With the Epoch flying, the party rested at the Last Village and flew to
+  the North Cape, where Magus waits by a sparkle. The player saved beside it first, since the choice
+  can't be undone, and meant to decline his challenge so he would join. Two queued presses answered
+  "Yes" instead; it reloaded and replayed the scene one box at a time, chose "No", then found that
+  walking away is what makes Magus speak up. Another pair of queued scripts typed "AAgus" on his naming
+  screen, and the player set it back to "Magus" before accepting. He joins at Lv37 (story 0xd3).
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
@@ -490,3 +497,7 @@ with the cost of each story chapter.
   opened the fight-or-join question and the second confirmed the highlighted "Yes". `state rewind`
   failed because rewind was off in RetroArch, so it reloaded the checkpoint it had saved beside the
   sparkle and replayed the scene one box at a time.
+- **"AAgus" (session 91).** Two `play` scripts were sent in one message. The first stopped when Magus's
+  naming screen opened, as its guard should; the second started with the naming screen already up, so
+  the guard (which only arms outside special screens) let its `a` presses type letters. The player
+  noticed and restored the name.
