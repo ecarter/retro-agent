@@ -31,7 +31,9 @@ for i in $(seq 1 $sessions); do
     --append-system-prompt "$(cat agent/PLAYER.md)" \
     --mcp-config .mcp.json --strict-mcp-config \
     --allowedTools "mcp__retroarch" "Read(runtime/notes.md)" "Edit(runtime/notes.md)" "Write(runtime/notes.md)" \
-    --disallowedTools "Bash" "WebFetch" "WebSearch" "Agent" \
+    --disallowedTools "Bash" "WebFetch" "WebSearch" "Agent" "Grep" "Glob" \
+      "Read(README.md)" "Read(docs/**)" "Read(agent/**)" "Read(devpage/**)" "Read(bin/**)" \
+      "Read(data/**)" "Read(*.py)" "Read(runtime/sessions/**)" "Read(runtime/state_log.jsonl)" \
     --output-format stream-json --verbose \
     > runtime/sessions/$stamp.jsonl
   python3 -I - runtime/sessions/$stamp.jsonl <<'PY' || true
