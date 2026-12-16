@@ -88,15 +88,20 @@ def look(scale: int = 2):
 
 @mcp.tool()
 def press(buttons: str, frames: int = 4, wait: int = 20, look: bool = True):
-    """Press buttons together for some frames, let go, then run `wait` more frames; the game pauses after.
+    """Press buttons together for some frames, let go, then run `wait` more frames (up to 3600); the game
+    pauses after.
 
     buttons: one or more of a b x y l r start select up down left right, joined by "+" (e.g. "right+b").
     60 frames is one second. Walking one tile in Chrono Trigger takes about 16 frames held.
     """
     frames = max(1, min(frames, MAX_FRAMES))
-    wait = max(0, min(wait, MAX_FRAMES))
-    script = f"press 1 {ra._buttons(buttons)} {frames}" + (f"; run {wait}" if wait else "")
-    return _with_frame(ra.steps(script), look)
+    wait = max(0, min(wait, 3600))
+    first = min(wait, MAX_FRAMES - frames)  # press + run share one request's frame limit
+    script = f"press 1 {ra._buttons(buttons)} {frames}" + (f"; run {first}" if first else "")
+    out = ra.steps(script)
+    if wait > first:
+        out = ra.run(wait - first)
+    return _with_frame(out, look)
 
 
 @mcp.tool()
