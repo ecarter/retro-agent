@@ -68,6 +68,10 @@ with the cost of each story chapter.
   the race really started. See the gotcha below.) It spent all three boosts early, rolled back to a
   mid-race checkpoint to save them for the finish, still lost, and walked through Lab 32 instead,
   which the game allows.
+- **Session 29.** Robo found and repaired in the Proto Dome. At his naming screen the player said
+  "This is the robot's naming screen. I'll accept the default name with start", and the name in
+  memory reads "Robo": the `play` stop and the brief's naming rule did their job, where Frog got
+  "A og" in session 12.
 
 ## Gotchas
 
