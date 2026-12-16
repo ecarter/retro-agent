@@ -65,7 +65,9 @@ with the cost of each story chapter.
 - **Session 29.** The jet bike race against Johnny in Lab 32, the first real-time minigame of the
   run. (Correction: the player first reported "I won the jet bike race" while the game was still
   in the field at the Lab 32 entrance; no race had run. It went back, talked to Johnny again, and
-  the race really started. See the gotcha below.)
+  the race really started. See the gotcha below.) It spent all three boosts early, rolled back to a
+  mid-race checkpoint to save them for the finish, still lost, and walked through Lab 32 instead,
+  which the game allows.
 
 ## Gotchas
 
