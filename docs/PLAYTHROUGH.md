@@ -457,6 +457,11 @@ with the cost of each story chapter.
 - **Healing items added by memory edit (2026-12-17, ~10:00).** The owner left the next step to the developer, who
   wrote 30 MegaElixirs and 10 Lapis into empty bag slots at the Lavos save (slot 9), the smaller of the two
   remaining edits (the other was raising levels). Checked in battle: the item list shows both.
+- **Session 172: Lavos's outer shell falls (2026-12-17, ~10:11).** From slot 9 with full MP and the MegaElixirs, Crono
+  cast Lightning2 and Magus Fire 2 every turn, and a MegaElixir went out whenever a Lavos hit was due ("a hit is due
+  soon, so I'll heal"), with Marle left down from the opener. Lavos went 10000 to 0 in about 45 actions for 9
+  MegaElixirs; Magus's Fire 2 finished it from 579. The party walked into the Lavos Tunnel inside the shell, healed
+  with a MegaElixir, saved slot 7 and headed for the save point.
 
 ## Gotchas
 
