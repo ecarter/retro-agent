@@ -408,6 +408,9 @@ with the cost of each story chapter.
   (the location even reads "Zenan Bridge (Battle with Lavos)"). At Lv33-38 the party won all six without a
   rollback, working out each one's weakness: physical hits did nothing in round 3 until Magus's Fire 2, and
   the Nizbel-like sixth took ~26 a hit until Lightning 2 shocked it, then ~640.
+- **Session 111: Lavos's first form falls.** The 6666 HP Lavos itself shifts which elements heal it every
+  turn; the battle list's "healed by ... right now" let Magus pick the open one each time (Lightning 2,
+  Water 2, Fire 2). It was won on the last Mid Tonic and Elixir, Frog at 0 MP.
 
 ## Gotchas
 
