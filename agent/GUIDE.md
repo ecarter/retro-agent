@@ -449,6 +449,9 @@ setting.
      Optional: a Magic Tab lies in the hallway of sparkles [CoN; Thonky says near the end of the passage].
 125. Check the seats to board. Epoch controls (Thonky): Y opens the time gauge, D-pad or L/R picks the era,
      A goes, B cancels. Never pick 1999 AD (final boss). Pick 12,000 BC.
+     Once it flies (step 151), A lands only where the Epoch's shadow is over open flat ground, not over
+     forest, mountains, water or buildings; if A does nothing, move a little and try again (session 98
+     landed with one A press south of Keeper's Dome after session 97 spent ~25 calls on it).
 126. Optional now that the pendant is charged: sealed doors and chests everywhere (Thonky lists them:
      elemental Mails/Vests, Gold Stud, Wall Ring, Dash Ring, Safe Helm, Power Ring, Magic Ring, Speed and
      Power Tabs). The Mails and Vests help a lot against later fire/ice bosses. Trick: in 600 AD only
@@ -567,6 +570,8 @@ setting.
      again: he gives the Chrono Trigger (also called the Time Egg) and says he is the Guru of Time. He
      sends you to Belthasar.
 154. Fly to 2300 AD, Keeper's Dome (0x0F1). Go to the back, talk to the Nu: you need a clone of Crono.
+     Keeper's Dome and Death Peak share the island due south of Arris Dome; Death Peak is north of the
+     Dome. Land on the flat ground just south of the Dome.
 155. The clone (needed): fly to 1000 AD, Leene Square (0x1B7). You need 40 Silver Points (Thonky). Easy way:
      fight Gato west of Leene's Bell three times (15 points each, one hit kills him). The man in the tent
      left of the bell shows your total. Save outside, then enter the skull-horned tent in the southeast:
@@ -574,7 +579,8 @@ setting.
      you repeat them. Buttons (RPGClassics, Caves of Narshe, two more agree): A = surprised, Y = laugh,
      L = raise left arm, R = raise right arm. Arms are MIRRORED per RPGClassics and the smartphone guide:
      when the clone raises ITS left arm, press R (if a mirrored press misses, try the same side). One move
-     at a time: copy each pose before the next; 22 matches in a row wins, and the pace speeds up near the
+     at a time: copy each pose before the next; when the clone repeats a pose, nothing visible changes,
+     but it is a new move and needs its own press; 22 matches in a row wins, and the pace speeds up near the
      end (where runs fail). Losing still sells you the clone, cheaper the more you matched, but one player
      paid 60,000 G, so win it: save just before talking to Bekkler and reload to retry.
 156. Go to Crono's house: talk to Crono's mother upstairs in Crono's Room (0x002) and take the clone.
@@ -589,6 +595,15 @@ setting.
      Run north (hold B) to the first doll and talk to it: it becomes a tree. Stand right behind (south
      of) the tree and press nothing while the wind blows. When it stops, run (east for a Power Tab, then
      back behind the tree), then north to the next tree; repeat until the next area.
+     Measured 2026-12-16 (sessions 98-99 lost a whole session here): gusts last about 250 frames, calm
+     about 350, repeating every ~600. Tree 1 (trunk (55,48)) shelters you standing still at (55,50).
+     Tree 2 (trunk (56,31)) shelters ONLY while you hold Up into it, without letting go, at (56,32);
+     standing still there, holding B, or stopping for 20 frames gets you blown back. The wind phase
+     repeats exactly from a loaded save, so save behind tree 1 and time from the load. From a load
+     where the next calm starts about 40 frames in, this one `play` reached Death Peak South Face:
+     "run 40; press 1 b+up 250; press 1 b+up+right 12; press 1 b+up 16; press 1 up 382; press 1 b+up 290"
+     (leave tree 1 as a calm starts, hold Up at tree 2 through the next gust, then run north to the exit
+     at (54-57,17) starting soon after that gust ends; starting 150 frames later was too late).
 160. Climb the ladders, fight Krakkers (Macabres they bring are weak to magic). Thonky: at the split go
      southeast; there is a hard-to-see save point between two trees. Go north into the cave: boss.
 161. Boss Lavos Spawn (head 4000 HP, shell 10,000 HP). Hit ONLY THE HEAD (the mouth), with physical techs
