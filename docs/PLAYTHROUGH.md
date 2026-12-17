@@ -383,6 +383,10 @@ with the cost of each story chapter.
   Session 101 went round a dead-end ledge on the Southeast Face, found the BraveSword (Frog) and
   StarScythe (Magus) in a hidden cave, and saved before the second Lavos Spawn on the Northeast Face;
   session 102 beat it the same way, head only, in its first twenty calls.
+  Session 104 crossed the slippery ledge with the tested script, cleared the eight falling Krakkers
+  (VedicBlade), and found the Northwest Face a dead end; session 105 beat the third Lavos Spawn in the
+  Guardian Spawn room (the battle list now named its head "(part of Lavos Spawn)") and climbed its
+  shell, as the third doll said ("Push the shell... Climb the shell...").
 
 ## Gotchas
 
