@@ -525,3 +525,7 @@ with the cost of each story chapter.
   naming screen opened, as its guard should; the second started with the naming screen already up, so
   the guard (which only arms outside special screens) let its `a` presses type letters. The player
   noticed and restored the name.
+- **Death Peak's slippery ledge (sessions 102-103).** The guide said to move when the wind calms, so the
+  player spent nearly two sessions timing calms that don't exist there: released, the party always
+  slides; held Up, it stays. A search from the player's save found the real rule (run, and climb before
+  each step west, because the ridge is higher in the middle) and a 400-frame script across.
