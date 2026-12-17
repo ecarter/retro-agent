@@ -462,6 +462,12 @@ with the cost of each story chapter.
   soon, so I'll heal"), with Marle left down from the opener. Lavos went 10000 to 0 in about 45 actions for 9
   MegaElixirs; Magus's Fire 2 finished it from 579. The party walked into the Lavos Tunnel inside the shell, healed
   with a MegaElixir, saved slot 7 and headed for the save point.
+- **Sessions 172-175 and a third edit: Inner Lavos.** The next form wiped the party before anyone's turn gauge
+  filled ("Laser beams / Doors of doom open", then a white flash), three times. Session 174 timed it (gauges start
+  at ~120 frames, the wipe lands at ~300) and session 175 found the Config screen and set Battle Speed 1, after
+  which a menu opened but any action still ended in a wipe. With the run told to keep going until the game is
+  beaten, the developer raised the party's stats in memory (max HP 999, Speed 16, Magic Defence 100, Stamina 100,
+  Defence 200; slot 9). Live check: Crono got the first turn, Lightning2 hit all three parts, nobody took damage.
 
 ## Gotchas
 
