@@ -2,8 +2,8 @@
 
 **Status:** the license recommendation and the provenance wording below are applied: `LICENSE` (MIT),
 `games/chrono_trigger/LICENSE` (GPL-3.0) with its `NOTICE`, SPDX lines in the adapter's files, the license
-fields in `pyproject.toml`, and a License section in the README. Still open: the old screenshot in history,
-which needs a new repo before anything is published.
+fields in `pyproject.toml`, and a License section in the README. The old screenshot was stripped from
+history the same day (below), so nothing in this audit blocks publishing any more.
 
 The repo is close to publishable. Three things stand in the way: there is no license yet, part of the Chrono
 Trigger adapter derives from GPL-3.0 code, and one old commit holds a copyrighted game frame. Secrets, personal
@@ -47,10 +47,11 @@ What applying it takes:
 
 ## Must fix before publishing
 
-1. **The old screenshot is still in history.** Commit `45815b9` added `docs/screenshot.jpg` as a Chrono Trigger
-   frame; `c670cba` replaced it with the dev page's charts. Publishing the history publishes the frame. Fix: strip
-   that one blob with `git filter-repo` and publish a new repo from the result, the way the earlier rollouts
-   did. A force-push to an existing GitHub repo would leave the old commit reachable by its SHA.
+1. **The old screenshot was in history. Done.** The commit "README with a screenshot" added `docs/screenshot.jpg`
+   as a Chrono Trigger frame, and a later README commit replaced it with the dev page's charts. That one blob
+   was stripped from every commit with `git filter-repo --strip-blobs-with-ids`. All 272 commits are kept, the
+   current files are unchanged (same tree), and the 262 commits from the screenshot onwards have new IDs. The
+   repo had no remote, so no published copy holds the old commits.
 2. **License files**, as above.
 3. **Provenance wording** in the three adapter headers and the README, as above.
 
