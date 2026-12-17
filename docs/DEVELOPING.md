@@ -199,15 +199,19 @@ Findings that cost time:
   bare names with empty input (`state {}`), followed at once by the correct `mcp__retroarch__state` call: the
   model sometimes emits a malformed call. The first guess (tools not loaded) was wrong; agent/PLAYER.md's full
   select list stays (session 116 used it) but does not prevent this. One call each; nothing to fix server-side.
-- Session 118: right as a Lavos round opened, a battle list read "0 Nu HP 57343/55551; 1 Nu HP 0/0; ..." (the
-  enemy tables before the game fills them). The player recognised it and waited, one call. Possible fix: in
-  battle.read, treat enemies with max HP 0 or HP above max as "the battle is still loading" and say so.
+- Fixed 2026-12-16: as a battle opens, the enemy tables can read as garbage for a few frames (session 118:
+  "0 Nu HP 57343/55551" and five "Nu HP 0/0"). Enemies with max HP 0 or HP above max are skipped; if none is
+  readable the list says the battle is still loading. Tested live from the player's slot 6 (loaded only),
+  reading every 3 frames while walking into Lavos: all FF (empty list), then all 00 ("not readable yet",
+  where the old code listed eight "Nu"), then "0 Lavos HP 10000/10000".
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
   fight, 2026-12-16).
-- `heal` uses single-target healing techs only. Group heals (Heal, Heal Beam) skip the target picker and have
-  not been tried. Field items are not supported, and that now costs real turns: session 119 spent 22 calls
-  (X, cursor to Item, two tries, target) to give one Elixir to Crono between Lavos rounds. Wanted: `heal` (or a
-  `use_item`) that opens the field menu, picks the item by id and the member by name, checking cursor bytes.
+- `heal` uses single-target healing techs only; group heals (Heal, Heal Beam) not tried. Field items are not
+  supported, and that cost turns: session 119 spent 22 calls (X, cursor to Item, two tries, target) to give
+  one Elixir to Crono; its notes now hold the key sequence. Probed 2026-12-16 for a `use_item` tool: the top
+  icon row's cursor is $0054 (also $0081, $0411; 0 equip, 1 item, 2 tech, ...); Item opens "Use/Move /
+  Organize", then a one-column list in bag order. The list cursor is not pinned down: $0054/$0081/$0415/$0D26
+  count with Down but the hand on screen lags a step. Not built: needs the target picker probed too.
 - The local model (`ask_local`) is barely used. Nobody has measured how accurate it is.
