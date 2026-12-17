@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger (USA) game state from work RAM.
 
 Addresses are 0-based WRAM offsets ($7E0000 = 0, $7F0000 = 0x10000).

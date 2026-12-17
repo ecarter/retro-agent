@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Room and world-map payloads for the dev page (devpage/index.html draws these shapes)."""
 from __future__ import annotations
 

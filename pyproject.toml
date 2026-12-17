@@ -1,7 +1,10 @@
 [project]
 name = "retro-agent"
 version = "0.1.0"
-description = "Claude and a local model play SNES games in RetroArch through its network command interface"
+description = "Claude plays games in RetroArch through its network command interface, with a game adapter per game"
+license = "MIT AND GPL-3.0-only"   # MIT for the project, GPL-3.0-only for games/chrono_trigger/
+license-files = ["LICENSE", "games/chrono_trigger/LICENSE"]
+authors = [{ name = "E. T. Carter" }]
 requires-python = ">=3.12"
 dependencies = [
     "mcp>=1.20,<2",  # 2.x renamed FastMCP to MCPServer

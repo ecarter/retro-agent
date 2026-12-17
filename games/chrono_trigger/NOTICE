@@ -1,0 +1,25 @@
+Chrono Trigger adapter for retro-agent
+Copyright (C) 2026 E. T. Carter
+
+This directory (games/chrono_trigger/) is licensed under the GNU General Public
+License, version 3 only (GPL-3.0-only); the full text is in LICENSE next to this
+file. The rest of retro-agent is under the MIT License (../../LICENSE).
+
+Why this directory differs: nav.py, world.py and battle.py were written after
+reading open-game-access's Chrono Trigger adapter, both its documentation
+(docs/design/chrono-trigger-adapter.md) and its source (Core/ct_adapter.cpp),
+https://github.com/devinprater/open-game-access, which is GPL-3.0. They are a
+Python reimplementation, checked against the live game, but they follow that
+code closely enough to be treated as derived from it, so this directory carries
+the same license.
+
+Third-party data in data/ keeps its own MIT notices (see data/SOURCES.md):
+location names from GitExl/CTViewer, item and enemy names from Pseudoarc/ctrando.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Chrono Trigger is a trademark of Square Enix. This project is not affiliated
+with or endorsed by Square Enix, and includes no ROM, graphics or audio from the
+game.

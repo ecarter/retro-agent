@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger (SNES, USA): the game adapter used for the first full run (2026-12-15 to 12-17)."""
 from __future__ import annotations
 

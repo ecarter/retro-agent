@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger field menu: heal the party with techs, out of battle.
 
 Checked live on 2026-12-15 in Manoria Main Hall (600 AD) with Frog's Slurp: Crono 53 -> 96 HP for

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Named cheats for Chrono Trigger, used only when cheats are on (RETRO_AGENT_CHEATS=on).
 
 Each one writes through RetroArch.write, so it is refused when cheats are off and logged when they are

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger's own tools: items, room and world-map navigation, battles and the field menu."""
 from __future__ import annotations
 
