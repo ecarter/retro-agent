@@ -449,6 +449,11 @@ with the cost of each story chapter.
 - **MP filled by memory edit (2026-12-17, ~03:59).** With every replay ending at Lavos short of MP, the party's MP
   was written to its maximum in RAM at the owner's request (Crono 75, Marle 74, Magus 85), in the field in front of
   Lavos, and saved as slot 9. This is the run's only stat edit; everything before it was earned in play.
+- **Sessions 168-171: full MP is not enough.** Six real fights from slot 9, all lost the same way: Crono's opener
+  draws a hit on everyone that kills Marle, Crono falls a few actions later, and Magus casts Fire 2 (about 660)
+  alone until a Lavos hit kills him and the world-ending scene plays. Best result about 6,700 of 10,000 HP. An
+  Elixir, a Mid Tonic, Ice 2 and Crono's Life (Marle back at 124 HP) each bought a turn or two at most. 168's
+  verdict: the limit is Magus's HP, not MP; winning would need about 2,000 HP of healing the bag does not have.
 
 ## Gotchas
 
