@@ -204,15 +204,24 @@ Findings that cost time:
   readable the list says the battle is still loading. Tested live from the player's slot 6 (loaded only),
   reading every 3 frames while walking into Lavos: all FF (empty list), then all 00 ("not readable yet",
   where the old code listed eight "Nu"), then "0 Lavos HP 10000/10000".
-- Session 120 (Lavos, 10,000 HP): `fight item Revive target Marle` replied "done", but the same reply still listed
-  Marle as DOWN and Revive x4 (unchanged). Either the item never went off or it was still queued behind Lavos's
-  animation; nothing checks. Fix drafted: after an item action, compare the item's count and say so if it did
-  not drop. To test at the pause in the Laser Guard fight (slot 2), where Revive worked before.
-- Sessions 109-121, guide gap: 13 sessions inside the Lavos shell. Rounds 1-9 and Lavos itself share one pool of
-  MP and items with no save point, shop or refill until Lavos falls; at Lv33-38 the party won round 9 three times
-  and always reached Lavos (10,000 HP) out of MP. Every save slot is now inside the shell (slot 7 = shell entry),
-  so the run cannot simply go back out. Drafted: a warning in step 169 (keep a slot outside, don't grind replays).
-  To check at the pause: whether the shell entry (slot 7) has a way back out.
+- Fixed 2026-12-16: `fight item` reported "done" while the count stayed the same (session 120, a Revive on
+  Marle). After an item it now compares the count and says so if it did not drop. Tested live (Lavos round 7
+  from slot 2): a Heal on Crono replied done with no warning and left the bag. The warning path itself has
+  not been seen live.
+- Fixed 2026-12-16: several `fight` calls in one message (session 120 queued three) can land on the wrong
+  member. Every tool now takes one lock, so calls never interleave (tested: two threads calling the server
+  at once finished 0.6 s apart, in order), and `fight` takes an optional `who` (tested live: who=Nobody on
+  Crono's turn did nothing and left his menu open). PLAYER.md says to send one per message or give `who`.
+- Fixed 2026-12-16: an unknown tech or item is refused before the menu is touched (session 120: the cursor
+  was left on "Tech" and the player spent a call backing out). Tested live: the command row stayed at 0.
+- Fixed 2026-12-16: a battle still loading can read as "2 Nu HP 13877/18003" next to "Beret x198" (session
+  122); item counts above 99 now also mean "not readable yet", for enemies and items. Tested live walking
+  into round 7 from slot 2: both lines read "not readable yet" until the menu opened.
+- Sessions 109-123, guide gap: 15 sessions inside the Lavos shell, short of MP for Lavos itself. Step 169
+  now warns that there is no restock and no exit inside, and to keep a save outside. Checked 2026-12-16 from
+  scratch slot 99: RESET gets no reply and does nothing; losing to Lavos plays the world-ending scene and
+  goes to the title (pressing A there started a new game, so whether Continue holds an older in-game save is
+  still unknown). The run itself can only go forward from inside the shell.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
