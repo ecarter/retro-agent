@@ -168,6 +168,11 @@ Findings that cost time:
   (61,7) and walked west to a ledge at (56,3-5); there `room_map` and `go_to_exit` find no walkable route
   to any exit, not even exit 5 (60-62,6) it had just used, and the player tried `play` moves by hand.
   Probably a walkability gap on this ledge (a layer or a partial tile). To check at the next pause.
+- Sessions 102-103, guide gap: the second windy ledge on Death Peak Upper North Face (0x106, step 163)
+  took most of session 102 (checkpoint, step west in a calm, roll back on a slip: from x=27 to x=16)
+  and session 103 is still guessing calm start times from the player's slot 8 at (16,7). To do at the
+  pause: sweep start times from slot 8 the way the first wind was timed, and write the gust cycle and a
+  tested script into step 163.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
