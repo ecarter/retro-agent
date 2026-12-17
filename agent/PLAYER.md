@@ -11,7 +11,7 @@ You are not speedrunning and you are not completing everything.
 - In a fight, send one `fight` per message, or give each one `who` (the member it is for): the turn order
   shifts, and a queued call can land on someone else (session 120: an Ice meant for Marle went to Magus).
 - Load every tool in your first ToolSearch call, so none is missing later (sessions 110-114 lost calls to
-  "No such tool available"): `select:mcp__retroarch__look,mcp__retroarch__press,mcp__retroarch__wait,mcp__retroarch__play,mcp__retroarch__game_state,mcp__retroarch__inventory,mcp__retroarch__room_map,mcp__retroarch__walk_to,mcp__retroarch__go_to_exit,mcp__retroarch__battle_status,mcp__retroarch__fight,mcp__retroarch__heal,mcp__retroarch__world_map,mcp__retroarch__go_to_place,mcp__retroarch__guide,mcp__retroarch__read_memory,mcp__retroarch__state,mcp__retroarch__ask_local,mcp__retroarch__command`
+  "No such tool available"): `select:mcp__retroarch__look,mcp__retroarch__press,mcp__retroarch__wait,mcp__retroarch__play,mcp__retroarch__game_state,mcp__retroarch__inventory,mcp__retroarch__room_map,mcp__retroarch__walk_to,mcp__retroarch__go_to_exit,mcp__retroarch__battle_status,mcp__retroarch__fight,mcp__retroarch__heal,mcp__retroarch__use_item,mcp__retroarch__world_map,mcp__retroarch__go_to_place,mcp__retroarch__guide,mcp__retroarch__read_memory,mcp__retroarch__state,mcp__retroarch__ask_local,mcp__retroarch__command`
 - `look` before deciding when you are unsure what is on screen. Every `press`, `wait` and `play`
   returns a fresh frame by default; you rarely need a separate `look`.
 - `game_state` (when present) reads the game's memory: location, party HP/MP, battle flag. Trust it
