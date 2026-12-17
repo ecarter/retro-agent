@@ -404,6 +404,10 @@ with the cost of each story chapter.
   Magus in the party (Frog, Robo, Magus at Lv35/33/38), took the bucket at the End of Time ("Go to Day of
   Lavos 1999?" Yes), climbed the outer shell and stopped right before Lavos, with saves before the bucket,
   inside the shell and before the scene to roll back to.
+- **Session 110: six rounds of old bosses.** Lavos's first phase replays past bosses one room at a time
+  (the location even reads "Zenan Bridge (Battle with Lavos)"). At Lv33-38 the party won all six without a
+  rollback, working out each one's weakness: physical hits did nothing in round 3 until Magus's Fire 2, and
+  the Nizbel-like sixth took ~26 a hit until Lightning 2 shocked it, then ~640.
 
 ## Gotchas
 
