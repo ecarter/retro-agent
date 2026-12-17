@@ -374,6 +374,11 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
                                 else next((f"{e['slot']} {e['name']}" for e in b["enemies"] if e["slot"] == tv - 3), f"slot {tv - 3}")))
     if _byte(ra, TARGETING) == 1:
         _tap(ra, "a", 4)   # confirm the target
+        ra.run(8)
+        if _byte(ra, TARGETING) == 1 and _byte(ra, TURN) == seat:
+            # the hand is still up on the same member's turn: the confirm was dropped and nothing was cast
+            # (session 177's "done" Fire 2 that never went off; reproduced live by dropping this tap)
+            _tap(ra, "a", 4)
 
     # 4. let the action play out, then run to the next command menu or the end. Another member's menu
     # can open while this action is still on screen (seen live: Lucca's hit landed after Crono's menu
