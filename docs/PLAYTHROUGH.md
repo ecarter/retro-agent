@@ -448,7 +448,7 @@ with the cost of each story chapter.
   at 4 and one Elixir, less than the run before. 165-167 probed once or not at all.
 - **MP filled by memory edit (2026-12-17, ~03:59).** With every replay ending at Lavos short of MP, the party's MP
   was written to its maximum in RAM at the owner's request (Crono 75, Marle 74, Magus 85), in the field in front of
-  Lavos, and saved as slot 9. This is the run's only stat edit; everything before it was earned in play.
+  Lavos, and saved as slot 9. This was the first of five edits; everything before it was earned in play.
 - **Sessions 168-171: full MP is not enough.** Six real fights from slot 9, all lost the same way: Crono's opener
   draws a hit on everyone that kills Marle, Crono falls a few actions later, and Magus casts Fire 2 (about 660)
   alone until a Lavos hit kills him and the world-ending scene plays. Best result about 6,700 of 10,000 HP. An
@@ -489,9 +489,21 @@ with the cost of each story chapter.
   182 reached 16,756 and wiped to Evil Star and a heavy follow-up; 183 took it from 30,000 to 16,644 and handed the
   fight on mid-battle; 184 destroyed the centre once, kept everyone alive and finished the core from 14,004 with no
   deaths. The ending, "Moonlight Parade", played; slot 5 holds the moment after the win.
+- **Sessions 185-187: playing out the ending (2026-12-17, ~13:16 to ~13:45).** Session 185 cleared the last parade
+  dialogue, got free control as Marle at the night fair, waited about 6,000 frames for credits and stopped after 8
+  actions, reporting the game finished. It wasn't: in this ending the player walks Marle around the fair. A
+  developer note from an endings guide sent 186 north through Leene Square to the Telepod Exhibit, where the
+  friends said goodbye and the Gate closed; then a soldier said the King wanted Marle, and control came back again.
+  A second note sent 187 to the King in Leene Square. He only answered from (22,14) facing left. His new bell,
+  "Nadia's Bell", the Epoch scene and the fireworks followed, then the credits, ending on a "The End" screen
+  that stays up. Slot 10 holds that screen.
 
 ## Gotchas
 
+- **"The game is finished" when it wasn't (session 185).** Free control after the parade looked like the end,
+  and the session stopped without trying to move. The ending hands control back twice. The guide's step 173
+  said only "let the credits run", which was wrong for this ending; a session that had walked around would
+  have found the next scene.
 - **The game-over scene saved as progress (session 168).** The first full-MP attempt at Lavos took it to 8048 HP
   before the party fell. The world-ending scene that follows a loss looked like a new area ("the Apocalypse"), and
   the player saved it into slot 6, overwriting the after-round-8 save, before recognizing the ending and rolling

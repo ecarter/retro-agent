@@ -3,8 +3,8 @@
 Claude Sonnet 5.5 played Chrono Trigger (SNES) from a new game to the ending in RetroArch. It saw and acted
 through this project's own MCP server: memory reads for game state, room maps and routes built from the game's
 own data, a battle tool, and an optional story guide. It ran as 184 headless sessions of about 90 actions each,
-from 2026-12-15 10:38 to 2026-12-17 12:55. The ending ("Moonlight Parade") played after session 184 destroyed
-the Lavos Core.
+from 2026-12-15 10:38 to 2026-12-17 12:55, when session 184 destroyed the Lavos Core. Three more sessions
+(185-187) played out the ending to the credits and the "The End" screen, at about 13:45.
 
 The run is not a clean one. At the final dungeon, a Lv32-38 party (about ten levels under the guide's advice)
 was stuck inside Lavos with no exit and no shop. Five memory edits got it through; they are listed below, with
@@ -14,12 +14,13 @@ everything before them earned in play.
 
 | | |
 |---|---|
-| Sessions | 184 |
-| Turns | 16,745 (about 92 a session) |
-| Wall time | 38.0 h (model time 8.0 h) |
-| Cost if billed at API rates | $234.76 (about $1.29 a session); all sessions ran on a subscription |
-| Tool calls | 16,652, of which 36 errored (0.2%) |
-| Most used tools | `fight` 5,044, `play` 3,064, `press` 1,826, `wait` 1,393, `walk_to` 1,012, `go_to_exit` 704 |
+| Sessions | 187 (184 to the win, 3 for the ending) |
+| Turns | 16,939 (about 91 a session) |
+| Wall time | 38.7 h (model time 8.1 h) |
+| Cost if billed at API rates | $238.48 (about $1.28 a session); all sessions ran on a subscription |
+| Tool calls | 16,787, of which 36 errored (0.2%) |
+| Most used tools | `fight` 5,044, `play` 3,070, `press` 1,905, `wait` 1,412, `walk_to` 1,018, `go_to_exit` 708 |
+| Memory edits | 5, all by the developer (listed below): an assisted run |
 
 Where the time went: the first 26 chapters took about 110 sessions. The Black Omen and Lavos took the other
 74, most of them replaying the Lavos shell's nine rounds of old bosses with too little MP.
@@ -59,6 +60,9 @@ runs. Only one error came from inside `fight`.
   could not be replayed and finished in one session. Saving after every round let the replay span sessions.
 - **Sessions that give up.** At hard walls many sessions probed once and quit in under ten actions. A note
   saying "no help is coming, use the whole session" changed that at once.
+- **"The game is finished" (session 185).** The ending gives control back twice, at the night fair and after
+  the farewell at the Gate. Session 185 took the first for the end and stopped after 8 actions. Developer
+  notes from an endings guide got sessions 186 and 187 to the King's bell in Leene Square and the credits.
 - **Display lag.** Battle readouts trail the game by about one action. Sessions learned to call
   `battle_status` before deciding.
 - **The emulator's own limits.** Frames only advance on request, so RetroArch's rewind never fills and
