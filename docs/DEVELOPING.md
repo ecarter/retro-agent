@@ -206,6 +206,8 @@ Findings that cost time:
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
   fight, 2026-12-16).
-- `heal` uses single-target healing techs only. Group heals (Heal, Heal Beam) skip the target
-  picker and have not been tried; items from the field menu aren't supported yet.
+- `heal` uses single-target healing techs only. Group heals (Heal, Heal Beam) skip the target picker and have
+  not been tried. Field items are not supported, and that now costs real turns: session 119 spent 22 calls
+  (X, cursor to Item, two tries, target) to give one Elixir to Crono between Lavos rounds. Wanted: `heal` (or a
+  `use_item`) that opens the field menu, picks the item by id and the member by name, checking cursor bytes.
 - The local model (`ask_local`) is barely used. Nobody has measured how accurate it is.
