@@ -373,6 +373,12 @@ with the cost of each story chapter.
   matched and the clone came free. It is the third time a player found game state in memory that the
   tools didn't expose, after Spekkio's lap counter and Magus's barrier.
 
+- **Sessions 98-100: Death Peak's wind.** With the clone in hand, the party (Frog, Robo, Ayla) took the
+  three Poyozo dolls from the Nu, switched it off, and flew to Death Peak. Two sessions were spent being
+  blown back down the mountain: the second tree only shelters you while you keep walking into it, which
+  the player never tried. Between batches the wind was timed from a save (gusts ~250 frames, calm ~350);
+  session 100 used the resulting single `play` call and was on the South Face within its first ten calls.
+
 ## Gotchas
 
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
