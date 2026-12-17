@@ -454,6 +454,9 @@ with the cost of each story chapter.
   alone until a Lavos hit kills him and the world-ending scene plays. Best result about 6,700 of 10,000 HP. An
   Elixir, a Mid Tonic, Ice 2 and Crono's Life (Marle back at 124 HP) each bought a turn or two at most. 168's
   verdict: the limit is Magus's HP, not MP; winning would need about 2,000 HP of healing the bag does not have.
+- **Healing items added by memory edit (2026-12-17, ~10:00).** The owner left the next step to the developer, who
+  wrote 30 MegaElixirs and 10 Lapis into empty bag slots at the Lavos save (slot 9), the smaller of the two
+  remaining edits (the other was raising levels). Checked in battle: the item list shows both.
 
 ## Gotchas
 
