@@ -204,6 +204,10 @@ Findings that cost time:
   readable the list says the battle is still loading. Tested live from the player's slot 6 (loaded only),
   reading every 3 frames while walking into Lavos: all FF (empty list), then all 00 ("not readable yet",
   where the old code listed eight "Nu"), then "0 Lavos HP 10000/10000".
+- Session 120 (Lavos, 10,000 HP): `fight item Revive target Marle` replied "done", but the same reply still listed
+  Marle as DOWN and Revive x4 (unchanged). Either the item never went off or it was still queued behind Lavos's
+  animation; nothing checks. Fix drafted: after an item action, compare the item's count and say so if it did
+  not drop. To test at the pause in the Laser Guard fight (slot 2), where Revive worked before.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
