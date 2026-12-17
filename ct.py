@@ -148,12 +148,15 @@ def summary(s: dict, battle_detail: bool = True) -> str:
         f"textbox: {TEXTBOX_WORDS.get(tb, 'opening' if tb < 6 else 'closing/turning page')} ({tb})"
         + (f"; CHOICE BOX OPEN, cursor on option {s['choice_row']} (up/down to move, press a with confirm_choice=True to pick)"
            if s["choice_box"] == 2 else ""),
-        "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"]),
+        ("party: " + ", ".join(f"{p['name']} Lv{p['level']}" for p in s["party"])
+         + " (live HP and MP are in the battle lines; the field copy only updates after the battle)"
+         if s["in_battle"] else
+         "party: " + "; ".join(f"{p['name']} Lv{p['level']} HP {p['hp']}/{p['max_hp']} MP {p['mp']}/{p['max_mp']}" for p in s["party"])),
         f"gold: {s['gold']}  story: {'time travel' if s['story'] is None else hex(s['story'])}",
     ]
     if s["in_battle"] and battle_detail:
         lines.append("battle:")
-        lines.append("  party HP: " + "; ".join(f"{p['name']} {p['battle_hp']}/{p['battle_max_hp']}" for p in s["party"]))
+        lines.append("  party: " + "; ".join(f"{p['name']} HP {p['battle_hp']}/{p['battle_max_hp']} MP {p['battle_mp']}" for p in s["party"]))
         lines.append("  enemies: " + ("; ".join(f"{e['name']} HP {e['hp']}" for e in s["enemies"]) or "none listed"))
         seat = s.get("command_menu_seat")
         lines.append(f"  command menu open for: {s['party'][seat]['name'] if seat is not None and seat < len(s['party']) else 'nobody'}")
