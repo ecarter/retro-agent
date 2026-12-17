@@ -10,18 +10,13 @@ separate engine (see world_entrances).
 from __future__ import annotations
 
 import heapq
-import os
 import zipfile
 from dataclasses import dataclass
 from functools import cache
-from pathlib import Path
 
-import ct
-from retroarch import RetroArch
+from . import ct
+from retro_agent.retroarch import RetroArch
 
-ROM_ZIP = Path(os.environ.get(
-    "RETRO_AGENT_ROM",
-    Path.home() / "Games/Roms/Super Nintendo Entertainment System (SFC)/Chrono Trigger (USA).zip"))
 
 # work RAM offsets
 ROOM_W_MASK, ROOM_H_MASK = 0x1D1E, 0x1D1F
@@ -40,7 +35,8 @@ DIRS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0),
 
 @cache
 def rom() -> bytes:
-    with zipfile.ZipFile(ROM_ZIP) as z:
+    from . import game   # the adapter's ROM path (RETRO_AGENT_ROM overrides it); imported here to avoid a cycle
+    with zipfile.ZipFile(game.rom_path) as z:
         name = next(n for n in z.namelist() if n.lower().endswith((".sfc", ".smc")))
         data = z.read(name)
     return data[512:] if len(data) % 0x8000 == 512 else data  # drop a copier header

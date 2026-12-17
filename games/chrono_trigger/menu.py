@@ -16,9 +16,9 @@ Only single-target healing techs are used: the target picker was checked with Sl
 """
 from __future__ import annotations
 
-import battle
-import ct
-from retroarch import RetroArch
+from . import battle
+from . import ct
+from retro_agent.retroarch import RetroArch
 
 ICON, CHAR_HAND, HAND, TARGET_HAND = 0x0411, 0x0419, 0x0054, 0x0DBE
 TECH_ICON = 2

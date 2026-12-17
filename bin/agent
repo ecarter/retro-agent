@@ -1,18 +1,29 @@
 #!/bin/zsh
 # Let Claude play in headless sessions. Each session reads runtime/notes.md, plays about
 # ACTIONS tool calls, updates the notes and ends; the next session starts fresh from them.
-# Usage: bin/agent [--guide] [sessions=1] [actions=60] [model]
-#   --guide  adds the story guide (spoilers) as a tool, for when the player is stuck
+# Usage: bin/agent [--guide] [--cheats] [sessions=1] [actions=60] [model]
+#   --guide   adds the game's story guide (spoilers) as a tool, for when the player is stuck
+#   --cheats  lets the player write memory (write_memory and the game's named cheats); every edit is
+#             logged in runtime/cheats.jsonl and bin/stats reports the run as assisted. Off by default.
+# RETRO_AGENT_GAME picks the game adapter in games/ (default chrono_trigger).
 set -eu
 root=${0:A:h:h}
-if [[ ${1:-} == --guide ]]; then
-  export RETRO_AGENT_GUIDE=1
+export RETRO_AGENT_GAME=${RETRO_AGENT_GAME:-chrono_trigger}
+export RETRO_AGENT_CHEATS=off
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --guide) export RETRO_AGENT_GUIDE=1 ;;
+    --cheats) export RETRO_AGENT_CHEATS=on ;;
+    *) print -u2 "unknown option $1"; exit 1 ;;
+  esac
   shift
-fi
+done
 sessions=${1:-1}
 actions=${2:-60}
 model=${3:-claude-sonnet-5-5}
 cd $root
+brief=games/$RETRO_AGENT_GAME/PLAYER.md
+[[ -f $brief ]] || { print -u2 "no player brief at $brief"; exit 1; }
 
 python3 -I - <<'EOF' || { print -u2 "the nightly is not answering: run bin/play first"; exit 1; }
 import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3)
@@ -20,20 +31,26 @@ s.sendto(b"GET_STATUS", ("127.0.0.1", 55355)); print(s.recvfrom(4096)[0].decode(
 EOF
 
 mkdir -p runtime/sessions
-[[ -f runtime/notes.md ]] || print "# Notes\n\nNew game. Slot 1 holds the battle-mode choice at the very start." > runtime/notes.md
+[[ -f runtime/notes.md ]] || print "# Notes\n\nNew game. Slot 1 holds the start: never save over it." > runtime/notes.md
+
+system_prompt="$(cat $brief)"
+if [[ $RETRO_AGENT_CHEATS == on ]]; then
+  system_prompt+=$'\n\n## Cheats are on\n`write_memory` (and `cheat`, if this game has named cheats) can change the game\'s memory. Every use is logged with your reason, and the run will be reported as assisted. Use them only when honest play has stalled, and say so in the notes.'
+fi
 
 for i in $(seq 1 $sessions); do
   stamp=$(date +%Y%m%d-%H%M%S)
-  print "session $i of $sessions ($stamp, $model, ~$actions actions${RETRO_AGENT_GUIDE:+, guide on})"
+  print "session $i of $sessions ($stamp, $RETRO_AGENT_GAME, $model, ~$actions actions${RETRO_AGENT_GUIDE:+, guide on}${${RETRO_AGENT_CHEATS:#off}:+, CHEATS ON})"
   # Clear API credentials so the session runs on the claude.ai subscription login, never paid API usage.
   env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN claude -p "Read runtime/notes.md, then keep playing for about $actions actions. Update runtime/notes.md before you stop." \
     --model $model \
-    --append-system-prompt "$(cat agent/PLAYER.md)" \
+    --append-system-prompt "$system_prompt" \
     --mcp-config .mcp.json --strict-mcp-config \
     --allowedTools "mcp__retroarch" "Read(runtime/notes.md)" "Edit(runtime/notes.md)" "Write(runtime/notes.md)" \
     --disallowedTools "Bash" "WebFetch" "WebSearch" "Agent" "Grep" "Glob" \
-      "Read(README.md)" "Read(docs/**)" "Read(agent/**)" "Read(devpage/**)" "Read(bin/**)" \
-      "Read(data/**)" "Read(*.py)" "Read(runtime/sessions/**)" "Read(runtime/state_log.jsonl)" \
+      "Read(README.md)" "Read(docs/**)" "Read(games/**)" "Read(retro_agent/**)" "Read(devpage/**)" "Read(bin/**)" \
+      "Read(*.py)" "Read(runtime/sessions/**)" "Read(runtime/state_log.jsonl)" "Read(runtime/cheats.jsonl)" \
+      "Read(runtime/state-history/**)" \
     --output-format stream-json --verbose \
     > runtime/sessions/$stamp.jsonl
   python3 -I - runtime/sessions/$stamp.jsonl <<'PY' || true

@@ -26,9 +26,9 @@ from __future__ import annotations
 
 from functools import cache
 
-import ct
-import nav
-from retroarch import RetroArch
+from . import ct
+from . import nav
+from retro_agent.retroarch import RetroArch
 
 TURN, ROW, LIST, TECH_PICK, TARGETING, TARGET = 0x95D5, 0x95DC, 0x95DB, 0x9EE3, 0x9609, 0xA62D
 SEATS, MEMBER, ENEMY_IDS, ENEMY = 0xAEFF, 0x5E2D, 0xAF02, 0x5FAD

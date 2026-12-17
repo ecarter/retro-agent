@@ -2,7 +2,7 @@
   "mcpServers": {
     "retroarch": {
       "command": "uv",
-      "args": ["run", "--quiet", "python", "server.py"]
+      "args": ["run", "--quiet", "python", "-m", "retro_agent.server"]
     }
   }
 }

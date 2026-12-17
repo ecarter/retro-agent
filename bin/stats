@@ -4,13 +4,14 @@ runtime/sessions/*.jsonl; story, places, fights, party and the guide chapter rea
 runtime/state_log.jsonl; and cost, time and turns per story chapter.
 Usage: bin/stats [--json] [--since YYYYMMDD-HHMMSS]   (session file names are their start times)
 
-Chapters come from agent/GUIDE.md: each chapter names its rooms by id, and the run reaches a chapter
+Chapters come from the game's GUIDE.md (games/<slug>/, RETRO_AGENT_GAME, default chrono_trigger): each chapter names its rooms by id, and the run reaches a chapter
 the first time the player enters a room that chapter introduces (at most two chapters ahead, so an
 optional detour into a later area doesn't jump the count). A session's cost, time and turns are
 split over the chapters by how many of its state reads fall in each."""
 import collections
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 import sys
@@ -49,6 +50,8 @@ def parse_session(path):
     s["start"] = dt.datetime.strptime(path.stem, "%Y%m%d-%H%M%S").timestamp()
     r = s["result"] or {}
     s["end"] = s["start"] + r.get("duration_ms", 0) / 1000 if s["result"] else time.time()
+    # no result line: still running if its log moved in the last 10 minutes, otherwise it was stopped
+    s["running"] = not s["result"] and time.time() - path.stat().st_mtime < 600
     s["cost"] = r.get("total_cost_usd", 0) or 0
     s["turns"] = r.get("num_turns", 0)
     s["wall_ms"] = r.get("duration_ms", 0)
@@ -57,7 +60,7 @@ def parse_session(path):
 
 def guide_chapters():
     """[(number, title)] and {location id: the first chapter that names it}."""
-    path = ROOT / "agent" / "GUIDE.md"
+    path = ROOT / "games" / (os.environ.get("RETRO_AGENT_GAME") or "chrono_trigger") / "GUIDE.md"
     chapters, first = [], {}
     if not path.exists():
         return chapters, first
@@ -143,7 +146,9 @@ def compute():
     stories = [st["story"] for st in states if st.get("story") is not None]
     return {
         "first": sessions[0]["name"] if sessions else None, "last": sessions[-1]["name"] if sessions else None,
-        "sessions": len(sessions), "finished": len(done), "running": len(sessions) - len(done),
+        "sessions": len(sessions), "finished": len(done), "running": sum(s["running"] for s in sessions),
+        "stopped": sum(not s["result"] and not s["running"] for s in sessions),
+        "edits": memory_edits(),
         "turns": sum(s["turns"] for s in done),
         "wall_hours": round(sum(s["wall_ms"] for s in done) / 3_600_000, 2),
         "model_hours": round(sum(s["result"].get("duration_api_ms", 0) for s in done) / 3_600_000, 2),
@@ -162,9 +167,24 @@ def compute():
     }
 
 
+def memory_edits():
+    """runtime/cheats.jsonl, written by every memory write (retro_agent/cheats.py)."""
+    path = RUNTIME / "cheats.jsonl"
+    rows = []
+    if path.exists():
+        for line in path.read_text().splitlines():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return {"count": len(rows), "by": dict(collections.Counter(r.get("by", "?") for r in rows)),
+            "reasons": list(dict.fromkeys(r.get("reason", "") for r in rows if r.get("reason")))}
+
+
 def markdown(d):
     out = ["# retro-agent: totals", "",
-           f"Sessions {d['first']} to {d['last']}" + (f" ({d['running']} still running)" if d["running"] else ""), "",
+           f"Sessions {d['first']} to {d['last']}" + (f" ({d['running']} still running)" if d["running"] else "")
+           + (f" ({d['stopped']} stopped without a result)" if d["stopped"] else ""), "",
            "| | |", "|---|---|",
            f"| Sessions | {d['sessions']} ({d['finished']} finished) |",
            f"| Turns | {d['turns']} (about {d['turns'] // max(1, d['finished'])} a session) |",
@@ -174,6 +194,9 @@ def markdown(d):
            f"| Cost if billed at API rates | ${d['cost']:.2f} (about ${d['cost'] / max(1, d['finished']):.2f} a session) |",
            "| Login | " + ", ".join(f"{n} {k}" for k, n in d["logins"].items()) + " |",
            f"| Tool calls | {d['tool_calls']:,}, {d['error_count']} errors ({d['error_count'] / max(1, d['tool_calls']):.1%}) |",
+           "| Memory edits | " + ("none logged: a clean run" if not d["edits"]["count"] else
+                                 f"{d['edits']['count']} logged (" + ", ".join(f"{n} by {k}" for k, n in d["edits"]["by"].items())
+                                 + "): an assisted run") + " |",
            ""]
     if d["by_chapter"]:
         out += ["## Per story chapter", "", "| Chapter | Reached | Sessions | Turns | Hours | Cost |", "|---|---|---:|---:|---:|---:|"]

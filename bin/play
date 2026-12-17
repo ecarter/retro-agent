@@ -1,12 +1,14 @@
 #!/bin/zsh
 # Start the nightly RetroArch with this project's config and a game, in the background.
-# Usage: bin/play [rom] [core-name]   (defaults: Chrono Trigger on snes9x)
+# Usage: bin/play [rom] [core-name]   (defaults: the game adapter's ROM and core; RETRO_AGENT_GAME picks
+# the game, chrono_trigger unless set)
 set -eu
 root=${0:A:h:h}
 app="$HOME/Applications/RetroArch Nightly.app"
 cores="$HOME/Library/Application Support/RetroArch/cores"
-rom=${1:-"$HOME/Games/Roms/Super Nintendo Entertainment System (SFC)/Chrono Trigger (USA).zip"}
-core=${2:-snes9x}
+defaults=("${(@f)$(cd $root && python3 -I -c 'import sys; sys.path.insert(0, "."); from retro_agent.game import load; g = load(); print(g.rom_path); print(g.core)')}")
+rom=${1:-$defaults[1]}
+core=${2:-$defaults[2]}
 
 [[ -d $app ]] || { print -u2 "missing $app"; exit 1; }
 [[ -f $rom ]] || { print -u2 "missing rom: $rom"; exit 1; }

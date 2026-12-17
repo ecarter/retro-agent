@@ -14,8 +14,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import nav  # noqa: E402
-from retroarch import RetroArch  # noqa: E402
+from games.chrono_trigger import nav  # noqa: E402
+from retro_agent.retroarch import RetroArch  # noqa: E402
 
 SCRATCH = 99
 

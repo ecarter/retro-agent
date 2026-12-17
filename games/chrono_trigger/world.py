@@ -13,8 +13,8 @@ from __future__ import annotations
 import heapq
 from dataclasses import dataclass
 
-import ct
-from retroarch import RetroArch
+from . import ct
+from retro_agent.retroarch import RetroArch
 
 GRID, PROPS = 0x5800, 0x7000
 PLACES, PLACE_COUNT, PLACE_LATCH = 0x7E00, 0x1B38, 0x1B32
@@ -186,7 +186,7 @@ def go_to_place(ra: RetroArch, name: str, enter: bool = True) -> tuple[bool, lis
             if not enter:
                 return True, log
             ra.steps("press 1 a 4; run 30")
-            from nav import settle  # a room after the transition
+            from .nav import settle  # a room after the transition
             for _ in range(12):
                 loc = int.from_bytes(ra.read(ct.LOCATION, 2), "little") & 0x1FF
                 if not is_world(loc):

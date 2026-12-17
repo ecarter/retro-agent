@@ -14,7 +14,7 @@ import csv
 from functools import cache
 from pathlib import Path
 
-from retroarch import RetroArch
+from retro_agent.retroarch import RetroArch
 
 DATA = Path(__file__).resolve().parent / "data"
 CHARACTERS = ["Crono", "Marle", "Lucca", "Robo", "Frog", "Ayla", "Magus"]

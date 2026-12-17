@@ -18,10 +18,10 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import ct  # noqa: E402
-import nav  # noqa: E402
-import world  # noqa: E402
-from retroarch import FRAMES, RetroArch, RetroArchError  # noqa: E402
+from retro_agent.game import load  # noqa: E402
+from retro_agent.retroarch import FRAMES, RetroArch, RetroArchError  # noqa: E402
+
+game = load()
 
 RUNTIME = ROOT / "runtime"
 SESSIONS = RUNTIME / "sessions"
@@ -44,51 +44,6 @@ def client() -> RetroArch:
 
 
 # ---- live --------------------------------------------------------------------------------
-def _room_payload(ra: RetroArch) -> dict:
-    room = nav.Room(ra)
-    grid = []
-    for y in range(min(room.h, 64)):
-        row = []
-        for x in range(min(room.w, 64)):
-            if y in room.chest_rows and not room.treasure[(y << 8) | x] & 0x80:
-                c = "$"
-            elif room.is_stair(x, y):
-                c = "/"
-            elif room.shape_at(x, y) in (0x18, 0x19):
-                c = "="
-            elif room.shape_at(x, y) >= 0x1E:
-                c = "H"  # ladders and chains
-            else:
-                c = "." if any(room.step_onto(x, y, p) >= 0 for p in (1, 2, room.plane)) else "#"
-            row.append(c)
-        grid.append("".join(row))
-    exits = []
-    for i, e in enumerate(nav.exits(room.loc)):
-        clear = room.route(set(e.tiles))
-        path = clear or room.route(set(e.tiles), avoid_people=False)
-        exits.append({
-            "i": i, "dest": e.dest_name, "tiles": e.tiles,
-            "route": nav.describe(nav.legs(room.tile, path)) if path else None,
-            "path": [list(room.tile)] + [[x, y] for x, y, _ in path] if path else [],
-            "through_people": bool(path and not clear),
-        })
-    return {"loc": room.loc, "w": min(room.w, 64), "h": min(room.h, 64), "tile": list(room.tile),
-            "plane": room.plane, "grid": grid, "people": sorted(list(t) for t in room.people),
-            "exits": exits}
-
-
-def _world_payload(ra: RetroArch) -> dict:
-    w = world.World(ra)
-    rows = ["".join("." if w.free(x, y) else "#" for x in range(world.COLS)) for y in range(world.ROWS)]
-    places = []
-    for i, p in enumerate(w.places[:24]):
-        path = w.route(p) if i < 8 else None
-        places.append({"i": i, "name": p.name, "cells16": p.cells16, "dist": p.dist,
-                       "route": world.describe(world.legs(w.cell, path)) if path is not None else None,
-                       "path": [list(w.cell)] + [list(c) for c in path] if path else []})
-    return {"cols": world.COLS, "rows": world.ROWS, "grid": rows, "cell": list(w.cell), "places": places}
-
-
 def live() -> dict:
     with _lock:
         ra = client()
@@ -97,32 +52,25 @@ def live() -> dict:
         except (RetroArchError, OSError) as e:
             return {"online": False, "error": str(e)}
         try:
-            st = ct.read_state(ra)
+            st = game.read_state(ra)
         except Exception as e:  # mid-transition reads can fail; report, don't crash
             return {"online": True, "status": status, "error": f"state: {e}"}
-        world_map = world.is_world(st["location_id"])
-        room = wmap = None
-        if world_map:
-            key = ("world", st["location_id"], int.from_bytes(ra.read(world.POS_X, 4), "little"))
-            now = time.time()
-            if _room_cache["key"] != key or now - _room_cache["t"] > 5:
-                try:
-                    _room_cache.update(key=key, t=now, data=_world_payload(ra))
-                except Exception as e:
-                    _room_cache.update(key=None, data={"error": str(e)})
-            wmap = _room_cache["data"]
-        elif st["control"] and not st["in_battle"]:
-            key = (st["location_id"], tuple(st["tile"]))
-            now = time.time()
-            if _room_cache["key"] != key or now - _room_cache["t"] > 3:
-                try:
-                    _room_cache.update(key=key, t=now, data=_room_payload(ra))
-                except Exception as e:
-                    _room_cache.update(key=None, data={"error": str(e)})
-            room = _room_cache["data"]
+        # the game's room or world map, rebuilt when the place changes and at most every 3 s
+        key = (st.get("location_id"), tuple(st.get("tile") or ()))
+        now = time.time()
+        if _room_cache["key"] != key or now - _room_cache["t"] > 3:
+            try:
+                _room_cache.update(key=key, t=now, data=game.dev_map(ra, st))
+            except Exception as e:
+                _room_cache.update(key=None, t=now, data={"room": {"error": str(e)}})
+        maps = _room_cache["data"] or {}
         st.pop("raw", None)
-        return {"online": True, "status": status, "state": st, "summary": ct.summary(st),
-                "world_map": world_map, "room": room, "world": wmap, "t": time.time()}
+        try:
+            summary = game.state_text(ra, st)
+        except Exception as e:
+            summary = f"(state text: {e})"
+        return {"online": True, "status": status, "state": st, "summary": summary,
+                "world_map": "world" in maps, "room": maps.get("room"), "world": maps.get("world"), "t": now}
 
 
 # ---- frames ------------------------------------------------------------------------------

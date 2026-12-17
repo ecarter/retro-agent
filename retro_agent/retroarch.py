@@ -11,7 +11,9 @@ import socket
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+from retro_agent import cheats
+
+ROOT = Path(__file__).resolve().parent.parent
 CFG = ROOT / "runtime" / "retroarch.cfg"
 SHOTS = ROOT / "runtime" / "screenshots"
 FRAMES = ROOT / "runtime" / "frames"
@@ -116,8 +118,15 @@ class RetroArch:
             length -= n
         return bytes(data)
 
-    def write(self, address: int, values: bytes) -> str:
-        return self.cmd(f"WRITE_CORE_MEMORY {address:x} " + " ".join(f"{b:02x}" for b in values))
+    def write(self, address: int, values: bytes, reason: str = "", by: str | None = None) -> str:
+        """Write memory: a cheat. Refused unless cheats are on (RETRO_AGENT_CHEATS=on); every write that
+        goes through is logged in runtime/cheats.jsonl, so a run can always say whether it was clean."""
+        cheats.require("write memory")
+        before = self.read(address, len(values))
+        out = self.cmd(f"WRITE_CORE_MEMORY {address:x} " + " ".join(f"{b:02x}" for b in values))
+        cheats.record("write", {"address": f"{address:x}", "before": before.hex(" "), "after": bytes(values).hex(" ")},
+                      reason, by)
+        return out
 
     # -- states ------------------------------------------------------------
     def state(self, action: str, arg: int | None = None) -> str:

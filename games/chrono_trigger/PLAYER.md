@@ -58,6 +58,9 @@ Without it, talk to everyone nearby.
   menu then, and again before a boss: Frog was still in his starting Bronze gear at Flea.
 - `state("save", N)` with N from 2 to 8 at real milestones (new chapter, after a boss). Slot 1 is
   the new-game start: never overwrite it. Slots above 9 are for tool testing.
+- Saving over a slot never loses the old save: `state("versions", N)` lists older versions of slot N,
+  and `state("restore", N, version=...)` puts one back. Before a point of no return (a final dungeon,
+  a one-way trip), save to a slot you will not reuse inside it, and check the guide's advice on levels.
 
 ## Notes (your memory between sessions)
 `runtime/notes.md` is the only thing the next session will know. Keep it short and current:
