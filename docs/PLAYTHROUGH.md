@@ -425,6 +425,11 @@ with the cost of each story chapter.
   rounds as cheaply as possible: plain attacks wherever they work, Marle's 2-MP Ice, and every `fight` call
   tagged with `who` once that existed. Session 126 replayed round 8 to finish it with Magus on 45 MP instead of
   5, and session 127 won Giga Gaia again with one Lightning 2. Lavos itself still waits, with the party near 0 MP.
+- **Sessions 128-135: walled, then a budgeted replay.** Sessions 128-131 each probed Lavos (10,000 HP, it opens with
+  Destruction Rains) and stopped after a handful of actions asking for help; 130 even let the party die to check
+  the title screen for an older save (there is none). After a developer note with an MP budget, 132-135 replayed
+  rounds 1-9 from the full-MP save across four sessions without a wipe, but overspent in rounds 6-8 and reached
+  Lavos as dry as before.
 
 ## Gotchas
 
