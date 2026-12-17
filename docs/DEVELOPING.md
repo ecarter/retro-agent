@@ -195,6 +195,9 @@ Findings that cost time:
   Guard fight, KO'd, listed as DOWN, `fight item Revive target Robo` brought him back at 50 HP.
 - Changed 2026-12-16, not tested live: once the named body dies, its nameless parts keep "(part of Lavos)"
   for the rest of the fight (session 110 showed "(unnamed enemy)").
+- Low priority: "No such tool available: press/play" in 2 of the last 12 sessions (110, 112), 2 calls each. The
+  player loads the retroarch tools with its own ToolSearch list and sometimes leaves one out. Possible fix: have
+  bin/agent's prompt give the full select list, or start the player with the MCP tools loaded.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
