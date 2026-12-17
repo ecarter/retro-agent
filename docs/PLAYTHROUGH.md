@@ -441,6 +441,11 @@ with the cost of each story chapter.
   yet. 154 probed it twice: the opener kills Marle, a Revive brings her back at 50 HP, and Lavos acts after every
   single action, so she and then Magus died again; Crono's attacks do about 245 of the ~9,700 HP. It rolled back,
   and 155 declined to probe again, both calling it unwinnable at levels 32-38 without more MP.
+- **Sessions 156-167: a developer note, a fifth replay, the same wall.** 156-159 each probed Lavos once and
+  quit. After a developer note asking them to use the whole session, 160 tested the untried ideas (a Revive is
+  free, Lavos does not act after it; the Barrier item showed no effect) and 161-164 replayed rounds 1-9 from
+  slot 8 in four sessions with no deaths, saving after each round. They reached Lavos with Magus at 21 MP, Marle
+  at 4 and one Elixir, less than the run before. 165-167 probed once or not at all.
 
 ## Gotchas
 
