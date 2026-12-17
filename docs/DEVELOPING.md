@@ -222,10 +222,13 @@ Findings that cost time:
   over: no in-game save was ever made; tabs cannot be used from the field menu, the menu only offers to move
   them). Players also wrongly believed a replay from slot 8 must fit one 90-action session. The developer note
   at the top of runtime/notes.md now lays out a budgeted replay spread over sessions.
-- Session 133: `use_item("Elixir", "Marle")` replied "cannot be used here" with the Elixir in bag slot 1 and the Power
-  Tab in slot 0; it lifted the Power Tab (the second call, Elixir now in slot 0, worked). $0054 reaches the slot
-  at once but the list's cursor follows a few frames later, so the A landed on the item above. Fix drafted:
-  settle 40 frames after moving, in the list and on the party panel. To test at the pause with that bag order.
+- Fixed 2026-12-17: `use_item` pressed A once too often (session 133: "Elixir cannot be used here" with the Power
+  Tab in slot 0 and the Elixir in slot 1). In the field item list, A picks an item up for moving and A again in
+  place uses it; the tool pressed A to enter the list and again before moving, so it picked up slot 0 and the
+  moves carried it (it was not a cursor lag: waiting 40 frames changed nothing). Now one A into the list, move,
+  A, A. Tested live from slot 7 (loaded only) with a test-only Power Tab in slot 0 and Elixir in slot 1: the
+  Elixir went to Marle (MP 15 -> 74) with the bag order unchanged, Heal was refused without reordering, and a
+  Power Tab was used on Crono, so tabs ARE usable from the field (session 131's note came from this bug).
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
