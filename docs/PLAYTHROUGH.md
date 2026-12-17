@@ -468,6 +468,10 @@ with the cost of each story chapter.
   which a menu opened but any action still ended in a wipe. With the run told to keep going until the game is
   beaten, the developer raised the party's stats in memory (max HP 999, Speed 16, Magic Defence 100, Stamina 100,
   Defence 200; slot 9). Live check: Crono got the first turn, Lightning2 hit all three parts, nobody took damage.
+- **Sessions 176-177: Inner Lavos beaten (~10:59).** Following guide step 171 the party killed the 8,000 HP arm, then
+  the 12,000 HP arm (a charged attack downed Crono and Marle with the second arm at 79 HP; Revives and Lapis brought
+  Crono back), then ground the 20,000 HP body down with Lightning2 and Fire 2, a MegaElixir whenever both fell near
+  400 HP. Session 177 picked the fight up mid-battle and finished it, then saved slot 4 before the Core.
 
 ## Gotchas
 
