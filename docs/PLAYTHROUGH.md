@@ -387,6 +387,10 @@ with the cost of each story chapter.
   (VedicBlade), and found the Northwest Face a dead end; session 105 beat the third Lavos Spawn in the
   Guardian Spawn room (the battle list now named its head "(part of Lavos Spawn)") and climbed its
   shell, as the third doll said ("Push the shell... Climb the shell...").
+- **Session 105: Crono is back.** At Death Peak Summit the Chrono Trigger froze time at the moment
+  Lavos struck him in the Ocean Palace (the scene plays in "Ocean Palace Time Freeze", 0x1A7); the
+  party swapped his body for the clone and brought him home. Seven sessions after reaching Death Peak,
+  about 40 sessions after he died.
 
 ## Gotchas
 
