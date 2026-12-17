@@ -677,17 +677,29 @@ setting.
      revives it]. After both arms fall, wait for the "Engaging main body" message, then hit the body
      with everything. The arms' Protective Seal strips status protection. Keep two healers going
      (Marle, Frog, Robo); heal when anyone is below half.
-172. Phase 3: Lavos Core, three parts. The RIGHT part (30,000 HP) is the real core: destroying it wins.
-     The center (10,000 HP) looks like the main body but is a decoy. The left bit (2,000 HP) absorbs magic
-     and heals/revives the others.
-     Order: kill the LEFT bit with physical attacks (Triple Raid, Uzzi Punch, Leap Slash); attack the
-     center until the right part drops its defense; then pour everything into the RIGHT part. When the
-     right part revives the others and its defense comes back, kill the left bit again and repeat. Keep
-     HP high: Grand Stone and Dreamless can nearly wipe a full party. Heal with MegaElixirs when two or
-     more are low.
+172. Phase 3: Lavos Core, three parts. The RIGHT part (30,000 HP; in `fight` it is target 6) is the real core:
+     destroying it ends the battle and the other two vanish. Damage on it never heals, so a slow, safe fight wins.
+     The centre (10,000 HP, target 0) looks like the main body but is a decoy. The left part (2,000 HP, target 4)
+     absorbs Lightning, Shadow, Water and Fire [decoded game AI, Compendium; seen live, sessions 177-184].
+     - The right part's defence is almost total (about 1% of physical damage, no magic) until another part is
+       DEAD: then it shows "Lavos Core shuts off def" and hits on it read "Defense down!". Lightning2 is not the
+       trigger, a dead part is. A few of its turns later it casts "Active Life" (revives the dead parts; its
+       defence stays low, "Active Life decreases Def pwr"), then "The Lavos Core's Def pwr restored!".
+     - Every all-target spell (Magus's Lightning2, Ice 2, Fire 2; Crono's Lightning2) also hits the left part
+       and HEALS it (Fire 2 healed it by 709). Kill the left part with Attack or Spincut only; use all-target
+       spells only while it is dead. Single-target spells (Marle's Ice) are safe at any time.
+     - Cycle: kill the left part with physical attacks -> "Defense down!" -> Spincut, Ice and Fire 2 on the right
+       part. Right after "Active Life", kill the left part again at once and the window reopens.
+     - The centre's big attacks follow "Time warp...", and the era says which: Magus's castle = Evil Star (halves
+       everyone's HP; defences don't help, heal right after it), prehistory = Grand Stone (heavy physical),
+       2300 = Dreamless (heavy magic), Leene Square = Spell (status; the Heal item cures it). A lone Barrier is
+       nearly worthless. Heal BEFORE attacking when two are under ~700 or one under ~500; Revive at once.
+     - Battle readouts trail by one action: check `battle_status` before deciding.
 173. Win: the ending plays. With Crono revived and the bucket route, Thonky names it "Beyond Time";
      other routes and timings give other endings. Let the credits run (no source says any input is
-     needed; not confirmed). New Game+ becomes available [CoN].
+     needed; not confirmed). New Game+ becomes available [CoN]. Seen in this run (session 184): after the
+     win, press a and wait ~400 frames a few times; the ending opens in Crono's room, then the Guardia
+     Throneroom (room 0x04f, "Ending: Moonlight Parade") and plays on its own.
 
 ## Chapter 27 (optional): The Black Omen
 
