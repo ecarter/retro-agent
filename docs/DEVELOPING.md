@@ -217,11 +217,11 @@ Findings that cost time:
 - Fixed 2026-12-16: a battle still loading can read as "2 Nu HP 13877/18003" next to "Beret x198" (session
   122); item counts above 99 now also mean "not readable yet", for enemies and items. Tested live walking
   into round 7 from slot 2: both lines read "not readable yet" until the menu opened.
-- Sessions 109-123, guide gap: 15 sessions inside the Lavos shell, short of MP for Lavos itself. Step 169
-  now warns that there is no restock and no exit inside, and to keep a save outside. Checked 2026-12-16 from
-  scratch slot 99: RESET gets no reply and does nothing; losing to Lavos plays the world-ending scene and
-  goes to the title (pressing A there started a new game, so whether Continue holds an older in-game save is
-  still unknown). The run itself can only go forward from inside the shell.
+- Sessions 109-131: inside the Lavos shell. 128-131 stopped early, each asking the developer for a restock, an
+  exit or an outside save. Checked: none exists (no exit, RESET does nothing, the title has no Load after a game
+  over: no in-game save was ever made; tabs cannot be used from the field menu, the menu only offers to move
+  them). Players also wrongly believed a replay from slot 8 must fit one 90-action session. The developer note
+  at the top of runtime/notes.md now lays out a budgeted replay spread over sessions.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
