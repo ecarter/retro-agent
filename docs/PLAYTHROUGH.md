@@ -390,7 +390,7 @@ with the cost of each story chapter.
 - **Session 105: Crono is back.** At Death Peak Summit the Chrono Trigger froze time at the moment
   Lavos struck him in the Ocean Palace (the scene plays in "Ocean Palace Time Freeze", 0x1A7); the
   party swapped his body for the clone and brought him home. Seven sessions after reaching Death Peak,
-  about 40 sessions after he died.
+  17 sessions after he died (session 88).
 
 ## Gotchas
 
