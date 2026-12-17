@@ -395,6 +395,9 @@ with the cost of each story chapter.
   weighed the guide's "mid to high 40s" against a Lv33-35 party with two Elixirs, and left the final
   fight alone. It took a pillar of light to 2300 AD instead, heading for the Epoch and the Black Omen
   to level up.
+- **Session 108: into the Black Omen.** With the Epoch found at the End of Time's dock (sessions 106-107
+  had walked back through 2300 AD's sewers looking for it), the party flew under the Black Omen and went in
+  to level up before Lavos, saving at its entrance.
 
 ## Gotchas
 
