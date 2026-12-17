@@ -415,6 +415,11 @@ with the cost of each story chapter.
   come back every few turns) beat a Frog/Robo/Magus party that had spent its MP and items on rounds 1-8, twice.
   Session 112 replayed rounds 5-8 from an earlier save to arrive with Elixirs; session 115 left Lavos through a
   Black Omen save and the Epoch, and swapped in Crono, Marle and Magus for their full MP pools.
+- **Sessions 116-119: Giga Gaia falls.** The new party replayed rounds 1-8, this time spending cheap spells
+  (Marle's 2-MP Ice, Crono's 4-MP Spincut, plain attacks once Lavos "stores power") to keep an Elixir and
+  Magus's MP for round 9. Session 119 won it on the first try: Lightning 2 from Crono and Magus hits the head
+  and both hands at once, and when the hands came back it simply cast it again. Lavos itself (10,000 HP) is next;
+  the first look went badly (Spincut did 0, the counter knocked Marle out), and the player rolled back.
 
 ## Gotchas
 
