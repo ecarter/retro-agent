@@ -174,6 +174,13 @@ Findings that cost time:
   a low spot drops you. A greedy search from the player's slot 8 (checkpoint, try ~30 short climb/run
   moves, keep the one furthest west that stays put under held Up) found a 400-frame `play` script to the
   Northwest Face; it ran twice from slot 8 through `play`. Step 163 has it.
+- Fixed 2026-12-16: guide gap after Death Peak (sessions 106-107, about a session and a half): nothing said
+  the Epoch waits at the End of Time's dock, so the player went back to 2300 AD on foot through Lab 32 and
+  the sewers. Step 166 now says where; tested from the player's slot 4: walk down the southeast stairs, the
+  "Board the Epoch?" choice at (38,25), Yes, and the Epoch scene starts (0x1D9).
+- Session 107, Sewer Access B1 (0x0EC): from the ladder at (26,22), just south of the bridge on row 17,
+  `go_to_exit` and `walk_to` find no route on toward Keeper's Dome, and down, down+right and A do nothing.
+  Not looked at (no longer on the way, see step 166). The ladder column may need a rule like the doorway legs.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
