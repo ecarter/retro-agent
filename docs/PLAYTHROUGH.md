@@ -380,6 +380,9 @@ with the cost of each story chapter.
   session 100 used the resulting single `play` call and was on the South Face within its first ten calls.
   It then beat the first Lavos Spawn in Death Peak Cave by hitting only the head (Leap Slash, Cat Attack),
   the shell's 10,000 HP left alone, as the guide says.
+  Session 101 went round a dead-end ledge on the Southeast Face, found the BraveSword (Frog) and
+  StarScythe (Magus) in a hidden cave, and saved before the second Lavos Spawn on the Northeast Face;
+  session 102 beat it the same way, head only, in its first twenty calls.
 
 ## Gotchas
 
