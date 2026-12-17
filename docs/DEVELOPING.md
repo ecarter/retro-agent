@@ -181,6 +181,11 @@ Findings that cost time:
 - Session 107, Sewer Access B1 (0x0EC): from the ladder at (26,22), just south of the bridge on row 17,
   `go_to_exit` and `walk_to` find no route on toward Keeper's Dome, and down, down+right and A do nothing.
   Not looked at (no longer on the way, see step 166). The ladder column may need a rule like the doorway legs.
+- Session 108: `fight tech Tail Spin` replied "done: Ayla's turn; tech Tail Spin" but the tech list stayed open
+  with Tail Spin highlighted and A did nothing; the player gave up the fight. Likely a greyed-out tech (the
+  Black Omen's Laser Guards and Mutants lock techs for a few turns, session 107's notes), and `fight` never
+  checks that the pick was taken. Fix drafted (worktree fight-refused): if the list is still open after the
+  pick, try once more, then back out and say the game refused it. To test at the pause.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
