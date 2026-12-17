@@ -99,6 +99,9 @@ Findings that cost time:
 
 ## Open issues (2026-12-16)
 
+- Open 2026-12-17 (cosmetic): when a fight's named part dies and a new session starts mid-battle, the other parts
+  read "(unnamed enemy)", because `battle._last_named` only lives inside one server process (session 184, Lavos
+  Core after the centre died). Target numbers stay right. A fix would name parts from the enemy id table.
 - Fixed 2026-12-17: `fight` with a tech could report "done" when the tech never went off (session 177, Inner
   Lavos: Magus's Fire 2, MP unchanged, his menu open again). Reproduced live by dropping the target-confirm press:
   the hand stayed up on the same member's turn. Now, 8 frames after the confirm, a hand still up on the same turn
