@@ -22,6 +22,7 @@ from retroarch import RetroArch
 
 ICON, CHAR_HAND, HAND, TARGET_HAND = 0x0411, 0x0419, 0x0054, 0x0DBE
 TECH_ICON = 2
+ITEM_ICON = 1
 # single-target techs that restore HP: Aura, Cure, Cure 2 (Marle), Cure Beam (Robo), Slurp, Cure 2 (Frog), Kiss (Ayla)
 HEAL_TECHS = (33, 9, 26, 41, 12, 39, 15)
 
@@ -146,3 +147,64 @@ def heal(ra: RetroArch, who: str | None = None, threshold: float = 0.9) -> tuple
     log.append("party now: " + ", ".join(f"{p['short']} {p['hp']}/{p['max_hp']}" for p in party)
                + f"; {caster['short']} MP {next(p['mp'] for p in party if p['seat'] == caster['seat'])}")
     return not hurt(party), log
+
+
+def use_item(ra: RetroArch, item: str, who: str) -> tuple[bool, list[str]]:
+    """Use an item from the bag on a party member, from the field menu: Item, Use/Move, the item's bag slot,
+    then the member. Checked by the item's count, which must drop by one."""
+    st = ct.read_state(ra)
+    if not st["control"] or st["textbox"] or st["in_battle"] or st["special_screen"]:
+        return False, ["use_item works in the field with nothing else open; in a fight use fight('item', ...)"]
+    if st["menu_open"]:
+        close(ra)
+    names = ct._names("items")
+    ids, counts = ra.read(ct.INV_IDS, 256), ra.read(ct.INV_COUNTS, 256)
+    slot = next((k for k, (i, n) in enumerate(zip(ids, counts))
+                 if i and n and names.get(i, "").lower() == item.strip().lower()), None)
+    if slot is None:
+        bag = ct.inventory(ra)
+        return False, [f"no {item!r} in the bag; first in the bag: " + ", ".join(f"{n} x{c}" for n, c in bag[:12])
+                       + (f" (+{len(bag) - 12} more, see inventory)" if len(bag) > 12 else "")]
+    party = _party(ra)
+    target = next((p for p in party if p["short"].lower() == who.strip().lower()), None)
+    if not target:
+        return False, [f"no party member {who!r}; party: " + ", ".join(p["short"] for p in party)]
+    before = counts[slot]
+    name = names.get(ids[slot])
+    log = [f"{name} (x{before}, bag slot {slot}) on {target['short']}"]
+
+    _tap(ra, "x", 40)
+    if ra.read(ct.MENU, 2) != b"\x01\x06":
+        _tap(ra, "x", 40)
+    if ra.read(ct.MENU, 2) != b"\x01\x06":
+        return False, log + ["the field menu did not open"]
+    try:
+        if not _move(ra, ICON, ITEM_ICON, ("right", "left")):
+            return False, log + ["could not put the menu cursor on Item"]
+        _tap(ra, "a", 40)          # "Use/Move  Organize"
+        _tap(ra, "a", 40)          # Use/Move: the hand goes into the list
+        if not _move(ra, HAND, slot, ("down", "up"), limit=slot + 6):
+            return False, log + [f"could not put the hand on {name} (bag slot {slot}; it stopped at {_b(ra, HAND)})"]
+        _tap(ra, "a", 40)
+        # a usable item opens the party panel, where the hand reads 12 + seat (checked live with an Elixir);
+        # an item that cannot be used here is lifted for moving instead (Heal with nobody ailing did that)
+        if not 12 <= _b(ra, HAND) <= 14:
+            _tap(ra, "b", 30)
+            return False, log + [f"{name} cannot be used here (the menu offered to move it, not to use it)"]
+        if not _move(ra, HAND, 12 + target["seat"], ("down", "up"), limit=4):
+            return False, log + [f"could not put the hand on {target['short']} (it stopped at {_b(ra, HAND)})"]
+        hp, mp = target["hp"], target["mp"]
+        _tap(ra, "a", 60)
+        t2 = next(p for p in _party(ra) if p["seat"] == target["seat"])
+        for _ in range(4):   # the bag count is written a little after the effect
+            after = ra.read(ct.INV_COUNTS, 256)[slot] if ra.read(ct.INV_IDS, 256)[slot] == ids[slot] else 0
+            if after < before:
+                break
+            ra.run(30)
+        if after >= before and (t2["hp"], t2["mp"]) == (hp, mp):
+            return False, log + [f"{name} was not used (still x{after}, {target['short']} unchanged)"]
+        log.append(f"used: {name} x{before} -> x{after}; {target['short']} HP {hp} -> {t2['hp']}/{t2['max_hp']}, "
+                   f"MP {mp} -> {t2['mp']}")
+    finally:
+        close(ra)
+    return True, log

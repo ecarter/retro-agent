@@ -369,6 +369,15 @@ def fight(action: str, choice: str | None = None, target: str | None = None, who
 
 
 @mcp.tool()
+def use_item(item: str, who: str, look: bool = True):
+    """Use an item from the bag on a party member, outside battle, through the field menu (Item, Use/Move,
+    the item, the member), e.g. use_item("Elixir", "Marle"). Checked by the item's count dropping.
+    In a fight use fight("item", ...) instead."""
+    ok, log = menu.use_item(ra, item, who)
+    return _with_frame(("done" if ok else "not done") + ": " + "; ".join(log), look)
+
+
+@mcp.tool()
 def heal(who: str | None = None, look: bool = True):
     """Out of battle: heal the party with a healing tech (e.g. Frog's Slurp) through the field menu,
     most hurt first, until everyone is above 90% HP or the healer runs out of MP. who: only heal this
