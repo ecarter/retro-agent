@@ -195,9 +195,10 @@ Findings that cost time:
   Guard fight, KO'd, listed as DOWN, `fight item Revive target Robo` brought him back at 50 HP.
 - Fixed 2026-12-16: once the named body dies, its nameless parts keep "(part of Lavos)" for the rest of the
   fight (session 110 showed "(unnamed enemy)"). Confirmed in play: session 116's round 4 listed "4 (part of Lavos)".
-- Changed 2026-12-16: "No such tool available: press/play/state" (sessions 110, 112, 114; the player loaded the
-  retroarch tools with its own ToolSearch list and left one out). agent/PLAYER.md now gives the full select list,
-  built from server.py's 19 tools. Confirmed: session 116 loaded all of them in its one ToolSearch call.
+- Not a tool bug: "No such tool available: press/play/state" (sessions 110, 112, 114, 119). The raw calls were
+  bare names with empty input (`state {}`), followed at once by the correct `mcp__retroarch__state` call: the
+  model sometimes emits a malformed call. The first guess (tools not loaded) was wrong; agent/PLAYER.md's full
+  select list stays (session 116 used it) but does not prevent this. One call each; nothing to fix server-side.
 - Session 118: right as a Lavos round opened, a battle list read "0 Nu HP 57343/55551; 1 Nu HP 0/0; ..." (the
   enemy tables before the game fills them). The player recognised it and waited, one call. Possible fix: in
   battle.read, treat enemies with max HP 0 or HP above max as "the battle is still loading" and say so.
