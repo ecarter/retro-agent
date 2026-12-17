@@ -198,6 +198,9 @@ Findings that cost time:
 - Changed 2026-12-16: "No such tool available: press/play/state" (sessions 110, 112, 114; the player loaded the
   retroarch tools with its own ToolSearch list and left one out). agent/PLAYER.md now gives the full select list,
   built from server.py's 19 tools. Confirmed: session 116 loaded all of them in its one ToolSearch call.
+- Session 117: right as a Lavos round opened, a battle list read "0 Nu HP 57343/55551; 1 Nu HP 0/0; ..." (the
+  enemy tables before the game fills them). The player recognised it and waited, one call. Possible fix: in
+  battle.read, treat enemies with max HP 0 or HP above max as "the battle is still loading" and say so.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
