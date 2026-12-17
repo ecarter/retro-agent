@@ -226,11 +226,12 @@ Findings that cost time:
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
   fight, 2026-12-16).
-- `heal` uses single-target healing techs only; group heals (Heal, Heal Beam) not tried. Field items are not
-  supported, and that cost turns: session 119 spent 22 calls (X, cursor to Item, two tries, target) to give
-  one Elixir to Crono; its notes now hold the key sequence, yet session 124 still spent ~30 calls on one Elixir
-  for Marle. Worth building: planned for the next pause on top of menu.py ($0411 icon, $0054 hand, $0DBE target). Probed 2026-12-16 for a `use_item` tool: the top
-  icon row's cursor is $0054 (also $0081, $0411; 0 equip, 1 item, 2 tech, ...); Item opens "Use/Move /
-  Organize", then a one-column list in bag order. The list cursor is not pinned down: $0054/$0081/$0415/$0D26
-  count with Down but the hand on screen lags a step. Not built: needs the target picker probed too.
+- Fixed 2026-12-16: field items (sessions 119 and 124-125 spent 20-30 calls per Elixir by hand). New tool
+  `use_item(item, who)` in menu.py: icon $0411 to 1 (Item), A twice (Use/Move, into the list), hand $0054 to
+  the item's bag slot (the list is the bag in order, blanks included), A, then the party panel where $0054
+  reads 12 + seat, A. An item that cannot be used there (Heal with nobody ailing) is lifted for moving
+  instead; the hand then stays below 12, and the tool backs out. Tested live from slot 6 (loaded only), with
+  a test-only Elixir written into an empty bag slot: Marle MP 15 -> 74, count 1 -> 0; Heal refused cleanly;
+  a missing item refused. The display lags a step behind $0054, which is why reading the screen misled.
+- `heal` uses single-target healing techs only; group heals (Heal, Heal Beam) not tried.
 - The local model (`ask_local`) is barely used. Nobody has measured how accurate it is.
