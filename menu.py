@@ -181,18 +181,20 @@ def use_item(ra: RetroArch, item: str, who: str) -> tuple[bool, list[str]]:
     try:
         if not _move(ra, ICON, ITEM_ICON, ("right", "left")):
             return False, log + ["could not put the menu cursor on Item"]
-        _tap(ra, "a", 40)          # "Use/Move  Organize"
-        _tap(ra, "a", 40)          # Use/Move: the hand goes into the list
+        _tap(ra, "a", 40)          # into the list (Use/Move), the hand on bag slot 0
         if not _move(ra, HAND, slot, ("down", "up"), limit=slot + 6):
             return False, log + [f"could not put the hand on {name} (bag slot {slot}; it stopped at {_b(ra, HAND)})"]
+        # A on an item picks it up (for moving); A again in the same place uses it and opens the party panel,
+        # where the hand reads 12 + seat. Pressing A to enter the list AND again before moving used to pick up
+        # bag slot 0 and carry it along (session 133: the Power Tab was dropped onto the Elixir's slot)
         _tap(ra, "a", 40)
-        # a usable item opens the party panel, where the hand reads 12 + seat (checked live with an Elixir);
-        # an item that cannot be used here is lifted for moving instead (Heal with nobody ailing did that)
+        _tap(ra, "a", 40)
         if not 12 <= _b(ra, HAND) <= 14:
             _tap(ra, "b", 30)
-            return False, log + [f"{name} cannot be used here (the menu offered to move it, not to use it)"]
+            return False, log + [f"{name} cannot be used here (no party panel opened)"]
         if not _move(ra, HAND, 12 + target["seat"], ("down", "up"), limit=4):
             return False, log + [f"could not put the hand on {target['short']} (it stopped at {_b(ra, HAND)})"]
+        ra.run(40)   # the same settling as above, so the item goes to the member asked for
         hp, mp = target["hp"], target["mp"]
         _tap(ra, "a", 60)
         t2 = next(p for p in _party(ra) if p["seat"] == target["seat"])
