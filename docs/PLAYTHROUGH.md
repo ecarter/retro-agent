@@ -430,6 +430,11 @@ with the cost of each story chapter.
   the title screen for an older save (there is none). After a developer note with an MP budget, 132-135 replayed
   rounds 1-9 from the full-MP save across four sessions without a wipe, but overspent in rounds 6-8 and reached
   Lavos as dry as before.
+- **Sessions 136-151: more replays, and a faster one.** Replays in 136-139 (which used the new `use_item` for
+  two Power Tabs and a Speed Tab) and 145-147 also reached Lavos with almost no MP, and 140-144 and 148-149 quit
+  within minutes. Session 150 replayed from slot 8 with mostly plain attacks and won rounds 1-6 in a single
+  session. It saved slot 6 with Marle at 51 MP, Magus at 36 and both Elixirs unused. Session 151 picked up at
+  round 7.
 
 ## Gotchas
 
