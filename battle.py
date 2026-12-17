@@ -38,6 +38,7 @@ ROM_TECHS, ROM_ITEMS, ROM_ENEMIES, ROM_TECH_MP = 0x0C15C4, 0x0C0B5E, 0x0C6500, 0
 ROWS = {"attack": 0, "tech": 1, "item": 2}
 ENEMY_ELEMENTS = 0x5F80 + 0x6C   # + slot * 0x80, four bytes
 ELEMENTS = ("Lightning", "Shadow", "Water", "Fire")
+_last_named: str | None = None   # the named enemy of the fight in progress
 # single techs by element, as the tech list names them (spaces dropped, lower case); techs not
 # listed here (physical, healing, status, combos) are not checked
 TECH_ELEMENT = {
@@ -99,14 +100,20 @@ def read(ra: RetroArch) -> dict:
     ids = ra.read(ENEMY_IDS, 8)
     enemies = ra.read(ENEMY, 0x80 * 8)
     learned = ra.read(TECHS_LEARNED, 7)
+    order = ra.read(ct.PARTY, 3)
     party = []
     for seat, cid in enumerate(seats):
+        down = False
+        if cid == 0xFF and order[seat] < 7:
+            # a fallen member's seat reads FF while the field party order keeps the id (seen live, Black
+            # Omen guards): without this a dead Robo vanished from the list and Revive could not name him
+            cid, down = order[seat], True
         if cid >= 7:
             continue
         m = members[seat * 0x80:]
         techs = [cid * 8 + k + 1 for k in range(8) if learned[cid] & (0x80 >> k)]
-        party.append({"seat": seat, "name": ct.CHARACTERS[cid], "hp": _u16(m, 3), "max_hp": _u16(m, 5),
-                      "mp": _u16(m, 7), "max_mp": _u16(m, 9),
+        party.append({"seat": seat, "name": ct.CHARACTERS[cid], "hp": 0 if down else _u16(m, 3), "max_hp": _u16(m, 5),
+                      "mp": _u16(m, 7), "max_mp": _u16(m, 9), "down": down,
                       "techs": [{"id": t, "name": tech_name(t), "mp": tech_mp(t)} for t in techs]})
     foes = []
     for slot, eid in enumerate(ids):
@@ -118,7 +125,13 @@ def read(ra: RetroArch) -> dict:
                      "absorbs": [ELEMENTS[k] for k in range(4) if el[k] & 0x80]})
     # some boss parts have a blank name in the ROM (the Lavos Spawn's head read as "6  HP 4000/4000",
     # session 100): call them part of the named enemy beside them
+    global _last_named
     named = next((f["name"] for f in foes if f["name"].strip()), None)
+    if turn == 0x80:
+        _last_named = None
+    elif named:
+        _last_named = named
+    named = named or _last_named   # the named body can die first (Lavos's phase-1 rounds, session 110)
     for f in foes:
         if not f["name"].strip():
             f["name"] = f"(part of {named})" if named else "(unnamed enemy)"
@@ -140,6 +153,9 @@ def describe(b: dict) -> str:
     lines = [f"Battle. {'Turn: ' + who if who else 'No command menu open (the fight is running).'}"]
     for p in b["party"]:
         techs = ", ".join(f"{t['name']} ({t['mp']} MP)" for t in p["techs"]) or "none"
+        if p.get("down"):
+            lines.append(f"- {p['name']}: DOWN (0 HP): revive with an item (Revive) or a tech that revives")
+            continue
         lines.append(f"- {p['name']}: HP {p['hp']}/{p['max_hp']}, MP {p['mp']}/{p['max_mp']}; techs: {techs}")
     lines.append("Enemies (target by number): " + "; ".join(
         f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}"
@@ -279,6 +295,15 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
 
     # 3. into targeting (some techs hit everyone or the user, and skip it)
     _tap(ra, "a", 12)
+    if action != "attack" and _byte(ra, TARGETING) != 1 and _byte(ra, LIST) == ROWS[action] and _byte(ra, TURN) == seat:
+        # the list is still open: the game did not take the pick. In session 108 Ayla's Tail Spin stayed
+        # highlighted and A did nothing, yet this reported "done" (reproduced in the Black Omen's Laser
+        # Guard fight: Cat Attack and Rock Throw were taken on the same turn, Tail Spin was not)
+        _tap(ra, "a", 12)   # one more try, in case the tap was dropped
+        if _byte(ra, TARGETING) != 1 and _byte(ra, LIST) == ROWS[action] and _byte(ra, TURN) == seat:
+            _tap(ra, "b")
+            return False, log + [f"the game did not accept {choice} (pressing A on it did nothing: greyed out or not"
+                                 f" usable right now); the menu is back at the command row: try another tech, attack or an item"]
     if _byte(ra, TARGETING) == 1 and target is not None:
         if isinstance(target, str) and not target.strip().isdigit():
             ally = next((p for p in b["party"] if p["name"].lower() == target.strip().lower()), None)
@@ -292,10 +317,17 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
                 _tap(ra, "b")
                 return False, log + [f"no enemy {slot}; enemies: " + ", ".join(f"{e['slot']} {e['name']}" for e in b["enemies"])]
             want_t = slot + 3
-        if not _cycle_to(ra, lambda: _byte(ra, TARGET), want_t):
-            _tap(ra, "b")
-            return False, log + ["could not put the hand on that target"]
-        tv = _byte(ra, TARGET)
+        spots = set()
+        if not _cycle_to(ra, lambda: (spots.add(_byte(ra, TARGET)), _byte(ra, TARGET))[1], want_t):
+            if len(spots) > 1 or want_t < 3:
+                _tap(ra, "b")
+                return False, log + ["could not put the hand on that target"]
+            # the hand never moved: the tech hits every enemy (Magus's Lightning2 on a Lavos part, session
+            # 111, failed here). Check the element against the one asked for, then cast on all.
+            log.append("hits all enemies (the hand does not move)")
+            tv = want_t
+        else:
+            tv = _byte(ra, TARGET)
         element = TECH_ELEMENT.get(want["name"].lower().replace(" ", "")) if action == "tech" else None
         if element is not None and tv >= 3:
             # read the target's element bytes now, as late as possible: Magus's barrier changes
