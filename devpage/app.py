@@ -141,6 +141,7 @@ def _parse_session(path: Path, events: bool = False) -> dict:
             out["result"] = m.get("result")
             if m.get("duration_ms"):
                 out["end"] = out["start"] + m["duration_ms"] / 1000
+    out["done"] = done
     out["running"] = not done and time.time() - path.stat().st_mtime < 180
     # frames seen during the session, from the state log
     seen = [r["next_frame"] for r in _state_log() if out["start"] <= r["t"] <= out["end"] + 5]
@@ -150,8 +151,22 @@ def _parse_session(path: Path, events: bool = False) -> dict:
     return out
 
 
+_parsed: dict[Path, tuple[tuple[float, int], dict]] = {}
+
+
 def sessions() -> list[dict]:
-    return [_parse_session(p) for p in sorted(SESSIONS.glob("*.jsonl"))]
+    """Every session, each log parsed again only when it changed: the logs passed 1 GB, and re-reading all of
+    them on every poll (frames every 2 s, sessions every 10 s) kept a core busy."""
+    out = []
+    for p in sorted(SESSIONS.glob("*.jsonl")):
+        st = p.stat()
+        key = (st.st_mtime, st.st_size)
+        hit = _parsed.get(p)
+        if not hit or hit[0] != key:
+            hit = _parsed[p] = (key, _parse_session(p))
+        hit[1]["running"] = not hit[1]["done"] and time.time() - st.st_mtime < 180   # time moves on, the log may not
+        out.append(hit[1])
+    return out
 
 
 def session(sid: str) -> dict | None:
