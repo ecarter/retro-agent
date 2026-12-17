@@ -181,15 +181,20 @@ Findings that cost time:
 - Session 107, Sewer Access B1 (0x0EC): from the ladder at (26,22), just south of the bridge on row 17,
   `go_to_exit` and `walk_to` find no route on toward Keeper's Dome, and down, down+right and A do nothing.
   Not looked at (no longer on the way, see step 166). The ladder column may need a rule like the doorway legs.
-- Session 108: `fight tech Tail Spin` replied "done: Ayla's turn; tech Tail Spin" but the tech list stayed open
-  with Tail Spin highlighted and A did nothing; the player gave up the fight. Likely a greyed-out tech (the
-  Black Omen's Laser Guards and Mutants lock techs for a few turns, session 107's notes), and `fight` never
-  checks that the pick was taken. Fix drafted (worktree fight-refused): if the list is still open after the
-  pick, try once more, then back out and say the game refused it. To test at the pause.
-- Session 111 (Lavos, 10,500 HP body + a 2,700 HP part in slot 4): `fight tech Lightning2 target 4` replied
-  "could not put the hand on that target" and backed out; Lightning 2 on 0 and attacks on 4 were tried next.
-  Either the part can't be targeted by that spell, or the hand's cycle (left/right) never reaches slot 4 for
-  a tech. Not yet looked at; check what $A62D reads while cycling in this fight (slot 3 save before it).
+- Fixed 2026-12-16: `fight` reported a tech the game refused as done (session 108, Ayla's Tail Spin in the
+  Black Omen's Laser Guard fight). Reproduced from the player's slot 2 (loaded only): on the same turn Cat
+  Attack and Rock Throw were taken and Tail Spin was not (why is not known). `fight` now sees the list still
+  open, tries once more, backs out to the command row and says the game did not accept it.
+- Fixed 2026-12-16: an all-enemies tech aimed at one enemy failed with "could not put the hand on that
+  target" (session 111, Magus's Lightning2 on a Lavos part): the hand does not move for such techs. If it
+  never moves, `fight` now checks the element against the enemy asked for and casts. Tested live: Frog's
+  Water 2 aimed at Laser Guard 5 replied "hits all enemies" and ended the fight.
+- Fixed 2026-12-16: a fallen party member vanished from battle lists, so Revive could not name him
+  (session 111: "no party member 'Robo'"). In battle a fallen member's seat byte ($AEFF + seat) reads FF; the
+  field party order ($2980) keeps the id. He is now listed as DOWN. Tested live: Robo set to 1 HP in the Laser
+  Guard fight, KO'd, listed as DOWN, `fight item Revive target Robo` brought him back at 50 HP.
+- Changed 2026-12-16, not tested live: once the named body dies, its nameless parts keep "(part of Lavos)"
+  for the rest of the fight (session 110 showed "(unnamed enemy)").
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
