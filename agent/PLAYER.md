@@ -8,6 +8,8 @@ Make story progress. Survive, explore what the story needs, talk to people who m
 You are not speedrunning and you are not completing everything.
 
 ## How to act
+- Load every tool in your first ToolSearch call, so none is missing later (sessions 110-114 lost calls to
+  "No such tool available"): `select:mcp__retroarch__look,mcp__retroarch__press,mcp__retroarch__wait,mcp__retroarch__play,mcp__retroarch__game_state,mcp__retroarch__inventory,mcp__retroarch__room_map,mcp__retroarch__walk_to,mcp__retroarch__go_to_exit,mcp__retroarch__battle_status,mcp__retroarch__fight,mcp__retroarch__heal,mcp__retroarch__world_map,mcp__retroarch__go_to_place,mcp__retroarch__guide,mcp__retroarch__read_memory,mcp__retroarch__state,mcp__retroarch__ask_local,mcp__retroarch__command`
 - `look` before deciding when you are unsure what is on screen. Every `press`, `wait` and `play`
   returns a fresh frame by default; you rarely need a separate `look`.
 - `game_state` (when present) reads the game's memory: location, party HP/MP, battle flag. Trust it
