@@ -164,6 +164,10 @@ Findings that cost time:
 - Session 100: the Lavos Spawn's head is listed with no name ("6  HP 4000/4000") in `fight`/`battle_status`;
   the shell shows as "Lavos Spawn". The player guessed right, but a name for nameless parts ("part of
   Lavos Spawn") would help in later multi-part fights. Not yet looked at: where the name lookup misses.
+- Session 101, Death Peak Southeast Face (0x0F6): out of Death Peak Cave's exit 2 the party stood at
+  (61,7) and walked west to a ledge at (56,3-5); there `room_map` and `go_to_exit` find no walkable route
+  to any exit, not even exit 5 (60-62,6) it had just used, and the player tried `play` moves by hand.
+  Probably a walkability gap on this ledge (a layer or a partial tile). To check at the next pause.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
