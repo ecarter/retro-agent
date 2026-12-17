@@ -208,6 +208,11 @@ Findings that cost time:
   Marle as DOWN and Revive x4 (unchanged). Either the item never went off or it was still queued behind Lavos's
   animation; nothing checks. Fix drafted: after an item action, compare the item's count and say so if it did
   not drop. To test at the pause in the Laser Guard fight (slot 2), where Revive worked before.
+- Sessions 109-121, guide gap: 13 sessions inside the Lavos shell. Rounds 1-9 and Lavos itself share one pool of
+  MP and items with no save point, shop or refill until Lavos falls; at Lv33-38 the party won round 9 three times
+  and always reached Lavos (10,000 HP) out of MP. Every save slot is now inside the shell (slot 7 = shell entry),
+  so the run cannot simply go back out. Drafted: a warning in step 169 (keep a slot outside, don't grind replays).
+  To check at the pause: whether the shell entry (slot 7) has a way back out.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
