@@ -1,7 +1,9 @@
 # Developing retro-agent
 
-Notes for whoever changes the tools. The player's own brief is `agent/PLAYER.md`, and its memory
-between sessions is `runtime/notes.md`.
+Notes for whoever changes the tools. The player's own brief is `games/chrono_trigger/PLAYER.md`, and its
+memory between sessions is `runtime/notes.md`. Since 2026-12-17 the code is split into a generic core
+(`retro_agent/`) and game adapters (`games/<slug>/`); the notes below name the Chrono Trigger modules by
+their file names, which now live in `games/chrono_trigger/`. Adding a game: `docs/NEW_GAME.md`.
 
 There is deliberately no `CLAUDE.md` in this repo. `bin/agent` runs its headless player sessions in
 this folder, so a `CLAUDE.md` here would load into the player's context.
@@ -15,6 +17,18 @@ this folder, so a `CLAUDE.md` here would load into the player's context.
   find out why.
 - `bin/dev` serves the dev page at http://127.0.0.1:3241/. It is read-only and safe to leave open
   while the agent plays.
+
+- `uv run python -m unittest discover tests` runs the offline tests (no RetroArch needed): script
+  splitting, the cheat gate and its log, savestate history, the adapter, and the tool lists with and
+  without `--guide` and `--cheats`.
+
+## Memory edits
+
+Memory writes are cheats and are off by default: `RetroArch.write` raises unless `RETRO_AGENT_CHEATS=on`,
+and every write that goes through lands in `runtime/cheats.jsonl` (who, what, why). A developer edit
+therefore needs the variable set on purpose, and shows up in `bin/stats` as an assisted run. The five
+edits of the first run were made before the gate existed; they were backfilled into the log from
+`docs/PLAYTHROUGH.md`.
 
 ## Rules when testing against the live game
 
