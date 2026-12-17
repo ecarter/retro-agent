@@ -614,7 +614,17 @@ setting.
      blocks Chaos [1 src].
 162. Continue: Giga Arm (Robo), BraveSword chests [Thonky]. Check the sparkle in the top left of the small
      snowy balcony to open a hidden cave: StarScythe (Magus) inside. Second Lavos Spawn: same plan.
-163. Second doll: a slippery windy ledge. Hold Up against the wind and only move forward when it calms.
+163. Second doll: a slippery windy ledge (Death Peak Upper North Face, 0x106), exit 1 at its west end
+     (0,7-9). Measured 2026-12-16 (sessions 102-103 lost nearly two sessions here): it is not about calm
+     times. Released, you slide south at any moment; holding Up holds you in place. The ledge is the top
+     of a ridge that is higher in the middle: going west from a LOW spot drops you (every step west from
+     (16,7) to x=15 did), so run up first (b+Up), then run west (b+Left), and hold Up after every move.
+     Running is the trick: walking left past x=12 always slid. From (16,7) this one `play` reached Death
+     Peak Northwest Face (0x104) twice in a row (400 frames, tested from a save there):
+     "press 1 up 8; press 1 b+left 20; press 1 up 24; press 1 b+up 24; press 1 up 6; press 1 b+up+left 12;
+     press 1 up 24; press 1 b+left 20; press 1 up 24; press 1 b+up 24; press 1 up 6; press 1 b+left 20;
+     press 1 up 24; press 1 b+left 20; press 1 up 24; press 1 b+up+left 8; press 1 up 24;
+     press 1 b+down+left 20; run 60". A fall lands you on the Southeast Face (0x0F6): load and retry.
      Then the falling Krakkers area (eight of them; level 2 spells kill them; VedicBlade chest).
 164. Third doll: "push the shell, climb the shell". Go down the ladder (DarkHelm/Doom Helm and a save point
      here). Third Lavos Spawn: same plan; this one leaves its shell. Push the shell (from the left side of
