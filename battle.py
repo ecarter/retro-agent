@@ -389,4 +389,11 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
         left = next((i["count"] for i in after["items"] if i["id"] == want["id"]), 0)
         if left >= want["count"]:
             log.append(f"but {want['name']} is still x{left}: the item has not gone off (yet); check before acting again")
+    elif action == "tech":
+        # session 177: Magus's Fire 2 reported done while his menu was open again and his MP unchanged;
+        # resending it cost the 8 MP once. Every tech costs MP, so an unchanged MP means it never went off.
+        mine = next((p for p in after["party"] if p["seat"] == me["seat"]), None)
+        if mine and not mine["down"] and mine["mp"] >= me["mp"]:
+            log.append(f"but {me['name']}'s MP is still {mine['mp']}: {want['name']} has not gone off (yet);"
+                       f" check before acting again")
     return True, log
