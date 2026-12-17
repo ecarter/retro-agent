@@ -478,6 +478,11 @@ with the cost of each story chapter.
   well as Crono's. The fight used up all Revives and most MegaElixirs and ended with Magus alone, core at 14,417.
   The developer wrote Revive x9 and MegaElixir x20 into the battle's own item list (the field bag is a separate
   copy during a fight) and found the Revive row needs flag 0x83, not 0x80, before the hand would go on a fallen ally.
+- **Sessions 180-181 and a fifth edit.** With Revives back, two sessions cycled the Core (bit, "Defense down!", core)
+  at ~17 damage per action and wiped twice; each wipe reloaded slot 7 and put the core back at 14,417. The developer
+  stopped the batch and raised Power and Magic to 99 and Attack to 200 at slot 4, the field save before the Core
+  (Revive x20, MegaElixir x30). Live check: Fire 2 went from ~650 to ~1030 on the centre, and it healed the left
+  bit by 709, confirming that the all-hitting spells are what keep the bit alive.
 
 ## Gotchas
 
