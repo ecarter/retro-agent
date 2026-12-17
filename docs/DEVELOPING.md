@@ -99,11 +99,13 @@ Findings that cost time:
 
 ## Open issues (2026-12-16)
 
-- Open 2026-12-17: in battle the `party:` line of every reply shows the field copy of HP and MP, which
+- Fixed 2026-12-17: in battle the `party:` line of every reply showed the field copy of HP and MP, which
   the game only syncs after the battle. Session 152 (round 8) read "Marle HP 502/502 MP 37" on that line
-  while the battle lines below it said 395/502 and MP 27. The player went by the battle lines, but the
-  status updates misread it once. Fix: in battle the `party:` line drops HP and MP and points to the
-  battle lines.
+  while the battle lines said 395/502 and MP 27, and in session 154 it showed Marle at 502 HP while she
+  was down. In battle the line now lists names and levels and points to the battle lines; the fallback
+  battle block shows MP as well as HP. Tested live from slot 5 (slot 99 saved first, restored after):
+  walked into Lavos, one Crono attack; field copy still 646/502/678 HP, live 317/0/283, and the reply
+  showed only the live numbers.
 - Fixed 2026-12-16: diagonals past a corner. `route` now also steps diagonally when one of the two
   tiles beside the diagonal is a partial tile (Forest Maze 0x11A, (25,7) up-right; the Proto Dome stairs
   of session 72 are not rechecked, no save sits there), still never onto or off a 0x18/0x19 wedge or off a 0x0C corner slope. A diagonal
