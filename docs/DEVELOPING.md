@@ -161,6 +161,9 @@ Findings that cost time:
   ~350. Tree 2 only shelters while Up is held into its trunk; any release there blows the party back.
   Step 159 now says so, with a `play` script that reached Death Peak South Face from slot 7 (run
   through the new splitter: 2 requests, 995 frames).
+- Session 100: the Lavos Spawn's head is listed with no name ("6  HP 4000/4000") in `fight`/`battle_status`;
+  the shell shows as "Lavos Spawn". The player guessed right, but a name for nameless parts ("part of
+  Lavos Spawn") would help in later multi-part fights. Not yet looked at: where the name lookup misses.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
