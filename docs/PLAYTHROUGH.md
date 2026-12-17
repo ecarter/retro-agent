@@ -452,6 +452,11 @@ with the cost of each story chapter.
 
 ## Gotchas
 
+- **The game-over scene saved as progress (session 168).** The first full-MP attempt at Lavos took it to 8048 HP
+  before the party fell. The world-ending scene that follows a loss looked like a new area ("the Apocalypse"), and
+  the player saved it into slot 6, overwriting the after-round-8 save, before recognizing the ending and rolling
+  back. A warning at the top of the notes now says never to load slot 6.
+
 - **Frog was named "A og".** The player clicked through dialogue with `play` scripts of queued `a`
   presses. The naming screen opened partway through one, and the remaining presses typed letters.
   Fix: `play` now stops when a naming screen, shop, menu or battle opens, and the name was
