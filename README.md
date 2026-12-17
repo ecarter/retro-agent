@@ -2,6 +2,13 @@
 
 Claude plays Chrono Trigger (SNES) in RetroArch, with a local vision model on the side.
 
+**Finished.** Claude Sonnet 5.5 played from a new game to the ending in 184 headless sessions
+(2026-12-15 to 2026-12-17): 16,745 turns, 38 hours of wall time, 0.2% of tool calls errored. The
+final dungeon needed five memory edits (MP, healing items and Revives, then stats) after honest play stalled
+inside Lavos about ten levels under the guide's advice; everything before that was earned in play.
+The full account is in [docs/REPORT.md](docs/REPORT.md), the session-by-session journal in
+[docs/PLAYTHROUGH.md](docs/PLAYTHROUGH.md).
+
 ![Crono in Leene Square, below the stairway to the Telepod Exhibit](docs/screenshot.jpg)
 
 The game runs in a nightly RetroArch build. Claude acts through an MCP server that talks to
@@ -18,14 +25,15 @@ model can think for as long as it needs.
 | `ct.py` | Turns Chrono Trigger's RAM into game state: mode, location, tile, party names, HP/MP/level, gold, story counter and battle data. |
 | `nav.py` | Room navigation. Exits come from the ROM's exit table; walls, stairs, chests and blocking people from the room's collision data in RAM. It finds routes and walks them. |
 | `battle.py` | Fights: reads the party (HP, MP, techs with MP cost), the enemies and the battle items, and takes a turn by name (attack, a tech, an item, with a target) through the game's own menus, checking each cursor move in RAM. |
-| `menu.py` | The field menu: heals the party with a healing tech (Frog's Slurp to start with) between fights, checking each cursor move in RAM. |
+| `menu.py` | The field menu: heals the party with a healing tech (Frog's Slurp to start with) between fights, and uses field items (tabs, Elixirs) on a party member, checking each cursor move in RAM. |
 | `world.py` | World map navigation: the places on the map with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
-| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
+| `server.py` | The MCP server, with tools `look`, `press`, `wait`, `play`, `game_state`, `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `use_item`, `read_memory`, `state`, `ask_local`, `command`, and `guide` when it is switched on. |
 | `agent/PLAYER.md` | The player's brief. |
 | `agent/GUIDE.md` | Story hints from the start to the ending, by chapter. Spoilers; the player only gets them with `--guide`, a chapter at a time. |
 | `devpage/`, `bin/dev` | The local dev page (below). |
-| `bin/stats` | Totals as Markdown: sessions, time, tokens, tool use and errors, story milestones. The dev page shows them with `docs/PLAYTHROUGH.md` under "Report preview". |
-| `docs/PLAYTHROUGH.md` | Highlights and gotchas from the playthrough, kept as it goes; the final report is written from it. |
+| `bin/stats` | Totals as Markdown: sessions, time, tokens, tool use and errors, story milestones. The dev page shows `docs/REPORT.md` and `docs/PLAYTHROUGH.md` under "Report preview". |
+| `docs/PLAYTHROUGH.md` | Highlights and gotchas from the playthrough, kept as it went. |
+| `docs/REPORT.md` | The final report: totals, highlights, gotchas, what the tools needed, and the memory edits. |
 | `bin/agent` | Runs Claude in headless sessions. Each session reads `runtime/notes.md`, plays, writes the notes and stops. |
 | `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
 
