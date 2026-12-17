@@ -186,6 +186,10 @@ Findings that cost time:
   Black Omen's Laser Guards and Mutants lock techs for a few turns, session 107's notes), and `fight` never
   checks that the pick was taken. Fix drafted (worktree fight-refused): if the list is still open after the
   pick, try once more, then back out and say the game refused it. To test at the pause.
+- Session 111 (Lavos, 10,500 HP body + a 2,700 HP part in slot 4): `fight tech Lightning2 target 4` replied
+  "could not put the hand on that target" and backed out; Lightning 2 on 0 and attacks on 4 were tried next.
+  Either the part can't be targeted by that spell, or the hand's cycle (left/right) never reaches slot 4 for
+  a tech. Not yet looked at; check what $A62D reads while cycling in this fight (slot 3 save before it).
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
