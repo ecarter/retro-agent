@@ -116,6 +116,12 @@ def read(ra: RetroArch) -> dict:
         el = e[ENEMY_ELEMENTS - ENEMY:ENEMY_ELEMENTS - ENEMY + 4]
         foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5),
                      "absorbs": [ELEMENTS[k] for k in range(4) if el[k] & 0x80]})
+    # some boss parts have a blank name in the ROM (the Lavos Spawn's head read as "6  HP 4000/4000",
+    # session 100): call them part of the named enemy beside them
+    named = next((f["name"] for f in foes if f["name"].strip()), None)
+    for f in foes:
+        if not f["name"].strip():
+            f["name"] = f"(part of {named})" if named else "(unnamed enemy)"
     raw = ra.read(ITEMS, 5 * 256)
     items = []
     for k in range(256):
