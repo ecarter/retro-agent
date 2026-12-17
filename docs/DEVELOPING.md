@@ -228,7 +228,8 @@ Findings that cost time:
   fight, 2026-12-16).
 - `heal` uses single-target healing techs only; group heals (Heal, Heal Beam) not tried. Field items are not
   supported, and that cost turns: session 119 spent 22 calls (X, cursor to Item, two tries, target) to give
-  one Elixir to Crono; its notes now hold the key sequence. Probed 2026-12-16 for a `use_item` tool: the top
+  one Elixir to Crono; its notes now hold the key sequence, yet session 124 still spent ~30 calls on one Elixir
+  for Marle. Worth building: planned for the next pause on top of menu.py ($0411 icon, $0054 hand, $0DBE target). Probed 2026-12-16 for a `use_item` tool: the top
   icon row's cursor is $0054 (also $0081, $0411; 0 equip, 1 item, 2 tech, ...); Item opens "Use/Move /
   Organize", then a one-column list in bag order. The list cursor is not pinned down: $0054/$0081/$0415/$0D26
   count with Down but the hand on screen lags a step. Not built: needs the target picker probed too.
