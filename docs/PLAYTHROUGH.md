@@ -435,6 +435,12 @@ with the cost of each story chapter.
   within minutes. Session 150 replayed from slot 8 with mostly plain attacks and won rounds 1-6 in a single
   session. It saved slot 6 with Marle at 51 MP, Magus at 36 and both Elixirs unused. Session 151 picked up at
   round 7.
+- **Sessions 151-155: the best-stocked run at Lavos, still walled.** 151 and 152 won rounds 7 and 8 (152's body fight
+  survived a power release that left Crono at 17 HP), 152 put an Elixir on Magus for Giga Gaia, and 153 won round 9
+  and spent the last Elixir on Marle. The party reached Lavos itself with Marle at 69 MP and Magus at 13, the most
+  yet. 154 probed it twice: the opener kills Marle, a Revive brings her back at 50 HP, and Lavos acts after every
+  single action, so she and then Magus died again; Crono's attacks do about 245 of the ~9,700 HP. It rolled back,
+  and 155 declined to probe again, both calling it unwinnable at levels 32-38 without more MP.
 
 ## Gotchas
 
