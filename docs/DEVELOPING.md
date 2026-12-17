@@ -193,8 +193,8 @@ Findings that cost time:
   (session 111: "no party member 'Robo'"). In battle a fallen member's seat byte ($AEFF + seat) reads FF; the
   field party order ($2980) keeps the id. He is now listed as DOWN. Tested live: Robo set to 1 HP in the Laser
   Guard fight, KO'd, listed as DOWN, `fight item Revive target Robo` brought him back at 50 HP.
-- Changed 2026-12-16, not tested live: once the named body dies, its nameless parts keep "(part of Lavos)"
-  for the rest of the fight (session 110 showed "(unnamed enemy)").
+- Fixed 2026-12-16: once the named body dies, its nameless parts keep "(part of Lavos)" for the rest of the
+  fight (session 110 showed "(unnamed enemy)"). Confirmed in play: session 116's round 4 listed "4 (part of Lavos)".
 - Changed 2026-12-16: "No such tool available: press/play/state" (sessions 110, 112, 114; the player loaded the
   retroarch tools with its own ToolSearch list and left one out). agent/PLAYER.md now gives the full select list,
   built from server.py's 19 tools. Confirmed: session 116 loaded all of them in its one ToolSearch call.
