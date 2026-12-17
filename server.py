@@ -25,6 +25,28 @@ import world
 from retroarch import MAX_FRAMES, RetroArch
 
 mcp = FastMCP("retroarch")
+
+# One game, one controller: players send several calls in one message (session 120 queued three `fight`
+# calls at once), so every tool takes this lock and calls never interleave their button presses.
+import functools
+import threading
+_game_lock = threading.RLock()
+_mcp_tool = mcp.tool
+
+
+def _locked_tool(*args, **kwargs):
+    register = _mcp_tool(*args, **kwargs)
+
+    def wrap(fn):
+        @functools.wraps(fn)
+        def inner(*a, **k):
+            with _game_lock:
+                return fn(*a, **k)
+        return register(inner)
+    return wrap
+
+
+mcp.tool = _locked_tool
 ra = RetroArch()
 
 OLLAMA = os.environ.get("RETRO_AGENT_OLLAMA", "http://127.0.0.1:11434")
@@ -334,12 +356,15 @@ def battle_status() -> str:
 
 
 @mcp.tool()
-def fight(action: str, choice: str | None = None, target: str | None = None, look: bool = True):
+def fight(action: str, choice: str | None = None, target: str | None = None, who: str | None = None,
+          look: bool = True):
     """Take the next party member's turn in a fight, through the game's own menus, then run until the
     next turn or the end of the fight. action: "attack", "tech" or "item". choice: the tech or item
     name (e.g. "Cyclone", "Tonic"). target: an enemy number from battle_status, a party member's
-    name (for healing), or leave it empty for the game's default. Waits for a command menu first."""
-    ok, log = battle.take_turn(ra, action, choice, target)
+    name (for healing), or leave it empty for the game's default. who: the member this turn is for;
+    if someone else's menu opens, nothing is done (use it when you send several fight calls at once,
+    since the turn order can change). Waits for a command menu first."""
+    ok, log = battle.take_turn(ra, action, choice, target, who)
     return _with_frame(("done" if ok else "not done") + ": " + "; ".join(log), look)
 
 

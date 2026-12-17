@@ -149,7 +149,10 @@ def read(ra: RetroArch) -> dict:
             continue  # a blank row (an empty bag slot), or used up this fight: neither can be picked
         items.append({"index": k, "id": iid, "name": item_name(iid), "count": count})
     return {"in_battle": turn != 0x80, "turn_seat": turn if turn < 3 else None, "party": party,
-            "enemies": foes, "items": items, "loading": loading and not foes}
+            "enemies": foes, "items": items,
+            # item counts stop at 99, so any count above that means the tables are not filled yet: a list read
+            # as a Lavos round opened showed "2 Nu HP 13877/18003" next to "Beret x198" (session 122)
+            "loading": (loading and not foes) or any(i["count"] > 99 for i in items)}
 
 
 def describe(b: dict) -> str:
@@ -169,7 +172,10 @@ def describe(b: dict) -> str:
         lines.append("Enemies (target by number): " + "; ".join(
             f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}"
             + (f" (healed by {', '.join(e['absorbs'])} right now)" if e.get("absorbs") else "") for e in b["enemies"]))
-    lines.append("Items: " + (", ".join(f"{i['name']} x{i['count']}" for i in b["items"]) or "none"))
+    if b.get("loading"):
+        lines.append("Items: not readable yet")   # the item tables are junk too ("Wallet x60", session 120)
+    else:
+        lines.append("Items: " + (", ".join(f"{i['name']} x{i['count']}" for i in b["items"]) or "none"))
     return "\n".join(lines)
 
 
@@ -243,7 +249,8 @@ def _list_to(ra: RetroArch, want: int) -> bool:
     return cur == want
 
 
-def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str | int | None = None) -> tuple[bool, list[str]]:
+def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str | int | None = None,
+              who: str | None = None) -> tuple[bool, list[str]]:
     """One turn: action attack|tech|item; choice a tech or item name; target an enemy number (its slot,
     as describe() lists them), a party member's name, or None for the game's default."""
     log: list[str] = []
@@ -270,6 +277,21 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
         return False, [f"the command menu is open for seat {seat}, but the battle lists no party member"
                        f" there (seats: {', '.join(p['name'] + ' ' + str(p['seat']) for p in b['party'])}); try again"]
     log.append(f"{me['name']}'s turn")
+    if who and me["name"].lower() != who.strip().lower():
+        return False, log + [f"this {action} was for {who}; nothing done, the menu is still open for {me['name']}"]
+
+    # 0. check the request before touching the menu: a refusal used to leave the cursor on "Tech", which
+    # the player took for a stuck menu and spent a call backing out of (session 120)
+    if action == "tech":
+        known = next((t for t in me["techs"] if choice and t["name"].lower() == choice.lower()), None)
+        if not known:
+            return False, log + [f"{me['name']} knows no tech {choice!r} (the menu is untouched); known: "
+                                 + (", ".join(t["name"] for t in me["techs"]) or "none")]
+        if me["mp"] < known["mp"]:
+            return False, log + [f"{known['name']} needs {known['mp']} MP; {me['name']} has {me['mp']} (the menu is untouched)"]
+    elif action == "item" and not any(choice and i["name"].lower() == choice.lower() for i in b["items"]):
+        return False, log + [f"no item {choice!r} (the menu is untouched); items: "
+                             + (", ".join(i["name"] for i in b["items"]) or "none")]
 
     # 1. the command row
     if not _cycle_to(ra, lambda: _byte(ra, ROW + seat), ROWS[action], moves=("down", "up"), limit=4):
@@ -362,4 +384,9 @@ def take_turn(ra: RetroArch, action: str, choice: str | None = None, target: str
     after = read(ra)
     if nxt is None and not after["in_battle"]:
         log.append("the battle is over")
+    elif action == "item":
+        # session 120: a Revive reported done while the bag still held as many and Marle stayed down
+        left = next((i["count"] for i in after["items"] if i["id"] == want["id"]), 0)
+        if left >= want["count"]:
+            log.append(f"but {want['name']} is still x{left}: the item has not gone off (yet); check before acting again")
     return True, log
