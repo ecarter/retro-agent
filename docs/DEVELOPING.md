@@ -155,6 +155,12 @@ Findings that cost time:
   counts one extra frame for every press after a request's first ("press 1 up 100" three times leaves
   room for run 238, not 239; one press leaves room for run 440). The splitter now counts that frame.
   Tested live: session 99's 708-frame script ran as two requests, 710 frames in all.
+- Fixed 2026-12-16: guide gap at Death Peak's wind (session 99 made no progress; session 98 lost
+  turns too). No WRAM byte below 0x2000 flags the gust ($011F only drops when the gust catches you in
+  the open). Measured from the player's slot 7 by sweeping departure times: gusts ~250 frames, calm
+  ~350. Tree 2 only shelters while Up is held into its trunk; any release there blows the party back.
+  Step 159 now says so, with a `play` script that reached Death Peak South Face from slot 7 (run
+  through the new splitter: 2 requests, 995 frames).
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
