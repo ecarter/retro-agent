@@ -391,6 +391,10 @@ with the cost of each story chapter.
   Lavos struck him in the Ocean Palace (the scene plays in "Ocean Palace Time Freeze", 0x1A7); the
   party swapped his body for the clone and brought him home. Seven sessions after reaching Death Peak,
   17 sessions after he died (session 88).
+- **Session 106: not yet, Lavos.** Back at the End of Time with the Lavos bucket open, the player
+  weighed the guide's "mid to high 40s" against a Lv33-35 party with two Elixirs, and left the final
+  fight alone. It took a pillar of light to 2300 AD instead, heading for the Epoch and the Black Omen
+  to level up.
 
 ## Gotchas
 
