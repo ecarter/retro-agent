@@ -446,6 +446,9 @@ with the cost of each story chapter.
   free, Lavos does not act after it; the Barrier item showed no effect) and 161-164 replayed rounds 1-9 from
   slot 8 in four sessions with no deaths, saving after each round. They reached Lavos with Magus at 21 MP, Marle
   at 4 and one Elixir, less than the run before. 165-167 probed once or not at all.
+- **MP filled by memory edit (2026-12-17, ~03:59).** With every replay ending at Lavos short of MP, the party's MP
+  was written to its maximum in RAM at the owner's request (Crono 75, Marle 74, Magus 85), in the field in front of
+  Lavos, and saved as slot 9. This is the run's only stat edit; everything before it was earned in play.
 
 ## Gotchas
 
