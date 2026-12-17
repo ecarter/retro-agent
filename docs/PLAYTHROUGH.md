@@ -483,6 +483,12 @@ with the cost of each story chapter.
   stopped the batch and raised Power and Magic to 99 and Attack to 200 at slot 4, the field save before the Core
   (Revive x20, MegaElixir x30). Live check: Fire 2 went from ~650 to ~1030 on the centre, and it healed the left
   bit by 709, confirming that the all-hitting spells are what keep the bit alive.
+- **Sessions 182-184: the Lavos Core falls, and the game is beaten (2026-12-17, ~12:55).** With the stronger stats
+  the cycle settled: kill the left bit with plain attacks, a MegaElixir whenever anyone fell under ~700, Lightning2 on
+  the centre for "Defense down!", then Marle's Ice, Crono's Spincut and Magus's Fire 2 on the right core. Session
+  182 reached 16,756 and wiped to Evil Star and a heavy follow-up; 183 took it from 30,000 to 16,644 and handed the
+  fight on mid-battle; 184 destroyed the centre once, kept everyone alive and finished the core from 14,004 with no
+  deaths. The ending, "Moonlight Parade", played; slot 5 holds the moment after the win.
 
 ## Gotchas
 
