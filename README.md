@@ -1,57 +1,42 @@
 # retro-agent
 
-Claude plays Chrono Trigger (SNES) in RetroArch, with a local vision model on the side.
+Claude plays games in RetroArch. It acts through an MCP server that reads the game's memory, presses
+buttons and takes screenshots over RetroArch's network command interface. Headless sessions carry
+what they learn to the next one in a notes file. Each game plugs in as an adapter that turns its
+memory into state, routes and menus. The core works for any RetroArch game.
 
-**Finished.** Claude Sonnet 5.5 played from a new game to the ending in 184 headless sessions
-(2026-12-15 to 2026-12-17): 16,745 turns, 38 hours of wall time, 0.2% of tool calls errored. The
-final dungeon needed five memory edits (MP, healing items and Revives, then stats) after honest play stalled
-inside Lavos about ten levels under the guide's advice; everything before that was earned in play.
-The full account is in [docs/REPORT.md](docs/REPORT.md), the session-by-session journal in
-[docs/PLAYTHROUGH.md](docs/PLAYTHROUGH.md).
+![The dev page during the first run: party HP and MP bars, the story counter for every agent action
+with fights marked below it, and the cost of each of 187 sessions](docs/screenshot.jpg)
 
-![Crono in Leene Square, below the stairway to the Telepod Exhibit](docs/screenshot.jpg)
+## Games
 
-The game runs in a nightly RetroArch build. Claude acts through an MCP server that talks to
-RetroArch's network command interface. That interface lets it press buttons for a set number of
-frames, read the game's RAM and take screenshots. The game stays paused between calls, so the
-model can think for as long as it needs.
+| Game | Adapter | Result |
+|---|---|---|
+| Chrono Trigger (SNES, USA) | [`games/chrono_trigger/`](games/chrono_trigger/) | Beaten 2026-12-17 by Claude Sonnet 5.5, from a new game to the ending in 184 sessions (about 38 hours, $236 at API rates, all on a subscription). An assisted run: the final dungeon needed five memory edits, and everything before it was earned in play. The short version is in [docs/RECAP.md](docs/RECAP.md), the full account in [docs/REPORT.md](docs/REPORT.md), and the session journal in [docs/PLAYTHROUGH.md](docs/PLAYTHROUGH.md). |
 
-## Pieces
+To add a game, see [docs/NEW_GAME.md](docs/NEW_GAME.md). The smallest adapter is a title, a ROM path and
+a core name. Each part you add on top (a state reader, input guards, navigation, battle tools, a
+guide) makes the player faster and cheaper.
 
-The generic core lives in `retro_agent/`; each game is an adapter in `games/<slug>/`. Chrono Trigger is
-the only adapter so far. To add a game, see [docs/NEW_GAME.md](docs/NEW_GAME.md).
+## How it works
 
-| File | What it does |
-|---|---|
-| `bin/play` | Starts the nightly RetroArch with this project's config and the game (the adapter's ROM and core), in the background. |
-| `retro_agent/retroarch.py` | UDP client for the command interface: `PRESS`, `STEPS`, `RUN_FRAMES`, `RUN_UNTIL`, memory reads, savestates and screenshots. Memory writes go through the cheat gate. |
-| `retro_agent/server.py` | The MCP server. Core tools for any game: `look`, `press`, `wait`, `play`, `game_state`, `read_memory`, `state`, `ask_local`, `command`; `guide` with `--guide`; `write_memory` and `cheat` with `--cheats`. The game adapter adds its own. |
-| `retro_agent/game.py` | The adapter contract: what a game can provide (state reader, input guards, tools, cheats, dev-page maps), each part optional. |
-| `retro_agent/cheats.py` | Cheats are off unless `RETRO_AGENT_CHEATS=on`. Every memory write that goes through is logged in `runtime/cheats.jsonl`. |
-| `retro_agent/states.py` | Savestate history: saving over a slot keeps the old file, so no save is ever lost. |
-| `games/chrono_trigger/` | The Chrono Trigger adapter, listed below. |
-| `.../ct.py` | Turns Chrono Trigger's RAM into game state: mode, location, tile, party names, HP/MP/level, gold, story counter and battle data. |
-| `.../nav.py` | Room navigation. Exits come from the ROM's exit table; walls, stairs, chests and blocking people from the room's collision data in RAM. It finds routes and walks them. |
-| `.../battle.py` | Fights: reads the party (HP, MP, techs with MP cost), the enemies and the battle items, and takes a turn by name (attack, a tech, an item, with a target) through the game's own menus, checking each cursor move in RAM. |
-| `.../menu.py` | The field menu: heals the party with a healing tech (Frog's Slurp to start with) between fights, and uses field items (tabs, Elixirs) on a party member, checking each cursor move in RAM. |
-| `.../world.py` | World map navigation: the places on the map with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
-| `.../tools.py` | The game's MCP tools: `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `use_item`. |
-| `.../cheats.py`, `.../devmap.py` | Named cheats (`fill_hp`, `fill_mp`, `add_item`) and the dev page's room and world maps. |
-| `.../PLAYER.md` | The player's brief. |
-| `.../GUIDE.md` | Story hints from the start to the ending, by chapter. Spoilers; the player only gets them with `--guide`, a chapter at a time. |
-| `.../data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
-| `devpage/`, `bin/dev` | The local dev page (below). |
-| `bin/stats` | Totals as Markdown: sessions, time, tokens, tool use and errors, memory edits (clean or assisted), story milestones. The dev page shows `docs/REPORT.md` and `docs/PLAYTHROUGH.md` under "Report preview". |
-| `bin/agent` | Runs Claude in headless sessions. Each session reads `runtime/notes.md`, plays, writes the notes and stops. |
-| `tests/` | Offline tests for the core: `uv run python -m unittest discover tests`. |
-| `docs/RECAP.md` | The short version of the whole Chrono Trigger run. |
-| `docs/REPORT.md` | The final report: totals, highlights, gotchas, what the tools needed, and the memory edits. |
-| `docs/PLAYTHROUGH.md` | Highlights and gotchas from the playthrough, kept as it went. |
-
-The navigation facts (exit table, collision planes, height gate, the person check, the world map's
-places and walkable cells) are documented by
-[open-game-access](https://github.com/devinprater/open-game-access)'s Chrono Trigger adapter.
-`games/chrono_trigger/nav.py` and `world.py` reimplement them from that documentation and check them against the live game.
+- **RetroArch does the emulation.** A nightly build answers UDP commands: press buttons for a set
+  number of frames, run scripted steps, read memory, save and load states, take screenshots. The
+  game stays paused between calls, so the model can think for as long as it needs.
+- **The core gives the player its hands and eyes.** Tools that work for any game: `look`, `press`,
+  `wait`, `play` (scripted steps), `game_state`, `read_memory`, `state` (savestates), `ask_local` (a
+  local vision model), `command`. With `--guide`, the `guide` tool gives story hints a chapter at a time.
+- **The adapter gives it understanding.** The game's state as text in every reply, guards that stop
+  queued presses from running into a menu or a choice, and game tools. For Chrono Trigger those are
+  routes planned from the game's own map data, a battle tool that works the menus by name, field
+  menus, and the world map.
+- **The runner plays in sessions.** `bin/agent` runs headless Claude sessions of a set number of actions.
+  Each one reads `runtime/notes.md`, plays, and writes the notes for the next.
+- **No save is ever lost.** Saving over a savestate slot keeps the old file, and the player can list
+  and restore older versions. Protected slots, such as the new-game save, can't be saved over.
+- **Cheats are optional, and off by default.** Memory writes are refused unless `RETRO_AGENT_CHEATS=on`
+  is set (`bin/agent --cheats` for the player). Every write that goes through is logged with who made it
+  and why, and `bin/stats` reports the run as clean or assisted.
 
 ## Setup
 
@@ -73,26 +58,67 @@ places and walkable cells) are documented by
    Keep the bind address. Without it the port listens on every interface, and anything on the
    network could drive the emulator and write its memory.
 3. Run `uv sync`. `mcp` is pinned below 2, because 2.x renamed FastMCP.
-4. Run `bin/play`, which loads `snes9x` and your own Chrono Trigger dump. No ROM is included.
+4. Pick the game with `RETRO_AGENT_GAME` (default `chrono_trigger`), then run `bin/play`. It loads the
+   adapter's core and ROM path; `RETRO_AGENT_ROM` overrides the path. Bring your own dump: no ROMs are
+   included.
 
 ## Playing
 
 - **Interactive:** open Claude Code in this folder. `.mcp.json` registers the `retroarch` server;
   ask it to play.
-- **Headless:** `bin/agent [--guide] [--cheats] [sessions] [actions] [model]`, for example `bin/agent 3 60`.
-  `--guide` adds the story-hint tool. `--cheats` lets the player edit memory; it is off by default, and
-  every edit is logged and reported (see [docs/NEW_GAME.md](docs/NEW_GAME.md)). `RETRO_AGENT_GAME` picks
-  the game (default `chrono_trigger`). Session
-  logs go to `runtime/sessions/`, and every frame the agent saw goes to `runtime/frames/`.
+- **Headless:** `bin/agent [--guide] [--cheats] [sessions] [actions] [model]`, for example
+  `bin/agent --guide 4 90`. Session logs go to `runtime/sessions/`, every frame the agent saw to
+  `runtime/frames/`, and every state read to `runtime/state_log.jsonl`.
+- **Totals:** `bin/stats` prints sessions, time, tokens, cost, tool use and errors, memory edits, and
+  progress through the guide's chapters.
 
-Working on the tools: see `docs/DEVELOPING.md` (testing rules, how facts were checked, open issues).
+`runtime/` holds one run. Move it aside before starting another game.
+
+## Pieces
+
+| File | What it does |
+|---|---|
+| `retro_agent/retroarch.py` | UDP client for the command interface: `PRESS`, `STEPS`, `RUN_FRAMES`, `RUN_UNTIL`, memory reads, savestates and screenshots. Memory writes go through the cheat gate. |
+| `retro_agent/server.py` | The MCP server: the core tools, plus whatever the game adapter adds. |
+| `retro_agent/game.py` | The adapter contract: what a game can provide, each part optional. |
+| `retro_agent/cheats.py` | The cheat gate and its log, `runtime/cheats.jsonl`. |
+| `retro_agent/states.py` | Savestate history, in `runtime/state-history/`. |
+| `retro_agent/scripts.py` | Splits long `play` scripts into requests RetroArch accepts. |
+| `games/<slug>/` | One game adapter: `__init__.py`, the player's brief `PLAYER.md`, and an optional `GUIDE.md`. |
+| `bin/play`, `bin/agent`, `bin/stats` | Start RetroArch with the game, run headless sessions, print totals. |
+| `devpage/`, `bin/dev` | The local dev page (below). |
+| `tests/` | Offline tests for the core: `uv run python -m unittest discover tests`. |
+| `docs/` | Adding a game, notes for developers, and the Chrono Trigger run's recap, report and journal. |
+
+### The Chrono Trigger adapter
+
+| File | What it does |
+|---|---|
+| `ct.py` | Turns the game's RAM into state: mode, location, tile, party names, HP/MP/level, gold, story counter and battle data. |
+| `nav.py` | Room navigation. Exits come from the ROM's exit table; walls, stairs, chests and blocking people from the room's collision data in RAM. It finds routes and walks them. |
+| `world.py` | World map navigation: places with their destinations, walkable cells, routes in 8-pixel steps, and walking to a place and entering it. |
+| `battle.py` | Fights: reads the party, techs with MP costs, enemies and battle items, and takes a turn by name through the game's own menus, checking each cursor move in RAM. |
+| `menu.py` | The field menu: healing techs between fights, and field items on a party member. |
+| `tools.py` | The game's tools: `inventory`, `room_map`, `walk_to`, `go_to_exit`, `world_map`, `go_to_place`, `battle_status`, `fight`, `heal`, `use_item`. |
+| `cheats.py` | Named cheats for `--cheats`: `fill_hp`, `fill_mp`, `add_item`. |
+| `devmap.py` | The room and world maps on the dev page. |
+| `PLAYER.md`, `GUIDE.md` | The player's brief, and story hints from the start to the ending by chapter (spoilers, with `--guide`). |
+| `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
+
+The navigation facts (exit table, collision planes, height gate, the person check, the world map's
+places and walkable cells) are documented by
+[open-game-access](https://github.com/devinprater/open-game-access)'s Chrono Trigger adapter.
+`nav.py` and `world.py` reimplement them from that documentation and check them against the live game.
 
 ## Dev page
 
 `bin/dev` serves a read-only dashboard at http://127.0.0.1:3241/: the live frame (or the agent's
-latest while it plays), the room map with each exit's route, party HP, the story counter per agent
-action with fights marked, cost and tool use per session, each session's timeline, and the
-agent's notes. It reads RAM and files and never runs frames.
+latest while it plays), the game's room or world map from the adapter, party HP, the story counter
+per agent action with fights marked, cost and tool use per session, each session's timeline, the
+agent's notes, and the report. It reads memory and files and never runs frames.
+
+Working on the tools: see [docs/DEVELOPING.md](docs/DEVELOPING.md) for testing rules, how facts were
+checked, and open issues.
 
 ## Command interface notes (nightly, December 2026)
 
