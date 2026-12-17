@@ -71,6 +71,13 @@ which has no exit. Two things in the core now keep that from happening:
 The brief should also tell the player to save before any point of no return. The guide should say
 what level and items the end needs, so the player can check it is ready before going in.
 
+## Licensing an adapter
+
+The core is MIT, so an adapter can carry any license compatible with it. Say which one in the adapter's
+folder (a `LICENSE` file, and SPDX lines in its files). If you write an adapter from someone else's code,
+check their license: Chrono Trigger's adapter is GPL-3.0-only because part of it was written from
+open-game-access's GPL-3.0 source (see `games/chrono_trigger/NOTICE`).
+
 ## Runtime
 
 `runtime/` (gitignored) holds one run: `notes.md`, the session logs, the state log, frames, the cheat

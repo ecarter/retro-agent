@@ -105,10 +105,11 @@ guide) makes the player faster and cheaper.
 | `PLAYER.md`, `GUIDE.md` | The player's brief, and story hints from the start to the ending by chapter (spoilers, with `--guide`). |
 | `data/` | Location, item and enemy names (sources and licences in `data/SOURCES.md`). |
 
-The navigation facts (exit table, collision planes, height gate, the person check, the world map's
-places and walkable cells) are documented by
-[open-game-access](https://github.com/devinprater/open-game-access)'s Chrono Trigger adapter.
-`nav.py` and `world.py` reimplement them from that documentation and check them against the live game.
+The navigation and battle facts (exit table, collision planes, height gate, the person check, the world
+map's places and walkable cells, the battle menu bytes) come from
+[open-game-access](https://github.com/devinprater/open-game-access)'s Chrono Trigger adapter. `nav.py`,
+`world.py` and `battle.py` were written after reading both its documentation and its source, and are
+checked against the live game. That is why this adapter is GPL-3.0 (see License).
 
 ## Dev page
 
@@ -119,6 +120,20 @@ agent's notes, and the report. It reads memory and files and never runs frames.
 
 Working on the tools: see [docs/DEVELOPING.md](docs/DEVELOPING.md) for testing rules, how facts were
 checked, and open issues.
+
+## License
+
+- **The project is MIT** ([LICENSE](LICENSE)): the core in `retro_agent/`, the scripts, the dev page,
+  the tests and the docs.
+- **The Chrono Trigger adapter is GPL-3.0-only**
+  ([games/chrono_trigger/LICENSE](games/chrono_trigger/LICENSE)). Part of it was written from
+  open-game-access's GPL-3.0 source, so the whole folder carries that license; its
+  [NOTICE](games/chrono_trigger/NOTICE) explains. Its name tables in `data/` keep their own MIT notices.
+- **What that means in practice:** you can use the core, and write adapters for other games, under MIT.
+  If you share the Chrono Trigger adapter, or a program that includes it, the GPL applies to it.
+
+Chrono Trigger is a trademark of Square Enix. This project is not affiliated with or endorsed by Square
+Enix, and includes no ROM, graphics or audio from the game.
 
 ## Command interface notes (nightly, December 2026)
 

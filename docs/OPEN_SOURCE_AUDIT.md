@@ -1,5 +1,10 @@
 # Open-source audit (2026-12-17)
 
+**Status:** the license recommendation and the provenance wording below are applied: `LICENSE` (MIT),
+`games/chrono_trigger/LICENSE` (GPL-3.0) with its `NOTICE`, SPDX lines in the adapter's files, the license
+fields in `pyproject.toml`, and a License section in the README. Still open: the old screenshot in history,
+which needs a new repo before anything is published.
+
 The repo is close to publishable. Three things stand in the way: there is no license yet, part of the Chrono
 Trigger adapter derives from GPL-3.0 code, and one old commit holds a copyrighted game frame. Secrets, personal
 information and dependencies are clean.
