@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger battles: read the fight, and take one turn by name through the game's own menus.
 
 Every menu move is checked against the game's cursor bytes, never counted blind. Addresses from
-open-game-access's documentation (GPL-3.0) and the ct_disassembly RAM labels, checked live in the
+open-game-access's Chrono Trigger adapter (GPL-3.0; its documentation and its source,
+Core/ct_adapter.cpp, were both read) and the ct_disassembly RAM labels (CC0), checked live in the
 Cathedral fight (600 AD):
   $95D5 seat whose command menu is open (FF none, 80 out of battle)
   $95DC + seat: that seat's cursor row: 0 Attack, 1 Tech, 2 Item (seat 2 at $95DE, checked live

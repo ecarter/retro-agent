@@ -1,10 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger field navigation: exits, collision grid, routes, and a walker.
 
 The facts used here (addresses, the exit table, the height gate, half walls,
-stairs and the actor check) are documented by open-game-access's Chrono
-Trigger adapter (github.com/devinprater/open-game-access, GPL-3.0), which
-read them from the game's own code; this file reimplements them from that
-documentation and checks them live. Field maps only; the world map is a
+stairs and the actor check) come from open-game-access's Chrono Trigger
+adapter (github.com/devinprater/open-game-access, GPL-3.0), which read them
+from the game's own code. This file was written after reading both that
+adapter's documentation and its source (Core/ct_adapter.cpp: the exit and
+tile-index code, the sub-tile probe and route code, the height gate), and is
+checked against the live game. It is GPL-3.0 for that reason (see NOTICE). Field maps only; the world map is a
 separate engine (see world_entrances).
 """
 from __future__ import annotations

@@ -1,9 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Chrono Trigger world map: places, walkable cells, routes and a walker.
 
 The facts (the cell grid at $7E5800, block props at $7E7000, the walker test on the two cells
 above a position, the place records at $7E7E00 with their count at $1B38, the walker position at
-$0283/$0285, control at $027C) are documented by open-game-access's Chrono Trigger adapter
-(GPL-3.0); this file reimplements them from that documentation and checks them live.
+$0283/$0285, control at $027C) come from open-game-access's Chrono Trigger adapter (GPL-3.0).
+This file was written after reading both that adapter's documentation and its source
+(Core/ct_adapter.cpp, the world map section), and is checked against the live game. It is
+GPL-3.0 for that reason (see NOTICE).
 
 Units: positions are pixels; the walker moves in 8-pixel steps ("cells"), cardinal only, on a
 1536 x 1024 map that wraps (192 x 128 cells). Places sit in 16-pixel cells.
