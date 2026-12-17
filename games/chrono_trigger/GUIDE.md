@@ -696,10 +696,15 @@ setting.
        nearly worthless. Heal BEFORE attacking when two are under ~700 or one under ~500; Revive at once.
      - Battle readouts trail by one action: check `battle_status` before deciding.
 173. Win: the ending plays. With Crono revived and the bucket route, Thonky names it "Beyond Time";
-     other routes and timings give other endings. Let the credits run (no source says any input is
-     needed; not confirmed). New Game+ becomes available [CoN]. Seen in this run (session 184): after the
-     win, press a and wait ~400 frames a few times; the ending opens in Crono's room, then the Guardia
-     Throneroom (room 0x04f, "Ending: Moonlight Parade") and plays on its own.
+     other routes and timings give other endings. New Game+ becomes available [CoN]. Seen in this run
+     (sessions 184-187): after the win, press a and wait ~400 frames a few times; the ending opens in
+     Crono's room, then the Guardia Throneroom (room 0x04f, "Ending: Moonlight Parade"). It is NOT over
+     when you get free control: you play Marle at the night fair (0x050).
+     - Walk Marle to Leene Square (0x051), then north to the Telepod Exhibit (0x055): the friends say
+       goodbye and the Gate closes. A soldier says the King wants Marle, and control comes back again.
+     - Go back to Leene Square. The King stands at (21,14) and only answered from (22,14) facing left.
+       His new bell ("Nadia's Bell"), the Epoch scene and fireworks follow, then the credits roll on their
+       own and end on a "The End" globe that stays up (no title screen) [CoN]. That screen is the end.
 
 ## Chapter 27 (optional): The Black Omen
 
