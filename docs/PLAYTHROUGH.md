@@ -472,6 +472,12 @@ with the cost of each story chapter.
   the 12,000 HP arm (a charged attack downed Crono and Marle with the second arm at 79 HP; Revives and Lapis brought
   Crono back), then ground the 20,000 HP body down with Lightning2 and Fire 2, a MegaElixir whenever both fell near
   400 HP. Session 177 picked the fight up mid-battle and finished it, then saved slot 4 before the Core.
+- **Sessions 177-179: the Lavos Core, a long grind, and a fourth edit.** The core (30,000 HP) only takes real
+  damage for 3-4 turns after "Defense down!", which the sessions learned comes from Lightning2 on the centre once
+  the magic-absorbing left bit is dead; the bit keeps coming back. Session 179 found Magus's Lightning2 works as
+  well as Crono's. The fight used up all Revives and most MegaElixirs and ended with Magus alone, core at 14,417.
+  The developer wrote Revive x9 and MegaElixir x20 into the battle's own item list (the field bag is a separate
+  copy during a fight) and found the Revive row needs flag 0x83, not 0x80, before the hand would go on a fallen ally.
 
 ## Gotchas
 
