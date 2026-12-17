@@ -398,6 +398,12 @@ with the cost of each story chapter.
 - **Session 108: into the Black Omen.** With the Epoch found at the End of Time's dock (sessions 106-107
   had walked back through 2300 AD's sewers looking for it), the party flew under the Black Omen and went in
   to level up before Lavos, saving at its entrance.
+  Six Laser Guards nearly wiped the party and the Mega Mutant after Queen Zeal's hologram dealt ~400 a
+  round, so the player backed out.
+- **Session 109: the bucket.** Instead of levelling elsewhere, the player bet on the final fight: it put
+  Magus in the party (Frog, Robo, Magus at Lv35/33/38), took the bucket at the End of Time ("Go to Day of
+  Lavos 1999?" Yes), climbed the outer shell and stopped right before Lavos, with saves before the bucket,
+  inside the shell and before the scene to roll back to.
 
 ## Gotchas
 
