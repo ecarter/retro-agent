@@ -161,18 +161,19 @@ Findings that cost time:
   ~350. Tree 2 only shelters while Up is held into its trunk; any release there blows the party back.
   Step 159 now says so, with a `play` script that reached Death Peak South Face from slot 7 (run
   through the new splitter: 2 requests, 995 frames).
-- Session 100: the Lavos Spawn's head is listed with no name ("6  HP 4000/4000") in `fight`/`battle_status`;
-  the shell shows as "Lavos Spawn". The player guessed right, but a name for nameless parts ("part of
-  Lavos Spawn") would help in later multi-part fights. Not yet looked at: where the name lookup misses.
-- Session 101, Death Peak Southeast Face (0x0F6): out of Death Peak Cave's exit 2 the party stood at
-  (61,7) and walked west to a ledge at (56,3-5); there `room_map` and `go_to_exit` find no walkable route
-  to any exit, not even exit 5 (60-62,6) it had just used, and the player tried `play` moves by hand.
-  Probably a walkability gap on this ledge (a layer or a partial tile). To check at the next pause.
-- Sessions 102-103, guide gap: the second windy ledge on Death Peak Upper North Face (0x106, step 163)
-  took most of session 102 (checkpoint, step west in a calm, roll back on a slip: from x=27 to x=16)
-  and session 103 is still guessing calm start times from the player's slot 8 at (16,7). To do at the
-  pause: sweep start times from slot 8 the way the first wind was timed, and write the gust cycle and a
-  tested script into step 163.
+- Fixed 2026-12-16: a nameless enemy part (the Lavos Spawn's head, session 100, listed as "6  HP
+  4000/4000") is now called "(part of Lavos Spawn)", after the first named enemy in the fight. Tested
+  live from the player's slot 4 (loaded only) by walking into the second Lavos Spawn.
+- Session 101, Death Peak Southeast Face (0x0F6): out of Death Peak Cave's exit 2 the party walked to a
+  ledge at (56,3-5) where `room_map` finds no route to any exit, and went back round through the cave.
+  Session 102 found that a fall from the slippery ledge above lands on this face, so the ledge is likely
+  a one-way landing spot and the "no route" true. Left open, low priority: not checked against the
+  game's own collision.
+- Fixed 2026-12-16: guide gap at Death Peak's slippery ledge (step 163; sessions 102-103 made almost
+  no progress). Not a wind timing: released you always slide, held Up you stay, and stepping west from
+  a low spot drops you. A greedy search from the player's slot 8 (checkpoint, try ~30 short climb/run
+  moves, keep the one furthest west that stays put under held Up) found a 400-frame `play` script to the
+  Northwest Face; it ran twice from slot 8 through `play`. Step 163 has it.
 - The walker treats some guards as blocking when the game lets Crono pass. The case seen was the
   Guardia throne room's middle stairs.
 - `fight` has not been tested with double and triple techs (items were tested in the Mud Imp boss
