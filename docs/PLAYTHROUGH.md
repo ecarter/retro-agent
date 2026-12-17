@@ -420,6 +420,11 @@ with the cost of each story chapter.
   Magus's MP for round 9. Session 119 won it on the first try: Lightning 2 from Crono and Magus hits the head
   and both hands at once, and when the hands came back it simply cast it again. Lavos itself (10,000 HP) is next;
   the first look went badly (Spincut did 0, the counter knocked Marle out), and the player rolled back.
+- **Sessions 120-127: the shell has no exit.** With every save slot now inside the Lavos shell, session 122
+  confirmed there is no way back out (the shell's edge stops at row 47) and the run settled into replaying
+  rounds as cheaply as possible: plain attacks wherever they work, Marle's 2-MP Ice, and every `fight` call
+  tagged with `who` once that existed. Session 126 replayed round 8 to finish it with Magus on 45 MP instead of
+  5, and session 127 won Giga Gaia again with one Lightning 2. Lavos itself still waits, with the party near 0 MP.
 
 ## Gotchas
 
