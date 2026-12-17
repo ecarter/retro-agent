@@ -99,10 +99,12 @@ Findings that cost time:
 
 ## Open issues (2026-12-16)
 
-- Open 2026-12-17: `fight` with a tech can report "done" when the tech never went off. Session 177 (Inner Lavos):
-  "done: Magus's turn; tech Fire 2", but the menu was still Magus's and his MP was unchanged (45); the resend cost
-  exactly 8 MP. Items already get a check (the count must drop); techs get none. Fix: after a tech, compare the
-  caster's MP with before and warn when it did not drop, as the item check does.
+- Fixed 2026-12-17: `fight` with a tech could report "done" when the tech never went off (session 177, Inner
+  Lavos: Magus's Fire 2, MP unchanged, his menu open again). Reproduced live by dropping the target-confirm press:
+  the hand stayed up on the same member's turn. Now, 8 frames after the confirm, a hand still up on the same turn
+  gets one more A; and after a tech whose caster's MP did not drop, the reply says it has not gone off. Tested live
+  in the Lavos Core fight from slot 99 (saved first, restored after each run): a normal Fire 2 (MP 77 to 61, no
+  warning, no retry) and one with the confirm dropped (retried, MP 77 to 61, hand closed).
 - Fixed 2026-12-17: in battle the `party:` line of every reply showed the field copy of HP and MP, which
   the game only syncs after the battle. Session 152 (round 8) read "Marle HP 502/502 MP 37" on that line
   while the battle lines said 395/502 and MP 27, and in session 154 it showed Marle at 502 HP while she
