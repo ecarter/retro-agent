@@ -636,7 +636,12 @@ setting.
 
 ## Chapter 25: Before the final battle (all eras, optional)
 
-166. Talk to the old man for sidequest hints. All are optional; they give the best gear (sources: Sun
+166. THE EPOCH IS HERE: after Death Peak it is docked at the End of Time, not where you left it. From the
+     lamppost walk down the stairs at the platform's southeast corner (`walk_to(35,24)`, then hold
+     down+right) to about (38,25): "Board the Epoch?" -> Yes (`press a`, confirm_choice=True), then Y
+     for the time gauge. Tested 2026-12-16; sessions 106-107 walked through 2300 AD's Lab 32 and sewers
+     to Keeper's Dome instead and got stuck on a sewer ladder.
+     Talk to the old man for sidequest hints. All are optional; they give the best gear (sources: Sun
      Stone, Ozzie's Fort, Cyrus's ghost / Masamune upgrade, Robo's Geno Dome, the Sunken Desert, the
      Rainbow Shell). Easy wins: Laruba Ruins Nu (65M BC) gives the SilverRock and renames the lead;
      Ruby Armor at the Ioka Trading Post (10 of each item); Black Omen for levels (Chapter 27).
