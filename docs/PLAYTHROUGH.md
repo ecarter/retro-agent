@@ -411,6 +411,10 @@ with the cost of each story chapter.
 - **Session 111: Lavos's first form falls.** The 6666 HP Lavos itself shifts which elements heal it every
   turn; the battle list's "healed by ... right now" let Magus pick the open one each time (Lightning 2,
   Water 2, Fire 2). It was won on the last Mid Tonic and Elixir, Frog at 0 MP.
+- **Sessions 112-115: out of MP at the Giga Gaia round.** The ninth round (a 9,500 HP head with two hands that
+  come back every few turns) beat a Frog/Robo/Magus party that had spent its MP and items on rounds 1-8, twice.
+  Session 112 replayed rounds 5-8 from an earlier save to arrive with Elixirs; session 115 left Lavos through a
+  Black Omen save and the Epoch, and swapped in Crono, Marle and Magus for their full MP pools.
 
 ## Gotchas
 
