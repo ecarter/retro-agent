@@ -378,6 +378,8 @@ with the cost of each story chapter.
   blown back down the mountain: the second tree only shelters you while you keep walking into it, which
   the player never tried. Between batches the wind was timed from a save (gusts ~250 frames, calm ~350);
   session 100 used the resulting single `play` call and was on the South Face within its first ten calls.
+  It then beat the first Lavos Spawn in Death Peak Cave by hitting only the head (Leap Slash, Cat Attack),
+  the shell's 10,000 HP left alone, as the guide says.
 
 ## Gotchas
 
