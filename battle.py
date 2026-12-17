@@ -116,10 +116,16 @@ def read(ra: RetroArch) -> dict:
                       "mp": _u16(m, 7), "max_mp": _u16(m, 9), "down": down,
                       "techs": [{"id": t, "name": tech_name(t), "mp": tech_mp(t)} for t in techs]})
     foes = []
+    loading = False
     for slot, eid in enumerate(ids):
         if eid == 0xFF:
             continue
         e = enemies[slot * 0x80:]
+        if _u16(e, 5) == 0 or _u16(e, 3) > _u16(e, 5):
+            # the tables are not filled yet: a list read as a Lavos round opened showed "Nu HP 57343/55551"
+            # and five "Nu HP 0/0" (session 118)
+            loading = True
+            continue
         el = e[ENEMY_ELEMENTS - ENEMY:ENEMY_ELEMENTS - ENEMY + 4]
         foes.append({"slot": slot, "name": enemy_name(eid), "hp": _u16(e, 3), "max_hp": _u16(e, 5),
                      "absorbs": [ELEMENTS[k] for k in range(4) if el[k] & 0x80]})
@@ -143,7 +149,7 @@ def read(ra: RetroArch) -> dict:
             continue  # a blank row (an empty bag slot), or used up this fight: neither can be picked
         items.append({"index": k, "id": iid, "name": item_name(iid), "count": count})
     return {"in_battle": turn != 0x80, "turn_seat": turn if turn < 3 else None, "party": party,
-            "enemies": foes, "items": items}
+            "enemies": foes, "items": items, "loading": loading and not foes}
 
 
 def describe(b: dict) -> str:
@@ -157,9 +163,12 @@ def describe(b: dict) -> str:
             lines.append(f"- {p['name']}: DOWN (0 HP): revive with an item (Revive) or a tech that revives")
             continue
         lines.append(f"- {p['name']}: HP {p['hp']}/{p['max_hp']}, MP {p['mp']}/{p['max_mp']}; techs: {techs}")
-    lines.append("Enemies (target by number): " + "; ".join(
-        f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}"
-        + (f" (healed by {', '.join(e['absorbs'])} right now)" if e.get("absorbs") else "") for e in b["enemies"]))
+    if b.get("loading"):
+        lines.append("Enemies: not readable yet (the battle is still loading); wait a moment and look again")
+    else:
+        lines.append("Enemies (target by number): " + "; ".join(
+            f"{e['slot']} {e['name']} HP {e['hp']}/{e['max_hp']}"
+            + (f" (healed by {', '.join(e['absorbs'])} right now)" if e.get("absorbs") else "") for e in b["enemies"]))
     lines.append("Items: " + (", ".join(f"{i['name']} x{i['count']}" for i in b["items"]) or "none"))
     return "\n".join(lines)
 
