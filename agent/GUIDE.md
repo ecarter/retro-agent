@@ -662,6 +662,13 @@ setting.
      matching element), Azala/Black Tyrano (kill Azala first, then hit the Tyrano while its defense is
      down), Giga Gaia (hands first). Then Lavos itself (10,000 HP): strongest attacks, keep HP high
      (Destruction Rains hits everyone hard).
+     NO RESTOCK INSIDE: from the bucket until Lavos itself is beaten there is no save point, shop or MP refill,
+     so rounds 1-9 and Lavos come out of one pool of MP and items. Sessions 109-121 (Lv33-38, a handful of
+     Ethers and Elixirs) won round 9 three times and lost to Lavos every time, out of MP (Spincut did 0 to
+     it; Destruction Rains then knocked out Marle). The shell has no exit (walking back down from the
+     entry stops at row 47, session 122), and losing to Lavos plays the world-ending scene and goes to
+     the title screen. So before the bucket, keep one save slot outside the shell and never overwrite it. If you reach round 9 low on MP, do not grind replays: load that save, level up
+     and buy Ethers/Mid Ethers, then come back (step 167).
 170. After the shell you are inside: a save point and a Gate back to the End of Time [CoN, Thonky]. Save.
      Restock if needed and come back via the bucket. This is the last save before the end.
 171. Phase 2: Inner Lavos. Body 20,000 HP, two arms (sources disagree: Thonky and GamerCorner say right
